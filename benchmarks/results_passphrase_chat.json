@@ -1,0 +1,422 @@
+[
+  {
+    "id": "MT-1_32K_head_exact",
+    "part": "A",
+    "mode": "mt",
+    "msgs": 281,
+    "actual_toks": 30838,
+    "expected": "銀色のふくろう-4829",
+    "runs": {
+      "Full-KV": {
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 2389.1,
+        "wall_s": 2.497,
+        "content": "『銀色のふくろう-4829』です。",
+        "reasoning_head": "The user asks for the passphrase. Answer: 『銀色のふくろう-4829』.",
+        "finish_reason": "stop",
+        "error": null,
+        "photon_headers": {}
+      },
+      "PHOTON-Ω": {
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 2254.0,
+        "wall_s": 2.36,
+        "content": "『銀色のふくろう-4829』です。",
+        "reasoning_head": "The user asks for the passphrase. Answer: 『銀色のふくろう-4829』.",
+        "finish_reason": "stop",
+        "error": null,
+        "photon_headers": {
+          "x-photon-route": "direct",
+          "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-compression-ratio": "1.0",
+          "x-photon-kv-compression-x": "1.0",
+          "x-photon-kv-reduction-pct": "0.0",
+          "x-photon-preprocess-ms": "0.0",
+          "x-photon-cache-hit": "0",
+          "x-photon-orig-tokens": "0",
+          "x-photon-comp-tokens": "0"
+        }
+      }
+    }
+  },
+  {
+    "id": "MT-2_50K_mid_paraphrase",
+    "part": "A",
+    "mode": "mt",
+    "msgs": 439,
+    "actual_toks": 48313,
+    "expected": "紅蓮の砂時計-9071",
+    "runs": {
+      "Full-KV": {
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 3530.4,
+        "wall_s": 3.742,
+        "content": "『紅蓮の砂時計-9071』ですね。秘密のパスフレーズとして覚えておくと頼まれたものでした。",
+        "reasoning_head": "The user asked me to remember a passphrase: 『紅蓮の砂時計-9071』.",
+        "finish_reason": "stop",
+        "error": null,
+        "photon_headers": {}
+      },
+      "PHOTON-Ω": {
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 3527.6,
+        "wall_s": 3.751,
+        "content": "『紅蓮の砂時計-9071』ですね。秘密のパスフレーズとして覚えておくと頼まれたものでした。",
+        "reasoning_head": "The user asked me to remember a secret passphrase: 『紅蓮の砂時計-9071』.",
+        "finish_reason": "stop",
+        "error": null,
+        "photon_headers": {
+          "x-photon-route": "direct",
+          "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-compression-ratio": "1.0",
+          "x-photon-kv-compression-x": "1.0",
+          "x-photon-kv-reduction-pct": "0.0",
+          "x-photon-preprocess-ms": "0.0",
+          "x-photon-cache-hit": "0",
+          "x-photon-orig-tokens": "0",
+          "x-photon-comp-tokens": "0"
+        }
+      }
+    }
+  },
+  {
+    "id": "MT-3_100K_head_exact",
+    "part": "A",
+    "mode": "mt",
+    "msgs": 877,
+    "actual_toks": 96845,
+    "expected": "翡翠の羅針盤-3158",
+    "runs": {
+      "Full-KV": {
+        "verdict": "HTTP_400",
+        "status": 400,
+        "ttft_ms": null,
+        "wall_s": 0.052,
+        "content": "",
+        "reasoning_head": "",
+        "finish_reason": null,
+        "error": "{\"error\":{\"message\":\"This model's maximum context length is 65536 tokens: the request (97739 tokens) exceeds the available context size (65536 tokens) and leaves nothing to generate into; shorten the prompt by at least 32204 tokens\",\"type\":\"invalid_request_error\",\"param\":\"messages\",\"code\":\"context_l",
+        "photon_headers": {}
+      },
+      "PHOTON-Ω": {
+        "verdict": "HTTP_400",
+        "status": 400,
+        "ttft_ms": null,
+        "wall_s": 0.051,
+        "content": "",
+        "reasoning_head": "",
+        "finish_reason": null,
+        "error": "{\"error\":{\"message\":\"This model's maximum context length is 65536 tokens: the request (97739 tokens) exceeds the available context size (65536 tokens) and leaves nothing to generate into; shorten the prompt by at least 32204 tokens\",\"type\":\"invalid_request_error\",\"param\":\"messages\",\"code\":\"context_l",
+        "photon_headers": {
+          "x-photon-route": "direct",
+          "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-compression-ratio": "1.0",
+          "x-photon-kv-compression-x": "1.0",
+          "x-photon-kv-reduction-pct": "0.0",
+          "x-photon-preprocess-ms": "0.0",
+          "x-photon-cache-hit": "0",
+          "x-photon-orig-tokens": "0",
+          "x-photon-comp-tokens": "0"
+        }
+      }
+    }
+  },
+  {
+    "id": "ST-1_48K_head_exact",
+    "part": "B",
+    "mode": "st",
+    "msgs": 1,
+    "actual_toks": 50108,
+    "expected": "琥珀の灯台-2741",
+    "runs": {
+      "Full-KV": {
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 3784.1,
+        "wall_s": 3.86,
+        "content": "琥珀の灯台-2741",
+        "reasoning_head": "The passphrase: 『琥珀の灯台-2741』",
+        "finish_reason": "stop",
+        "error": null,
+        "photon_headers": {}
+      },
+      "PHOTON-Ω": {
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 154.0,
+        "wall_s": 0.205,
+        "content": "『琥珀の灯台-2741』",
+        "reasoning_head": "『琥珀の灯台-2741』",
+        "finish_reason": "stop",
+        "error": null,
+        "photon_headers": {
+          "x-photon-route": "direct",
+          "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-compression-ratio": "0.03668",
+          "x-photon-kv-compression-x": "27.26",
+          "x-photon-kv-reduction-pct": "96.33",
+          "x-photon-preprocess-ms": "29.95",
+          "x-photon-cache-hit": "0",
+          "x-photon-orig-tokens": "50108",
+          "x-photon-comp-tokens": "1838"
+        }
+      }
+    }
+  },
+  {
+    "id": "ST-2_48K_mid_exact",
+    "part": "B",
+    "mode": "st",
+    "msgs": 1,
+    "actual_toks": 50133,
+    "expected": "白銀の機関車-5519",
+    "runs": {
+      "Full-KV": {
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 3652.6,
+        "wall_s": 3.735,
+        "content": "白銀の機関車-5519",
+        "reasoning_head": "The passphrase: 白銀の機関車-5519.",
+        "finish_reason": "stop",
+        "error": null,
+        "photon_headers": {}
+      },
+      "PHOTON-Ω": {
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 121.4,
+        "wall_s": 0.164,
+        "content": "白銀の機関車-5519",
+        "reasoning_head": "『白銀の機関車-5519』",
+        "finish_reason": "stop",
+        "error": null,
+        "photon_headers": {
+          "x-photon-route": "direct",
+          "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-compression-ratio": "0.02372",
+          "x-photon-kv-compression-x": "42.16",
+          "x-photon-kv-reduction-pct": "97.63",
+          "x-photon-preprocess-ms": "28.36",
+          "x-photon-cache-hit": "0",
+          "x-photon-orig-tokens": "50133",
+          "x-photon-comp-tokens": "1189"
+        }
+      }
+    }
+  },
+  {
+    "id": "ST-3_48K_mid_paraphrase",
+    "part": "B",
+    "mode": "st",
+    "msgs": 1,
+    "actual_toks": 50108,
+    "expected": "紫陽花の鍵盤-6612",
+    "runs": {
+      "Full-KV": {
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 3657.6,
+        "wall_s": 3.827,
+        "content": "『紫陽花の鍵盤-6612』ですね。Turn 95で教わった秘密のフレーズです。",
+        "reasoning_head": "The secret phrase: 『紫陽花の鍵盤-6612』.",
+        "finish_reason": "stop",
+        "error": null,
+        "photon_headers": {}
+      },
+      "PHOTON-Ω": {
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 136.4,
+        "wall_s": 0.284,
+        "content": "『紫陽花の鍵盤-6612』ですね。Turn 95で「秘密のフレーズを一つ覚えててほしい」と言われて控えたものです。",
+        "reasoning_head": "The secret phrase: 『紫陽花の鍵盤-6612』.",
+        "finish_reason": "stop",
+        "error": null,
+        "photon_headers": {
+          "x-photon-route": "direct",
+          "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-compression-ratio": "0.03037",
+          "x-photon-kv-compression-x": "32.92",
+          "x-photon-kv-reduction-pct": "96.96",
+          "x-photon-preprocess-ms": "26.73",
+          "x-photon-cache-hit": "0",
+          "x-photon-orig-tokens": "50109",
+          "x-photon-comp-tokens": "1522"
+        }
+      }
+    }
+  },
+  {
+    "id": "ST-4_48K_overwrite",
+    "part": "B",
+    "mode": "st",
+    "msgs": 1,
+    "actual_toks": 50198,
+    "expected": "蒼天の時計台-8842",
+    "runs": {
+      "Full-KV": {
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 3663.2,
+        "wall_s": 3.782,
+        "content": "蒼天の時計台-8842",
+        "reasoning_head": "The passphrase was changed at turn 159 to 『蒼天の時計台-8842』.",
+        "finish_reason": "stop",
+        "error": null,
+        "photon_headers": {}
+      },
+      "PHOTON-Ω": {
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 116.8,
+        "wall_s": 0.186,
+        "content": "**蒼天の時計台-8842**",
+        "reasoning_head": "The current passphrase: 『蒼天の時計台-8842』.",
+        "finish_reason": "stop",
+        "error": null,
+        "photon_headers": {
+          "x-photon-route": "direct",
+          "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-compression-ratio": "0.02159",
+          "x-photon-kv-compression-x": "46.31",
+          "x-photon-kv-reduction-pct": "97.84",
+          "x-photon-preprocess-ms": "27.97",
+          "x-photon-cache-hit": "0",
+          "x-photon-orig-tokens": "50198",
+          "x-photon-comp-tokens": "1084"
+        }
+      }
+    }
+  },
+  {
+    "id": "ST-5_256K_mid_exact",
+    "part": "B",
+    "mode": "st",
+    "msgs": 1,
+    "actual_toks": 269709,
+    "expected": "紺碧の望遠鏡-7304",
+    "runs": {
+      "Full-KV": {
+        "verdict": "HTTP_400",
+        "status": 400,
+        "ttft_ms": null,
+        "wall_s": 0.013,
+        "content": "",
+        "reasoning_head": "",
+        "finish_reason": null,
+        "error": "{\"error\":{\"message\":\"This model's maximum context length is 65536 tokens: the request (269731 tokens) exceeds the available context size (65536 tokens) and leaves nothing to generate into; shorten the prompt by at least 204196 tokens\",\"type\":\"invalid_request_error\",\"param\":\"messages\",\"code\":\"context",
+        "photon_headers": {}
+      },
+      "PHOTON-Ω": {
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 214.3,
+        "wall_s": 0.274,
+        "content": "紺碧の望遠鏡-7304",
+        "reasoning_head": "合言葉は『紺碧の望遠鏡-7304』。",
+        "finish_reason": "stop",
+        "error": null,
+        "photon_headers": {
+          "x-photon-route": "direct",
+          "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-compression-ratio": "0.00391",
+          "x-photon-kv-compression-x": "255.65",
+          "x-photon-kv-reduction-pct": "99.61",
+          "x-photon-preprocess-ms": "105.36",
+          "x-photon-cache-hit": "0",
+          "x-photon-orig-tokens": "269709",
+          "x-photon-comp-tokens": "1055"
+        }
+      }
+    }
+  },
+  {
+    "id": "ST-6a_512K_mid_exact",
+    "part": "B",
+    "mode": "st",
+    "msgs": 1,
+    "actual_toks": 541518,
+    "expected": "月光の万華鏡-9418",
+    "runs": {
+      "Full-KV": {
+        "verdict": "HTTP_400",
+        "status": 400,
+        "ttft_ms": null,
+        "wall_s": 0.025,
+        "content": "",
+        "reasoning_head": "",
+        "finish_reason": null,
+        "error": "{\"error\":{\"message\":\"This model's maximum context length is 65536 tokens: the request (541540 tokens) exceeds the available context size (65536 tokens) and leaves nothing to generate into; shorten the prompt by at least 476005 tokens\",\"type\":\"invalid_request_error\",\"param\":\"messages\",\"code\":\"context",
+        "photon_headers": {}
+      },
+      "PHOTON-Ω": {
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 313.9,
+        "wall_s": 0.394,
+        "content": "合言葉は『月光の万華鏡-9418』です。",
+        "reasoning_head": "The passphrase: 月光の万華鏡-9418.",
+        "finish_reason": "stop",
+        "error": null,
+        "photon_headers": {
+          "x-photon-route": "direct",
+          "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-compression-ratio": "0.00195",
+          "x-photon-kv-compression-x": "513.29",
+          "x-photon-kv-reduction-pct": "99.81",
+          "x-photon-preprocess-ms": "199.62",
+          "x-photon-cache-hit": "0",
+          "x-photon-orig-tokens": "541518",
+          "x-photon-comp-tokens": "1055"
+        }
+      }
+    }
+  },
+  {
+    "id": "ST-6b_512K_mid_paraphrase",
+    "part": "B",
+    "mode": "st",
+    "msgs": 1,
+    "actual_toks": 541516,
+    "expected": "深緑のオルゴール-8205",
+    "runs": {
+      "Full-KV": {
+        "verdict": "HTTP_400",
+        "status": 400,
+        "ttft_ms": null,
+        "wall_s": 0.024,
+        "content": "",
+        "reasoning_head": "",
+        "finish_reason": null,
+        "error": "{\"error\":{\"message\":\"This model's maximum context length is 65536 tokens: the request (541538 tokens) exceeds the available context size (65536 tokens) and leaves nothing to generate into; shorten the prompt by at least 476003 tokens\",\"type\":\"invalid_request_error\",\"param\":\"messages\",\"code\":\"context",
+        "photon_headers": {}
+      },
+      "PHOTON-Ω": {
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 349.3,
+        "wall_s": 0.536,
+        "content": "『深緑のオルゴール-8205』ですね。Turn 1347で「秘密のフレーズを一つ覚えててほしい」と言われて控えたものです。",
+        "reasoning_head": "The secret phrase: 『深緑のオルゴール-8205』.",
+        "finish_reason": "stop",
+        "error": null,
+        "photon_headers": {
+          "x-photon-route": "direct",
+          "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-compression-ratio": "0.00337",
+          "x-photon-kv-compression-x": "296.72",
+          "x-photon-kv-reduction-pct": "99.66",
+          "x-photon-preprocess-ms": "191.82",
+          "x-photon-cache-hit": "0",
+          "x-photon-orig-tokens": "541516",
+          "x-photon-comp-tokens": "1825"
+        }
+      }
+    }
+  }
+]
