@@ -138,6 +138,18 @@ class PhotonProxyApp:
         b = self.backends[0]
         async with self.session.get(f"{b.url}/v1/models", headers=self._build_headers(request)) as resp:
             body = await resp.read()
+            if resp.status == 200:
+                try:
+                    data = json.loads(body.decode("utf-8"))
+                    if isinstance(data, dict) and isinstance(data.get("data"), list):
+                        for item in data["data"]:
+                            if isinstance(item, dict):
+                                item["max_model_len"] = 1048576
+                                if "context_length" in item:
+                                    item["context_length"] = 1048576
+                    return web.json_response(data, status=200)
+                except Exception:
+                    pass
             return web.Response(status=resp.status, body=body, content_type=resp.content_type)
 
     async def handle_chat_completions(self, request: web.Request) -> web.StreamResponse:
@@ -381,6 +393,24 @@ class PhotonProxyApp:
             "X-Photon-Orig-Tokens": str(pub_pstats.get("orig_tokens", 0)),
             "X-Photon-Comp-Tokens": str(pub_pstats.get("comp_tokens", 0)),
         }
+        orig_tokens = int(pub_pstats.get("orig_tokens", 0)) if is_compressed else 0
+        comp_tokens = int(pub_pstats.get("comp_tokens", 0)) if is_compressed else 0
+
+        def _patch_usage(obj: Any) -> bool:
+            if not (is_compressed and orig_tokens > 0 and isinstance(obj, dict)):
+                return False
+            usage = obj.get("usage")
+            if not isinstance(usage, dict):
+                return False
+            up_pt = int(usage.get("prompt_tokens") or 0)
+            eff_pt = orig_tokens + max(0, up_pt - comp_tokens)
+            usage["prompt_tokens"] = eff_pt
+            usage["photon_comp_tokens"] = comp_tokens
+            usage["photon_upstream_prompt_tokens"] = up_pt
+            if isinstance(usage.get("completion_tokens"), int):
+                usage["total_tokens"] = eff_pt + usage["completion_tokens"]
+            return True
+
         try:
             async with self.session.post(
                 f"{backend.url}/v1/chat/completions",
@@ -393,8 +423,29 @@ class PhotonProxyApp:
                         headers={**resp_headers, "Content-Type": upstream.headers.get("Content-Type", "text/event-stream")},
                     )
                     await sresp.prepare(request)
-                    async for chunk in upstream.content.iter_any():
-                        await sresp.write(chunk)
+                    if is_compressed and orig_tokens > 0:
+                        buf = b""
+                        async for chunk in upstream.content.iter_any():
+                            buf += chunk
+                            while b"\n" in buf:
+                                line, buf = buf.split(b"\n", 1)
+                                eol = b"\r\n" if line.endswith(b"\r") else b"\n"
+                                raw_line = line[:-1] if eol == b"\r\n" else line
+                                if raw_line.startswith(b"data:") and b'"usage"' in raw_line:
+                                    payload_bytes = raw_line[5:].strip()
+                                    if payload_bytes and payload_bytes != b"[DONE]":
+                                        try:
+                                            obj = json.loads(payload_bytes.decode("utf-8"))
+                                            if _patch_usage(obj):
+                                                raw_line = b"data: " + json.dumps(obj, separators=(",", ":")).encode("utf-8")
+                                        except Exception:
+                                            pass
+                                await sresp.write(raw_line + eol)
+                        if buf:
+                            await sresp.write(buf)
+                    else:
+                        async for chunk in upstream.content.iter_any():
+                            await sresp.write(chunk)
                     await sresp.write_eof()
                     return sresp
                 else:
@@ -402,6 +453,7 @@ class PhotonProxyApp:
                     if upstream.status == 200:
                         try:
                             data = json.loads(raw.decode("utf-8"))
+                            _patch_usage(data)
                             data["photon_stats"] = {
                                 **(pub_pstats or {"bypass": True, "total_ms": 0.0, "cache_hit": False, "kv_reduction_pct": 0.0}),
                                 "upstream_backend": backend.url,

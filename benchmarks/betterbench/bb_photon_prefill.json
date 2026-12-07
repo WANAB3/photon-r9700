@@ -1,0 +1,401 @@
+{
+  "schema": 2,
+  "betterbench_version": "0.6.1",
+  "corpus_version": "1.0",
+  "config": {
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 20,
+    "seed": null,
+    "greedy": false,
+    "warmup": 2,
+    "runs_per_category": 10,
+    "unique_nonce": true,
+    "run_single_stream": false,
+    "concurrency_levels": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "concurrency_requests": 24,
+    "run_concurrency": false,
+    "run_prefill": true,
+    "prefill_depths": [
+      2000,
+      8000,
+      16000,
+      32000,
+      60000,
+      128000,
+      256000,
+      512000,
+      1000000
+    ],
+    "prefill_runs": 3,
+    "prefill_warmup": 1,
+    "prefill_max_tokens": 16,
+    "prefill_ctx_margin": 256,
+    "max_model_len": null,
+    "weights": {
+      "code": 0.3,
+      "reasoning": 0.2,
+      "prose": 0.15,
+      "json": 0.15,
+      "file_edit": 0.1,
+      "summarization": 0.1
+    },
+    "conf": 0.95,
+    "target_mde_pct": 1.0,
+    "ab_max_pairs": 200,
+    "ab_min_pairs": 12,
+    "timeout_s": 300.0
+  },
+  "env": {
+    "timestamp": "2026-12-07T20:56:46+0900",
+    "host": "r9700-workstation",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.12.15",
+    "endpoint": "http://127.0.0.1:8080/v1",
+    "model": "qwen4-35b-a3b-uncensored-iq8r-df2",
+    "gpu": {},
+    "categories": [],
+    "notes": {
+      "engine": "radiance-2.5-tp2",
+      "mode": "photon_omega_v03"
+    },
+    "corpus_hash": "44136fa355b3678a",
+    "max_model_len": 1048576
+  },
+  "prefill": [
+    {
+      "target_depth": 2000,
+      "prompt_tokens": [
+        1504,
+        1516,
+        1530
+      ],
+      "ttft_ms": [
+        126.79863895755261,
+        126.46446796134114,
+        123.39396204333752
+      ],
+      "pp_tps": [
+        11861.3260549546,
+        11987.556856392463,
+        12399.310101272578
+      ],
+      "tokens_per_update": [
+        2.6,
+        3.0,
+        2.6
+      ],
+      "cached_tokens": [
+        0,
+        0,
+        0
+      ],
+      "batched_runs": 3
+    },
+    {
+      "target_depth": 8000,
+      "prompt_tokens": [
+        5980,
+        5949,
+        5941
+      ],
+      "ttft_ms": [
+        115.38191605359316,
+        108.87147602625191,
+        108.10651199426502
+      ],
+      "pp_tps": [
+        51827.87913855045,
+        54642.411558428146,
+        54955.0613594412
+      ],
+      "tokens_per_update": [
+        2.6,
+        2.6,
+        2.1666666666666665
+      ],
+      "cached_tokens": [
+        0,
+        0,
+        0
+      ],
+      "batched_runs": 3
+    },
+    {
+      "target_depth": 16000,
+      "prompt_tokens": [
+        11911,
+        11858,
+        11748
+      ],
+      "ttft_ms": [
+        108.45502896700054,
+        113.97759604733437,
+        112.8898219903931
+      ],
+      "pp_tps": [
+        109824.3217806354,
+        104037.99001933176,
+        104066.0689588097
+      ],
+      "tokens_per_update": [
+        2.1666666666666665,
+        2.6,
+        2.1666666666666665
+      ],
+      "cached_tokens": [
+        0,
+        0,
+        0
+      ],
+      "batched_runs": 3
+    },
+    {
+      "target_depth": 32000,
+      "prompt_tokens": [
+        23683,
+        23632,
+        23647
+      ],
+      "ttft_ms": [
+        110.0819509010762,
+        112.96380101703107,
+        116.3490730104968
+      ],
+      "pp_tps": [
+        215139.71914689665,
+        209199.7594560146,
+        203241.84274219885
+      ],
+      "tokens_per_update": [
+        2.6,
+        2.6,
+        2.6
+      ],
+      "cached_tokens": [
+        0,
+        0,
+        0
+      ],
+      "batched_runs": 3
+    },
+    {
+      "target_depth": 60000,
+      "prompt_tokens": [
+        44101,
+        44218,
+        44165
+      ],
+      "ttft_ms": [
+        119.16935595218092,
+        118.82869305554777,
+        117.7035600412637
+      ],
+      "pp_tps": [
+        370069.9701498463,
+        372115.51236476033,
+        375222.29560870497
+      ],
+      "tokens_per_update": [
+        2.6,
+        2.1666666666666665,
+        2.6
+      ],
+      "cached_tokens": [
+        0,
+        0,
+        0
+      ],
+      "batched_runs": 3
+    },
+    {
+      "target_depth": 128000,
+      "prompt_tokens": [
+        93926,
+        93717,
+        94253
+      ],
+      "ttft_ms": [
+        132.62517796829343,
+        132.58460094220936,
+        131.81145198177546
+      ],
+      "pp_tps": [
+        708206.4012193431,
+        706846.7931720753,
+        715059.2652073329
+      ],
+      "tokens_per_update": [
+        2.1666666666666665,
+        2.1666666666666665,
+        2.6
+      ],
+      "cached_tokens": [
+        0,
+        0,
+        0
+      ],
+      "batched_runs": 3
+    },
+    {
+      "target_depth": 256000,
+      "prompt_tokens": [
+        188125,
+        187710,
+        188120
+      ],
+      "ttft_ms": [
+        179.1874379850924,
+        180.92466692905873,
+        182.18281189911067
+      ],
+      "pp_tps": [
+        1049878.2845237798,
+        1037503.6372105182,
+        1032589.1780843586
+      ],
+      "tokens_per_update": [
+        2.6,
+        2.1666666666666665,
+        2.1666666666666665
+      ],
+      "cached_tokens": [
+        0,
+        0,
+        0
+      ],
+      "batched_runs": 3
+    },
+    {
+      "target_depth": 512000,
+      "prompt_tokens": [
+        376308,
+        376259,
+        376735
+      ],
+      "ttft_ms": [
+        242.9573410190642,
+        233.10541303362697,
+        234.1809639474377
+      ],
+      "pp_tps": [
+        1548864.4978645537,
+        1614115.2412695033,
+        1608734.517313537
+      ],
+      "tokens_per_update": [
+        2.1666666666666665,
+        2.6,
+        2.1666666666666665
+      ],
+      "cached_tokens": [
+        0,
+        0,
+        0
+      ],
+      "batched_runs": 3
+    },
+    {
+      "target_depth": 1000000,
+      "prompt_tokens": [
+        734938,
+        734889,
+        734988
+      ],
+      "ttft_ms": [
+        342.2760140383616,
+        347.65658201649785,
+        346.46829904522747
+      ],
+      "pp_tps": [
+        2147208.5973211946,
+        2113836.003729468,
+        2121371.5714408136
+      ],
+      "tokens_per_update": [
+        2.1666666666666665,
+        2.6,
+        2.1666666666666665
+      ],
+      "cached_tokens": [
+        0,
+        0,
+        0
+      ],
+      "batched_runs": 3
+    }
+  ],
+  "sample_gate": {
+    "rule": "n * min(pct, 100-pct) / 100 >= 5",
+    "under_sampled": [
+      {
+        "section": "prefill",
+        "key": 2000,
+        "metric": "pp_p99",
+        "n": 3,
+        "need": 500
+      },
+      {
+        "section": "prefill",
+        "key": 8000,
+        "metric": "pp_p99",
+        "n": 3,
+        "need": 500
+      },
+      {
+        "section": "prefill",
+        "key": 16000,
+        "metric": "pp_p99",
+        "n": 3,
+        "need": 500
+      },
+      {
+        "section": "prefill",
+        "key": 32000,
+        "metric": "pp_p99",
+        "n": 3,
+        "need": 500
+      },
+      {
+        "section": "prefill",
+        "key": 60000,
+        "metric": "pp_p99",
+        "n": 3,
+        "need": 500
+      },
+      {
+        "section": "prefill",
+        "key": 128000,
+        "metric": "pp_p99",
+        "n": 3,
+        "need": 500
+      },
+      {
+        "section": "prefill",
+        "key": 256000,
+        "metric": "pp_p99",
+        "n": 3,
+        "need": 500
+      },
+      {
+        "section": "prefill",
+        "key": 512000,
+        "metric": "pp_p99",
+        "n": 3,
+        "need": 500
+      },
+      {
+        "section": "prefill",
+        "key": 1000000,
+        "metric": "pp_p99",
+        "n": 3,
+        "need": 500
+      }
+    ]
+  }
+}

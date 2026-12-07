@@ -1,0 +1,297 @@
+{
+  "schema": 2,
+  "betterbench_version": "0.6.1",
+  "corpus_version": "1.0",
+  "config": {
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 20,
+    "seed": null,
+    "greedy": false,
+    "warmup": 2,
+    "runs_per_category": 10,
+    "unique_nonce": true,
+    "run_single_stream": false,
+    "concurrency_levels": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "concurrency_requests": 24,
+    "run_concurrency": false,
+    "run_prefill": true,
+    "prefill_depths": [
+      2000,
+      8000,
+      16000,
+      32000,
+      60000,
+      128000,
+      256000,
+      512000,
+      1000000
+    ],
+    "prefill_runs": 3,
+    "prefill_warmup": 1,
+    "prefill_max_tokens": 16,
+    "prefill_ctx_margin": 256,
+    "max_model_len": null,
+    "weights": {
+      "code": 0.3,
+      "reasoning": 0.2,
+      "prose": 0.15,
+      "json": 0.15,
+      "file_edit": 0.1,
+      "summarization": 0.1
+    },
+    "conf": 0.95,
+    "target_mde_pct": 1.0,
+    "ab_max_pairs": 200,
+    "ab_min_pairs": 12,
+    "timeout_s": 300.0
+  },
+  "env": {
+    "timestamp": "2026-12-07T20:56:21+0900",
+    "host": "r9700-workstation",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.12.15",
+    "endpoint": "http://127.0.0.1:8187/v1",
+    "model": "qwen4-35b-a3b-uncensored-iq8r-df2",
+    "gpu": {},
+    "categories": [],
+    "notes": {
+      "engine": "radiance-2.5-tp2",
+      "mode": "original_full_kv"
+    },
+    "corpus_hash": "44136fa355b3678a",
+    "max_model_len": 65536
+  },
+  "prefill": [
+    {
+      "target_depth": 2000,
+      "prompt_tokens": [
+        1558,
+        1525,
+        1530
+      ],
+      "ttft_ms": [
+        129.9647350097075,
+        124.29356994107366,
+        118.80983703304082
+      ],
+      "pp_tps": [
+        11987.86732326756,
+        12269.33944147704,
+        12877.721560837674
+      ],
+      "tokens_per_update": [
+        2.6,
+        3.0,
+        3.0
+      ],
+      "cached_tokens": [
+        0,
+        0,
+        0
+      ],
+      "batched_runs": 3
+    },
+    {
+      "target_depth": 8000,
+      "prompt_tokens": [
+        5951,
+        6016,
+        5949
+      ],
+      "ttft_ms": [
+        394.00217100046575,
+        398.4523930121213,
+        394.16087104473263
+      ],
+      "pp_tps": [
+        15103.977688470568,
+        15098.416035405733,
+        15092.82233985336
+      ],
+      "tokens_per_update": [
+        2.6,
+        1.8571428571428572,
+        2.6
+      ],
+      "cached_tokens": [
+        0,
+        0,
+        0
+      ],
+      "batched_runs": 3
+    },
+    {
+      "target_depth": 16000,
+      "prompt_tokens": [
+        11837,
+        11893,
+        11705
+      ],
+      "ttft_ms": [
+        803.0729490565136,
+        808.321719057858,
+        793.0470029823482
+      ],
+      "pp_tps": [
+        14739.632325938313,
+        14713.201092582201,
+        14759.52869878071
+      ],
+      "tokens_per_update": [
+        2.6,
+        2.6,
+        2.6
+      ],
+      "cached_tokens": [
+        0,
+        0,
+        0
+      ],
+      "batched_runs": 3
+    },
+    {
+      "target_depth": 32000,
+      "prompt_tokens": [
+        23578,
+        23605,
+        23478
+      ],
+      "ttft_ms": [
+        1623.7812120234594,
+        1627.3997229291126,
+        1613.4017070289701
+      ],
+      "pp_tps": [
+        14520.42912272553,
+        14504.733943000801,
+        14551.862625231764
+      ],
+      "tokens_per_update": [
+        2.1666666666666665,
+        2.1666666666666665,
+        2.1666666666666665
+      ],
+      "cached_tokens": [
+        0,
+        0,
+        0
+      ],
+      "batched_runs": 3
+    },
+    {
+      "target_depth": 60000,
+      "prompt_tokens": [
+        44128,
+        44085,
+        44072
+      ],
+      "ttft_ms": [
+        3076.966946013272,
+        3075.2638910198584,
+        3075.0515199033543
+      ],
+      "pp_tps": [
+        14341.395528208466,
+        14335.35513122419,
+        14332.117596971233
+      ],
+      "tokens_per_update": [
+        1.8571428571428572,
+        2.6,
+        2.1666666666666665
+      ],
+      "cached_tokens": [
+        0,
+        0,
+        0
+      ],
+      "batched_runs": 3
+    },
+    {
+      "target_depth": 128000,
+      "skipped": true,
+      "reason": "exceeds max context 65536 (needs ~128272 tok)",
+      "prompt_tokens": [],
+      "ttft_ms": [],
+      "pp_tps": [],
+      "tokens_per_update": [],
+      "batched_runs": 0
+    },
+    {
+      "target_depth": 256000,
+      "skipped": true,
+      "reason": "exceeds max context 65536 (needs ~256272 tok)",
+      "prompt_tokens": [],
+      "ttft_ms": [],
+      "pp_tps": [],
+      "tokens_per_update": [],
+      "batched_runs": 0
+    },
+    {
+      "target_depth": 512000,
+      "skipped": true,
+      "reason": "exceeds max context 65536 (needs ~512272 tok)",
+      "prompt_tokens": [],
+      "ttft_ms": [],
+      "pp_tps": [],
+      "tokens_per_update": [],
+      "batched_runs": 0
+    },
+    {
+      "target_depth": 1000000,
+      "skipped": true,
+      "reason": "exceeds max context 65536 (needs ~1000272 tok)",
+      "prompt_tokens": [],
+      "ttft_ms": [],
+      "pp_tps": [],
+      "tokens_per_update": [],
+      "batched_runs": 0
+    }
+  ],
+  "sample_gate": {
+    "rule": "n * min(pct, 100-pct) / 100 >= 5",
+    "under_sampled": [
+      {
+        "section": "prefill",
+        "key": 2000,
+        "metric": "pp_p99",
+        "n": 3,
+        "need": 500
+      },
+      {
+        "section": "prefill",
+        "key": 8000,
+        "metric": "pp_p99",
+        "n": 3,
+        "need": 500
+      },
+      {
+        "section": "prefill",
+        "key": 16000,
+        "metric": "pp_p99",
+        "n": 3,
+        "need": 500
+      },
+      {
+        "section": "prefill",
+        "key": 32000,
+        "metric": "pp_p99",
+        "n": 3,
+        "need": 500
+      },
+      {
+        "section": "prefill",
+        "key": 60000,
+        "metric": "pp_p99",
+        "n": 3,
+        "need": 500
+      }
+    ]
+  }
+}

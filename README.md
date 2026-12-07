@@ -10,12 +10,6 @@
 
 ---
 
-## アーキテクチャ概要
-
-![PHOTON-Ω v0.3 アーキテクチャ概要](figures/photon_omega_v03_architecture.png)
-
----
-
 ## バージョン進化サマリー（AMD Radeon AI PRO R9700 / Qwen4-35B-A3B）
 
 | マイルストーン | 512K KV 圧縮率（Active KV） | 512K TTFT / Decode | 1M 完走（圧縮率 / Cold TTFT / Warm TTFT / Decode） | 品質ベンチマークハイライト |
@@ -87,7 +81,54 @@ PHOTON_HOST=0.0.0.0 PHOTON_PORT=8080 ./scripts/start_2gpu_uncensored.sh
 
 ## 実測ベンチマーク（2x AMD Radeon AI PRO R9700, 全実行 `BUS_ERR=0`）
 
-### 1. `16K 〜 1M` 系統的スケーリング比較（1x R9700 `Qwen4-35B-A3B`）
+### 1. BetterBench 公式フェーズ別実測（`--prefill` / `--decode` / `--concurrency`）
+
+公式 **[GGZ14/BetterBench](https://github.com/GGZ14/BetterBench)** (`v0.6.1`, `corpus v1.0`, `temp=0.7`, コールドプレフィックスキャッシュ / 毎回ランダム単語シャッフル nonce) を、`--prefill`・`--decode`・`--concurrency` の各フェーズごとに単独実行し、同一バックエンド（`Qwen4-35B-A3B-Uncensored IQ8R + DFlash2, TP=2`, 2x AMD Radeon AI PRO R9700）上で **Original Full-KV (`:8187`)** と **`PHOTON-Ω v0.3` (`:8080`, `gpu_256`)** を厳密比較しました。
+
+実測 JSON：[bb_fullkv_prefill.json](benchmarks/betterbench/bb_fullkv_prefill.json) · [bb_photon_prefill.json](benchmarks/betterbench/bb_photon_prefill.json) · [bb_fullkv_decode.json](benchmarks/betterbench/bb_fullkv_decode.json) · [bb_photon_decode.json](benchmarks/betterbench/bb_photon_decode.json) · [bb_fullkv_concurrency.json](benchmarks/betterbench/bb_fullkv_concurrency.json) · [bb_photon_concurrency.json](benchmarks/betterbench/bb_photon_concurrency.json)
+
+![BetterBench v0.6.1 フェーズ別実測サマリー（Prefill / Decode / Concurrency）](figures/betterbench_phase_summary.png)
+
+#### Phase 1: `--prefill`（Prompt Processing 深度スイープ：2K → 1M, コールドキャッシュ, 1 warmup + 3 runs）
+
+| 目標深度 | 実トークン数 (med) | Full-KV TTFT p50 | Full-KV PP t/s (med) | **PHOTON-Ω TTFT p50** | **PHOTON-Ω PP t/s (med)** | 速度比 (vs Full-KV) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **2,000** *(bypass)* | ~1,520 | 124.3 ms | 12,269.3 t/s | **126.5 ms** | **11,987.6 t/s** | 0.98× |
+| **8,000** | ~5,950 | 394.2 ms | 15,098.4 t/s | **108.9 ms** | **54,642.4 t/s** | **3.62×** |
+| **16,000** | ~11,850 | 803.1 ms | 14,739.6 t/s | **112.9 ms** | **104,066.1 t/s** | **7.06×** |
+| **32,000** | ~23,600 | 1,623.8 ms | 14,520.4 t/s | **113.0 ms** | **209,199.8 t/s** | **14.41×** |
+| **60,000** | ~44,100 | 3,075.3 ms | 14,335.4 t/s | **118.8 ms** | **372,115.5 t/s** | **25.96×** |
+| **128,000** | 93,926 | — *(>65K skip)* | _skipped_ | **132.6 ms** | **708,206.4 t/s** | Full-KV 超過域 |
+| **256,000** | 188,120 | — *(>65K skip)* | _skipped_ | **180.9 ms** | **1,037,503.6 t/s** | Full-KV 超過域 |
+| **512,000** | 376,308 | — *(>65K skip)* | _skipped_ | **234.2 ms** | **1,608,734.5 t/s** | Full-KV 超過域 |
+| **1,000,000** | 734,938 | — *(>65K skip)* | _skipped_ | **346.5 ms** | **2,121,371.6 t/s** | **2.12M tok/s** |
+
+#### Phase 2: `--decode`（Single-Stream Batch=1：全 8 カテゴリ × 10 passes + 2 warmup, DFlash2 Speculative）
+
+| カテゴリ | Full-KV TTFT p50 | Full-KV update p99 | Full-KV tok/upd | Full-KV Decode (med) | **PHOTON-Ω TTFT p50** | **PHOTON-Ω update p99** | **PHOTON-Ω tok/upd** | **PHOTON-Ω Decode (med)** |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `chat` | 36.7 ms | 9.1 ms | 2.38 | 341.0 t/s | **36.3 ms** | **9.2 ms** | 2.41 | **295.5 t/s** |
+| `code` | 34.4 ms | 9.3 ms | 3.05 | 406.0 t/s | **33.9 ms** | **9.3 ms** | 2.99 | **371.8 t/s** |
+| `file_edit` | 37.9 ms | 17.0 ms | 3.13 | 405.3 t/s | **41.5 ms** | **16.7 ms** | 3.23 | **397.1 t/s** |
+| `json` | 34.4 ms | 9.3 ms | 3.43 | 479.1 t/s | **34.5 ms** | **9.2 ms** | 3.54 | **482.4 t/s** |
+| `math` | 30.4 ms | 9.2 ms | 3.96 | 479.4 t/s | **30.7 ms** | **9.2 ms** | 3.87 | **482.5 t/s** |
+| `prose` | 33.8 ms | 8.7 ms | 1.94 | 266.5 t/s | **32.9 ms** | **8.7 ms** | 1.93 | **267.1 t/s** |
+| `reasoning` | 34.6 ms | 8.9 ms | 2.23 | 293.0 t/s | **34.1 ms** | **9.0 ms** | 2.22 | **283.3 t/s** |
+| `summarization` | 39.6 ms | 9.3 ms† | 3.02 | 381.2 t/s | **37.0 ms** | **9.2 ms†** | 3.14 | **381.9 t/s** |
+| **Weighted Combined** | **35 ms** | **9.9 ms** | — | **370.9 t/s** | **35 ms** | **9.9 ms** | — | **358.5 t/s** |
+
+- プロキシ経由による TTFT 遅延増加は **`0 ms`（35 ms vs 35 ms）**、ストリーミング更新ジッタ増加も **`0.0 ms`（update p99 = 9.9 ms vs 9.9 ms）**、`80/80` 全実行で DFlash2 投機デコードのマルチトークン更新を維持しています。
+
+#### Phase 3: `--concurrency`（同時実行スイープ：c = 1 / 2 / 4 / 8, 各 24 リクエスト）
+
+| 同時実行数 (`c`) | ok/req | Full-KV Aggregate t/s | Full-KV TTFT p50 / p99 | Full-KV Per-Req med | **PHOTON-Ω Aggregate t/s** | **PHOTON-Ω TTFT p50 / p99** | **PHOTON-Ω Per-Req med** |
+| ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **1** | 24/24 | 334.6 t/s | 34.0 / 47.8† ms | 370.3 t/s | **334.5 t/s** | **34.4 / 43.5† ms** | **375.6 t/s** |
+| **2** | 24/24 | 488.0 t/s | 47.5 / 54.9† ms | 284.5 t/s | **493.8 t/s** | **47.9 / 70.1† ms** | **275.4 t/s** |
+| **4** | 24/24 | 657.5 t/s | 54.7 / 86.0† ms | 197.4 t/s | **674.0 t/s** | **56.5 / 89.4† ms** | **203.3 t/s** |
+| **8** | 24/24 | 791.5 t/s | 69.0 / 107.8† ms | 133.4 t/s | **807.3 t/s** | **69.0 / 106.2† ms** | **135.1 t/s** |
+
+### 2. `16K 〜 1M` 系統的スケーリング比較（1x R9700 `Qwen4-35B-A3B`）
 
 実測データ：[benchmarks/results_vs_lux_qwen4.json](benchmarks/results_vs_lux_qwen4.json)（他方 GPU 完全アイドル `57 MiB / 0.06 GB`、30 層 GDN 静的 FP32 State = `60.0 MiB` 定数、Host KV RAM = **`0.00 GB`**）。
 
@@ -111,7 +152,7 @@ PHOTON_HOST=0.0.0.0 PHOTON_PORT=8080 ./scripts/start_2gpu_uncensored.sh
 | **1M** (1,033,598) | **PHOTON-Ω Cold** | No | **3/3** | **1,746 (591.98×)** | **9.6 MiB** | **335.8 tok/s** | **0.51 s** | **2,039,057 tok/s** |
 | **1M** (1,033,602) | **PHOTON-Ω Warm CR** | No | **3/3** | **1,748 (591.31×)** | **9.6 MiB** | **403.4 tok/s** | **0.24 s** | **4,253,506 tok/s** |
 
-### 2. 全 253 問 総合品質ベンチ（無検閲 `Qwen4-35B-A3B-Uncensored IQ8R TP=2`）
+### 3. 全 253 問 総合品質ベンチ（無検閲 `Qwen4-35B-A3B-Uncensored IQ8R TP=2`）
 
 実測データ：[benchmarks/results_full_253_uncensored.json](benchmarks/results_full_253_uncensored.json)（同一モデル・同一決定論デコード条件 `T=0.0, top_k=1, seed=42` での `Transformer Full-KV` vs `PHOTON-Ω v0.3` 厳密比較）。
 
@@ -134,7 +175,7 @@ PHOTON_HOST=0.0.0.0 PHOTON_PORT=8080 ./scripts/start_2gpu_uncensored.sh
   - **500K Warm**（`681,527 → 2,000 tok`, `cache=True`）：前処理 **`51.7 ms`**・回答完了 **`0.58 s`**・**`3/3 PASS`**
   - **1M Cold**（`903,420 → 2,015 tok`, **`448.35×`**）：前処理 `274.1 ms`・回答完了 **`0.68 s`**・**`3/3 PASS`**
 
-### 3. 2-GPU Cognitive（`Scout T=1 × Thinker Looped T=3` + 温度アニーリング）& 日本語 Hard Suite
+### 4. 2-GPU Cognitive（`Scout T=1 × Thinker Looped T=3` + 温度アニーリング）& 日本語 Hard Suite
 
 実測データ：[benchmarks/results_cognitive_v02.json](benchmarks/results_cognitive_v02.json)・[benchmarks/results_jp_engram.json](benchmarks/results_jp_engram.json)
 

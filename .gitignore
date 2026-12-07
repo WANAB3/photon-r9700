@@ -14,3 +14,4 @@ benchmarks/data/
 *.bin
 *.safetensors
 *.rad
+uv.lock
