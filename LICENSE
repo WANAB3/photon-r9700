@@ -1,0 +1,37 @@
+Non-Commercial Personal & Academic Research License
+===================================================
+
+Copyright (c) 2026 photon-r9700 Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to use,
+copy, modify, and study the Software strictly for **non-commercial personal
+research, academic research, education, and benchmarking purposes only**,
+subject to the following conditions:
+
+1. NON-COMMERCIAL USE ONLY
+   You may NOT use, reproduce, distribute, host as a paid service, integrate
+   into commercial products, or otherwise exploit the Software or any
+   derivative works for any commercial purpose or monetary compensation.
+
+2. THIRD-PARTY PATENT & RESEARCH ATTRIBUTION NOTICE
+   This Software is an independent research implementation inspired by the
+   PHOTON hierarchical long-context architecture (arXiv:2512.20687 / ACL 2026)
+   and its v2 extensions by Fujitsu Limited. The original authors have stated
+   that PHOTON is patent-protected and intended for non-commercial / personal
+   research use only. No patent license is granted or implied by this Software.
+   Do not deploy commercially without obtaining appropriate licenses from the
+   relevant patent holders.
+
+3. NOTICE RETENTION
+   The above copyright notice, this Non-Commercial License, and the patent
+   attribution notice in LICENSE-RESEARCH.md must be included in all copies
+   or substantial portions of the Software.
+
+4. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, NONINFRINGEMENT, OR PATENT CLEARANCE. IN
+   NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+   DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+   SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

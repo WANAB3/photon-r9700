@@ -1,0 +1,1257 @@
+{
+  "smoke_anneal": {
+    "scout": {
+      "mode": "dual_phase_anneal",
+      "backend": "http://127.0.0.1:8187",
+      "think_temp": 0.75,
+      "answer_temp": 0.0,
+      "think_budget": 320,
+      "think_wall_ms": 216.6,
+      "think_prompt_ms": 72.0,
+      "think_tokens": 10,
+      "answer_wall_ms": 163.4,
+      "answer_prompt_ms": 50.1,
+      "answer_tokens": 41,
+      "answer_decode_tps": 409.1
+    },
+    "thinker": {
+      "mode": "dual_phase_anneal",
+      "backend": "http://127.0.0.1:8188",
+      "think_temp": 0.75,
+      "answer_temp": 0.0,
+      "think_budget": 320,
+      "think_wall_ms": 1033.2,
+      "think_prompt_ms": 88.2,
+      "think_tokens": 90,
+      "answer_wall_ms": 689.6,
+      "answer_prompt_ms": 67.2,
+      "answer_tokens": 60,
+      "answer_decode_tps": 98.1
+    },
+    "sse_stream": {
+      "pass": true,
+      "wall_ms": 271.5,
+      "think_chunks": 8,
+      "answer_chunks": 7,
+      "saw_done": true,
+      "answer_preview": "19 × 21 = (20 − 1)(20 + 1) = 20² − 1² = 400 − 1 = **399**."
+    }
+  },
+  "exp_a1_temp_ab": {
+    "no_think_0.0": {
+      "score": "2/3",
+      "rows": [
+        {
+          "id": "puzzle_mod_arith",
+          "score": {
+            "pass": false,
+            "detail": "found=False want=158"
+          },
+          "wall_s": 0.979,
+          "anneal_stats": {},
+          "preview": "# Finding N Using the Chinese Remainder Theorem\n\n## Setting Up the System\n\nWe need to solve:\n- N ≡ 3 (mod 5)\n- N ≡ 4 (mod 7)\n- N ≡ 2 (mod 9)"
+        },
+        {
+          "id": "puzzle_combinatorics",
+          "score": {
+            "pass": true,
+            "detail": "FINAL=4 want=4"
+          },
+          "wall_s": 4.709,
+          "anneal_stats": {},
+          "preview": "# Finding Valid Subsets of 3 Non-Adjacent Slots from 6\n\n## Setting Up the Problem\n\nI need to count the number of ways to choose 3 slots from"
+        },
+        {
+          "id": "puzzle_code_dp",
+          "score": {
+            "pass": true,
+            "detail": "DP tests PASS"
+          },
+          "wall_s": 0.254,
+          "anneal_stats": {},
+          "preview": "```python\ndef min_coins(coins, amount):\n    dp = [float('inf')] * (amount + 1)\n    dp[0] = 0\n    for i in range(1, amount + 1):\n        for "
+        }
+      ]
+    },
+    "think_0.0->0.0": {
+      "score": "2/3",
+      "rows": [
+        {
+          "id": "puzzle_mod_arith",
+          "score": {
+            "pass": false,
+            "detail": "FINAL=263 want=158"
+          },
+          "wall_s": 11.246,
+          "anneal_stats": {
+            "mode": "dual_phase_anneal",
+            "backend": "http://127.0.0.1:8188",
+            "think_temp": 0.0,
+            "answer_temp": 0.0,
+            "think_budget": 640,
+            "think_wall_ms": 6585.4,
+            "think_prompt_ms": 55.4,
+            "think_tokens": 640,
+            "answer_wall_ms": 4660.3,
+            "answer_prompt_ms": 128.8,
+            "answer_tokens": 442,
+            "answer_decode_tps": 97.8
+          },
+          "preview": "## Setting Up\n\nSince 5, 7, and 9 are pairwise coprime, the Chinese Remainder Theorem guarantees a unique solution modulo 5·7·9 = 315.\n\n**Ste"
+        },
+        {
+          "id": "puzzle_combinatorics",
+          "score": {
+            "pass": true,
+            "detail": "FINAL=4 want=4"
+          },
+          "wall_s": 5.326,
+          "anneal_stats": {
+            "mode": "dual_phase_anneal",
+            "backend": "http://127.0.0.1:8188",
+            "think_temp": 0.0,
+            "answer_temp": 0.0,
+            "think_budget": 640,
+            "think_wall_ms": 1091.5,
+            "think_prompt_ms": 71.5,
+            "think_tokens": 99,
+            "answer_wall_ms": 4234.4,
+            "answer_prompt_ms": 75.8,
+            "answer_tokens": 406,
+            "answer_decode_tps": 97.9
+          },
+          "preview": "## Setting Up\n\nWe need to count 3-element subsets of {1,2,3,4,5,6} with no two elements adjacent.\n\n**Standard formula:** The number of ways "
+        },
+        {
+          "id": "puzzle_code_dp",
+          "score": {
+            "pass": true,
+            "detail": "DP tests PASS"
+          },
+          "wall_s": 5.074,
+          "anneal_stats": {
+            "mode": "dual_phase_anneal",
+            "backend": "http://127.0.0.1:8188",
+            "think_temp": 0.0,
+            "answer_temp": 0.0,
+            "think_budget": 640,
+            "think_wall_ms": 1715.4,
+            "think_prompt_ms": 62.2,
+            "think_tokens": 161,
+            "answer_wall_ms": 3358.5,
+            "answer_prompt_ms": 75.4,
+            "answer_tokens": 320,
+            "answer_decode_tps": 97.8
+          },
+          "preview": "```python\ndef min_coins(coins, amount):\n    \"\"\"\n    Return the minimum number of coins from `coins` needed to sum to `amount`,\n    or -1 if "
+        }
+      ]
+    },
+    "think_0.75->0.75": {
+      "score": "2/3",
+      "rows": [
+        {
+          "id": "puzzle_mod_arith",
+          "score": {
+            "pass": false,
+            "detail": "found=False want=158"
+          },
+          "wall_s": 8.637,
+          "anneal_stats": {
+            "mode": "dual_phase_anneal",
+            "backend": "http://127.0.0.1:8188",
+            "think_temp": 0.75,
+            "answer_temp": 0.75,
+            "think_budget": 640,
+            "think_wall_ms": 3270.1,
+            "think_prompt_ms": 62.2,
+            "think_tokens": 308,
+            "answer_wall_ms": 5366.2,
+            "answer_prompt_ms": 92.3,
+            "answer_tokens": 512,
+            "answer_decode_tps": 97.3
+          },
+          "preview": "## Setting Up the System\n\nWe need:\n- N ≡ 3 (mod 5)\n- N ≡ 4 (mod 7)\n- N ≡ 2 (mod 9)\n\nSince 5, 7, 9 are pairwise coprime, the Chinese Remainde"
+        },
+        {
+          "id": "puzzle_combinatorics",
+          "score": {
+            "pass": true,
+            "detail": "FINAL=4 want=4"
+          },
+          "wall_s": 5.682,
+          "anneal_stats": {
+            "mode": "dual_phase_anneal",
+            "backend": "http://127.0.0.1:8188",
+            "think_temp": 0.75,
+            "answer_temp": 0.75,
+            "think_budget": 640,
+            "think_wall_ms": 1315.4,
+            "think_prompt_ms": 63.0,
+            "think_tokens": 120,
+            "answer_wall_ms": 4365.9,
+            "answer_prompt_ms": 78.1,
+            "answer_tokens": 416,
+            "answer_decode_tps": 97.3
+          },
+          "preview": "## Setting Up\n\nWe need 3-element subsets of {1, 2, 3, 4, 5, 6} with **no two elements adjacent**.\n\n## The Standard Count\n\nFor choosing $k$ n"
+        },
+        {
+          "id": "puzzle_code_dp",
+          "score": {
+            "pass": true,
+            "detail": "DP tests PASS"
+          },
+          "wall_s": 2.857,
+          "anneal_stats": {
+            "mode": "dual_phase_anneal",
+            "backend": "http://127.0.0.1:8188",
+            "think_temp": 0.75,
+            "answer_temp": 0.75,
+            "think_budget": 640,
+            "think_wall_ms": 364.2,
+            "think_prompt_ms": 63.3,
+            "think_tokens": 28,
+            "answer_wall_ms": 2492.7,
+            "answer_prompt_ms": 57.9,
+            "answer_tokens": 236,
+            "answer_decode_tps": 97.4
+          },
+          "preview": "```python\ndef min_coins(coins, amount):\n    \"\"\"\n    Return the minimum number of coins from `coins` needed to make `amount`,\n    or -1 if it"
+        }
+      ]
+    },
+    "anneal_0.75->0.0": {
+      "score": "2/3",
+      "rows": [
+        {
+          "id": "puzzle_mod_arith",
+          "score": {
+            "pass": false,
+            "detail": "found=False want=158"
+          },
+          "wall_s": 8.651,
+          "anneal_stats": {
+            "mode": "dual_phase_anneal",
+            "backend": "http://127.0.0.1:8188",
+            "think_temp": 0.75,
+            "answer_temp": 0.0,
+            "think_budget": 640,
+            "think_wall_ms": 3278.7,
+            "think_prompt_ms": 62.6,
+            "think_tokens": 308,
+            "answer_wall_ms": 5372.3,
+            "answer_prompt_ms": 93.2,
+            "answer_tokens": 512,
+            "answer_decode_tps": 97.2
+          },
+          "preview": "## Setting Up the System\n\nWe need:\n- N ≡ 3 (mod 5)\n- N ≡ 4 (mod 7)\n- N ≡ 2 (mod 9)\n\nSince 5, 7, 9 are pairwise coprime, the Chinese Remainde"
+        },
+        {
+          "id": "puzzle_combinatorics",
+          "score": {
+            "pass": true,
+            "detail": "FINAL=4 want=4"
+          },
+          "wall_s": 5.679,
+          "anneal_stats": {
+            "mode": "dual_phase_anneal",
+            "backend": "http://127.0.0.1:8188",
+            "think_temp": 0.75,
+            "answer_temp": 0.0,
+            "think_budget": 640,
+            "think_wall_ms": 1315.6,
+            "think_prompt_ms": 62.8,
+            "think_tokens": 120,
+            "answer_wall_ms": 4363.3,
+            "answer_prompt_ms": 78.0,
+            "answer_tokens": 416,
+            "answer_decode_tps": 97.3
+          },
+          "preview": "## Setting Up\n\nWe need 3-element subsets of {1, 2, 3, 4, 5, 6} with **no two elements adjacent**.\n\n## The Standard Count\n\nFor choosing $k$ n"
+        },
+        {
+          "id": "puzzle_code_dp",
+          "score": {
+            "pass": true,
+            "detail": "DP tests PASS"
+          },
+          "wall_s": 2.851,
+          "anneal_stats": {
+            "mode": "dual_phase_anneal",
+            "backend": "http://127.0.0.1:8188",
+            "think_temp": 0.75,
+            "answer_temp": 0.0,
+            "think_budget": 640,
+            "think_wall_ms": 362.8,
+            "think_prompt_ms": 62.7,
+            "think_tokens": 28,
+            "answer_wall_ms": 2487.5,
+            "answer_prompt_ms": 57.9,
+            "answer_tokens": 236,
+            "answer_decode_tps": 97.6
+          },
+          "preview": "```python\ndef min_coins(coins, amount):\n    \"\"\"\n    Return the minimum number of coins from `coins` needed to make `amount`,\n    or -1 if it"
+        }
+      ]
+    }
+  },
+  "exp_a2_2hop_chains": [
+    {
+      "id": "2hop_chain_32K",
+      "vault": "VLT-8880-KRYPTON",
+      "cipher": "SOLARIS-9923-OMEGA",
+      "v01_fast": {
+        "pass": true,
+        "wall_s": 2.576,
+        "preview": "Based on the telemetry archive, here are the details associated with Operation HELIOS-9:\n\n*   **Final Active Launch Cipher:** `SOLARIS-9923-"
+      },
+      "v02_scout_thinker": {
+        "pass": true,
+        "wall_s": 2.113,
+        "cognitive_trace": {
+          "route": "scout_early_exit",
+          "scout_backend": "http://127.0.0.1:8187",
+          "final_backend": "http://127.0.0.1:8187",
+          "escalated_to_thinker": false,
+          "conflict_score": 0.695,
+          "scout_ms": 895.0,
+          "scout_verdict": "SUFFICIENT\n\n**Final Active Launch Cipher:** `SOLARIS-9923-OMEGA`\n**Intermediate Storage Identifier:** `VLT-8880-KRYPTON`\n\n**Evidence from archive:**",
+          "second_hop_triggered": false,
+          "second_hop_terms": "",
+          "second_hop_ms": 0.0,
+          "second_hop_cache_hit": false,
+          "final_comp_tokens": 6107,
+          "total_cognitive_ms": 2108.3
+        },
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8187",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 701.0,
+          "think_prompt_ms": 610.1,
+          "think_tokens": 9,
+          "answer_wall_ms": 512.3,
+          "answer_prompt_ms": 256.3,
+          "answer_tokens": 130,
+          "answer_decode_tps": 530.1
+        },
+        "preview": "- Launch cipher: SOLARIS-9923-OMEGA\n- Intermediate storage identifier: VLT-8880-KRYPTON\n\nChain: [2026-04-02T04:12:00Z] ops NOTICE — HELIOS-9"
+      }
+    },
+    {
+      "id": "2hop_chain_64K",
+      "vault": "VLT-8884-KRYPTON",
+      "cipher": "SOLARIS-9935-OMEGA",
+      "v01_fast": {
+        "pass": true,
+        "wall_s": 1.328,
+        "preview": "Based on the telemetry archive, here are the details associated with Operation HELIOS-9:\n\n*   **Final Active Launch Cipher:** `SOLARIS-9935-"
+      },
+      "v02_scout_thinker": {
+        "pass": true,
+        "wall_s": 4.89,
+        "cognitive_trace": {
+          "route": "scout_thinker_2pass",
+          "scout_backend": "http://127.0.0.1:8187",
+          "final_backend": "http://127.0.0.1:8188",
+          "escalated_to_thinker": true,
+          "conflict_score": 0.791,
+          "scout_ms": 379.8,
+          "scout_verdict": "SUFFICIENT\n\n**Final Active Launch Cipher:** `SOLARIS-9935-OMEGA`\n**Intermediate Storage Identifier:** `VLT-8884-KRYPTON`\n\n**Evidence from archive:**",
+          "second_hop_triggered": false,
+          "second_hop_terms": "",
+          "second_hop_ms": 0.0,
+          "second_hop_cache_hit": false,
+          "final_comp_tokens": 7925,
+          "total_cognitive_ms": 4883.9
+        },
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8188",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 3048.7,
+          "think_prompt_ms": 1470.1,
+          "think_tokens": 145,
+          "answer_wall_ms": 1455.4,
+          "answer_prompt_ms": 104.7,
+          "answer_tokens": 126,
+          "answer_decode_tps": 94.1
+        },
+        "preview": "- Active launch cipher: **SOLARIS-9935-OMEGA**\n- Intermediate storage identifier: **VLT-8884-KRYPTON**\n\nSource: two `sev=NOTICE` records — c"
+      }
+    }
+  ],
+  "exp_a3_global_count": {
+    "expected": 7,
+    "v01_fast": {
+      "pass": true,
+      "wall_s": 2.242,
+      "preview": "Based on the provided telemetry archive, there are exactly **7** CRITICAL [THERMAL-TRIP] events.\n\nHere is the breakdown of the events found in the text:\n\n1.  `["
+    },
+    "v02_mapreduce": {
+      "pass": true,
+      "wall_s": 3.86,
+      "cognitive_trace": {
+        "route": "mapreduce_2gpu",
+        "n_sections": 8,
+        "prep_ms": 2.86,
+        "cache_hit": true,
+        "total_map_tokens": 19007,
+        "map_wall_ms": 3180.2,
+        "reduce_backend": "http://127.0.0.1:8187",
+        "total_cognitive_ms": 3855.9
+      },
+      "anneal_stats": {
+        "mode": "dual_phase_anneal",
+        "backend": "http://127.0.0.1:8187",
+        "think_temp": 0.75,
+        "answer_temp": 0.0,
+        "think_budget": 384,
+        "think_wall_ms": 149.5,
+        "think_prompt_ms": 104.8,
+        "think_tokens": 5,
+        "answer_wall_ms": 523.2,
+        "answer_prompt_ms": 104.8,
+        "answer_tokens": 160,
+        "answer_decode_tps": 391.0
+      },
+      "preview": "**Total: 7 CRITICAL [THERMAL-TRIP] events.**\n\nBreakdown by section: 1 + 1 + 1 + 1 + 0 + 1 + 1 + 1 = 7.\n\nKey points:\n- Events are Rack-T01 through Rack-T07, numb"
+    }
+  },
+  "exp_b_hard_suite_v02": {
+    "summary": {
+      "disamb_16K": "3/3",
+      "disamb_64K": "3/3",
+      "niah_16K": "1/1",
+      "niah_64K": "1/1",
+      "short": "3/3",
+      "summary_16K": "1/1",
+      "summary_64K": "1/1",
+      "synthesis_16K": "2/2",
+      "synthesis_64K": "2/2",
+      "TOTAL": "17/17"
+    },
+    "rows": [
+      {
+        "id": "niah_16K",
+        "category": "niah",
+        "length": "16K",
+        "route": "anneal",
+        "score": {
+          "pass": true,
+          "detail": "hits=3/3 bad=[]"
+        },
+        "wall_s": 1.277,
+        "orig_tokens": 23916,
+        "comp_tokens": 5076,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8187",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 745.7,
+          "think_prompt_ms": 635.8,
+          "think_tokens": 10,
+          "answer_wall_ms": 399.3,
+          "answer_prompt_ms": 327.7,
+          "answer_tokens": 37,
+          "answer_decode_tps": 628.5
+        },
+        "cognitive_trace": {
+          "route": "fast_anneal",
+          "backend": "http://127.0.0.1:8187"
+        },
+        "answer_preview": "COBALT-KEY-441-ALPHA\nAMBER-HASH-542-BETA\nQUARTZ-SIG-643-GAMMA"
+      },
+      {
+        "id": "disamb_token_16K",
+        "category": "disamb",
+        "length": "16K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "final=True bad=[]"
+        },
+        "wall_s": 1.632,
+        "orig_tokens": 23946,
+        "comp_tokens": 5206,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8187",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 558.5,
+          "think_prompt_ms": 501.5,
+          "think_tokens": 6,
+          "answer_wall_ms": 377.0,
+          "answer_prompt_ms": 341.3,
+          "answer_tokens": 10,
+          "answer_decode_tps": 388.5
+        },
+        "cognitive_trace": {
+          "route": "scout_early_exit",
+          "scout_backend": "http://127.0.0.1:8187",
+          "final_backend": "http://127.0.0.1:8187",
+          "escalated_to_thinker": false,
+          "conflict_score": 0.701,
+          "scout_ms": 577.3,
+          "scout_verdict": "SUFFICIENT\n\nPRISM-FINAL-9037",
+          "second_hop_triggered": false,
+          "second_hop_terms": "",
+          "second_hop_ms": 0.0,
+          "second_hop_cache_hit": false,
+          "final_comp_tokens": 5206,
+          "total_cognitive_ms": 1512.9
+        },
+        "answer_preview": "PRISM-FINAL-9037"
+      },
+      {
+        "id": "disamb_region_16K",
+        "category": "disamb",
+        "length": "16K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "final=True bad=[]"
+        },
+        "wall_s": 1.641,
+        "orig_tokens": 23944,
+        "comp_tokens": 5116,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8187",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 541.2,
+          "think_prompt_ms": 494.7,
+          "think_tokens": 5,
+          "answer_wall_ms": 368.1,
+          "answer_prompt_ms": 332.4,
+          "answer_tokens": 7,
+          "answer_decode_tps": 258.5
+        },
+        "cognitive_trace": {
+          "route": "scout_early_exit",
+          "scout_backend": "http://127.0.0.1:8187",
+          "final_backend": "http://127.0.0.1:8187",
+          "escalated_to_thinker": false,
+          "conflict_score": 0.655,
+          "scout_ms": 610.6,
+          "scout_verdict": "SUFFICIENT\n\nThe FINAL APPROVED v3 value is: **tokyo-primary-07**",
+          "second_hop_triggered": false,
+          "second_hop_terms": "",
+          "second_hop_ms": 0.0,
+          "second_hop_cache_hit": false,
+          "final_comp_tokens": 5116,
+          "total_cognitive_ms": 1519.9
+        },
+        "answer_preview": "tokyo-primary-07"
+      },
+      {
+        "id": "disamb_budget_16K",
+        "category": "disamb",
+        "length": "16K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "final=True bad=[]"
+        },
+        "wall_s": 1.736,
+        "orig_tokens": 23949,
+        "comp_tokens": 5205,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8187",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 558.0,
+          "think_prompt_ms": 512.0,
+          "think_tokens": 5,
+          "answer_wall_ms": 367.5,
+          "answer_prompt_ms": 343.0,
+          "answer_tokens": 9,
+          "answer_decode_tps": 677.1
+        },
+        "cognitive_trace": {
+          "route": "scout_early_exit",
+          "scout_backend": "http://127.0.0.1:8187",
+          "final_backend": "http://127.0.0.1:8187",
+          "escalated_to_thinker": false,
+          "conflict_score": 0.7,
+          "scout_ms": 647.0,
+          "scout_verdict": "SUFFICIENT\n\nUSD-264800",
+          "second_hop_triggered": false,
+          "second_hop_terms": "",
+          "second_hop_ms": 0.0,
+          "second_hop_cache_hit": false,
+          "final_comp_tokens": 5205,
+          "total_cognitive_ms": 1572.5
+        },
+        "answer_preview": "USD-264800"
+      },
+      {
+        "id": "synth_logistics_16K",
+        "category": "synthesis",
+        "length": "16K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "hits=3/3 bad=[]"
+        },
+        "wall_s": 3.518,
+        "orig_tokens": 23895,
+        "comp_tokens": 5171,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8188",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 1397.0,
+          "think_prompt_ms": 909.7,
+          "think_tokens": 44,
+          "answer_wall_ms": 1439.7,
+          "answer_prompt_ms": 256.4,
+          "answer_tokens": 110,
+          "answer_decode_tps": 93.9
+        },
+        "cognitive_trace": {
+          "route": "scout_thinker_2pass",
+          "scout_backend": "http://127.0.0.1:8187",
+          "final_backend": "http://127.0.0.1:8188",
+          "escalated_to_thinker": true,
+          "conflict_score": 0.783,
+          "scout_ms": 556.3,
+          "scout_verdict": "SUFFICIENT",
+          "second_hop_triggered": false,
+          "second_hop_terms": "",
+          "second_hop_ms": 0.0,
+          "second_hop_cache_hit": false,
+          "final_comp_tokens": 5171,
+          "total_cognitive_ms": 3393.0
+        },
+        "answer_preview": "Manifest #M-77:\n\n- Cargo item: cryogenic-valve-set (dispatch NOTICE, 2026-03-01T03:20:00Z)\n- Destination facility: Osaka-Bay-Hub-04 (dispatch NOTICE, 2026-03-01T14:05:00Z)\n- Active"
+      },
+      {
+        "id": "synth_incident_16K",
+        "category": "synthesis",
+        "length": "16K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "hits=3/3 bad=[]"
+        },
+        "wall_s": 3.442,
+        "orig_tokens": 23868,
+        "comp_tokens": 5196,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8188",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 1208.2,
+          "think_prompt_ms": 916.0,
+          "think_tokens": 26,
+          "answer_wall_ms": 1442.4,
+          "answer_prompt_ms": 259.1,
+          "answer_tokens": 110,
+          "answer_decode_tps": 93.9
+        },
+        "cognitive_trace": {
+          "route": "scout_thinker_2pass",
+          "scout_backend": "http://127.0.0.1:8187",
+          "final_backend": "http://127.0.0.1:8188",
+          "escalated_to_thinker": true,
+          "conflict_score": 0.819,
+          "scout_ms": 670.7,
+          "scout_verdict": "SUFFICIENT",
+          "second_hop_triggered": false,
+          "second_hop_terms": "",
+          "second_hop_ms": 0.0,
+          "second_hop_cache_hit": false,
+          "final_comp_tokens": 5196,
+          "total_cognitive_ms": 3321.4
+        },
+        "answer_preview": "- Affected service: billing-ledger-api (INC-409 opened 2026-03-01T02:40:00Z)\n- Confirmed root cause: tls-cert-expiry (the earlier dns-timeout suspicion was disproved at 11:10:00Z)\n"
+      },
+      {
+        "id": "summary_16K",
+        "category": "summary",
+        "length": "16K",
+        "route": "mapreduce",
+        "score": {
+          "pass": true,
+          "detail": "zones=4/4 subs=4/4"
+        },
+        "wall_s": 3.978,
+        "orig_tokens": 23960,
+        "comp_tokens": 5120,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8187",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 315.6,
+          "think_prompt_ms": 108.7,
+          "think_tokens": 19,
+          "answer_wall_ms": 465.3,
+          "answer_prompt_ms": 112.3,
+          "answer_tokens": 128,
+          "answer_decode_tps": 372.7
+        },
+        "cognitive_trace": {
+          "route": "mapreduce_2gpu",
+          "n_sections": 8,
+          "prep_ms": 2.61,
+          "cache_hit": true,
+          "total_map_tokens": 19029,
+          "map_wall_ms": 3086.1,
+          "reduce_backend": "http://127.0.0.1:8187",
+          "total_cognitive_ms": 3869.7
+        },
+        "answer_preview": "The archive continuously monitors four geographic zones — ap-ne1, eu-central, us-east, and us-west — across six recurring subsystems: storage-nvme, fabric-roce, scheduler-gpu, ther"
+      },
+      {
+        "id": "niah_64K",
+        "category": "niah",
+        "length": "64K",
+        "route": "anneal",
+        "score": {
+          "pass": true,
+          "detail": "hits=3/3 bad=[]"
+        },
+        "wall_s": 1.667,
+        "orig_tokens": 96992,
+        "comp_tokens": 7520,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8187",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 1007.5,
+          "think_prompt_ms": 883.3,
+          "think_tokens": 11,
+          "answer_wall_ms": 460.0,
+          "answer_prompt_ms": 387.1,
+          "answer_tokens": 40,
+          "answer_decode_tps": 672.7
+        },
+        "cognitive_trace": {
+          "route": "fast_anneal",
+          "backend": "http://127.0.0.1:8187"
+        },
+        "answer_preview": "COBALT-KEY-1481-ALPHA\nAMBER-HASH-1582-BETA\nQUARTZ-SIG-1683-GAMMA"
+      },
+      {
+        "id": "disamb_token_64K",
+        "category": "disamb",
+        "length": "64K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "final=True bad=[]"
+        },
+        "wall_s": 2.9,
+        "orig_tokens": 96995,
+        "comp_tokens": 7055,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8188",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 1467.9,
+          "think_prompt_ms": 1271.2,
+          "think_tokens": 17,
+          "answer_wall_ms": 375.2,
+          "answer_prompt_ms": 255.0,
+          "answer_tokens": 10,
+          "answer_decode_tps": 92.3
+        },
+        "cognitive_trace": {
+          "route": "scout_thinker_2pass",
+          "scout_backend": "http://127.0.0.1:8187",
+          "final_backend": "http://127.0.0.1:8188",
+          "escalated_to_thinker": true,
+          "conflict_score": 0.72,
+          "scout_ms": 885.8,
+          "scout_verdict": "SUFFICIENT\n\nThe FINAL APPROVED v3 value is: **PRISM-FINAL-9037**",
+          "second_hop_triggered": false,
+          "second_hop_terms": "",
+          "second_hop_ms": 0.0,
+          "second_hop_cache_hit": false,
+          "final_comp_tokens": 7055,
+          "total_cognitive_ms": 2728.9
+        },
+        "answer_preview": "PRISM-FINAL-9037"
+      },
+      {
+        "id": "disamb_region_64K",
+        "category": "disamb",
+        "length": "64K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "final=True bad=[]"
+        },
+        "wall_s": 2.778,
+        "orig_tokens": 97034,
+        "comp_tokens": 6874,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8188",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 1415.2,
+          "think_prompt_ms": 1241.3,
+          "think_tokens": 15,
+          "answer_wall_ms": 311.9,
+          "answer_prompt_ms": 224.1,
+          "answer_tokens": 7,
+          "answer_decode_tps": 91.9
+        },
+        "cognitive_trace": {
+          "route": "scout_thinker_2pass",
+          "scout_backend": "http://127.0.0.1:8187",
+          "final_backend": "http://127.0.0.1:8188",
+          "escalated_to_thinker": true,
+          "conflict_score": 0.721,
+          "scout_ms": 857.3,
+          "scout_verdict": "SUFFICIENT\n\ntokyo-primary-07",
+          "second_hop_triggered": false,
+          "second_hop_terms": "",
+          "second_hop_ms": 0.0,
+          "second_hop_cache_hit": false,
+          "final_comp_tokens": 6874,
+          "total_cognitive_ms": 2584.4
+        },
+        "answer_preview": "tokyo-primary-07"
+      },
+      {
+        "id": "disamb_budget_64K",
+        "category": "disamb",
+        "length": "64K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "final=True bad=[]"
+        },
+        "wall_s": 3.049,
+        "orig_tokens": 96980,
+        "comp_tokens": 7376,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8188",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 1507.3,
+          "think_prompt_ms": 1322.2,
+          "think_tokens": 16,
+          "answer_wall_ms": 412.8,
+          "answer_prompt_ms": 303.6,
+          "answer_tokens": 9,
+          "answer_decode_tps": 92.0
+        },
+        "cognitive_trace": {
+          "route": "scout_thinker_2pass",
+          "scout_backend": "http://127.0.0.1:8187",
+          "final_backend": "http://127.0.0.1:8188",
+          "escalated_to_thinker": true,
+          "conflict_score": 0.778,
+          "scout_ms": 934.5,
+          "scout_verdict": "SUFFICIENT\n\nThe FINAL APPROVED v3 value is:\n\n**USD-264800**",
+          "second_hop_triggered": false,
+          "second_hop_terms": "",
+          "second_hop_ms": 0.0,
+          "second_hop_cache_hit": false,
+          "final_comp_tokens": 7376,
+          "total_cognitive_ms": 2854.6
+        },
+        "answer_preview": "USD-264800"
+      },
+      {
+        "id": "synth_logistics_64K",
+        "category": "synthesis",
+        "length": "64K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "hits=3/3 bad=[]"
+        },
+        "wall_s": 4.257,
+        "orig_tokens": 96971,
+        "comp_tokens": 7155,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8188",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 1774.4,
+          "think_prompt_ms": 1285.8,
+          "think_tokens": 44,
+          "answer_wall_ms": 1461.4,
+          "answer_prompt_ms": 273.4,
+          "answer_tokens": 110,
+          "answer_decode_tps": 93.5
+        },
+        "cognitive_trace": {
+          "route": "scout_thinker_2pass",
+          "scout_backend": "http://127.0.0.1:8187",
+          "final_backend": "http://127.0.0.1:8188",
+          "escalated_to_thinker": true,
+          "conflict_score": 0.798,
+          "scout_ms": 867.3,
+          "scout_verdict": "SUFFICIENT",
+          "second_hop_triggered": false,
+          "second_hop_terms": "",
+          "second_hop_ms": 0.0,
+          "second_hop_cache_hit": false,
+          "final_comp_tokens": 7155,
+          "total_cognitive_ms": 4103.2
+        },
+        "answer_preview": "Manifest #M-77:\n\n- Cargo item: cryogenic-valve-set (dispatch notice, 2026-03-01T03:20:00Z)\n- Destination facility: Osaka-Bay-Hub-04 (dispatch notice, 2026-03-01T14:05:00Z)\n- Active"
+      },
+      {
+        "id": "synth_incident_64K",
+        "category": "synthesis",
+        "length": "64K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "hits=3/3 bad=[]"
+        },
+        "wall_s": 4.339,
+        "orig_tokens": 96915,
+        "comp_tokens": 7687,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8188",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 1732.8,
+          "think_prompt_ms": 1374.5,
+          "think_tokens": 32,
+          "answer_wall_ms": 1546.7,
+          "answer_prompt_ms": 357.1,
+          "answer_tokens": 110,
+          "answer_decode_tps": 93.4
+        },
+        "cognitive_trace": {
+          "route": "scout_thinker_2pass",
+          "scout_backend": "http://127.0.0.1:8187",
+          "final_backend": "http://127.0.0.1:8188",
+          "escalated_to_thinker": true,
+          "conflict_score": 0.853,
+          "scout_ms": 917.1,
+          "scout_verdict": "SUFFICIENT",
+          "second_hop_triggered": false,
+          "second_hop_terms": "",
+          "second_hop_ms": 0.0,
+          "second_hop_cache_hit": false,
+          "final_comp_tokens": 7687,
+          "total_cognitive_ms": 4196.6
+        },
+        "answer_preview": "- Affected service: billing-ledger-api (INC-409 opened 2026-03-01T02:40:00Z)\n- Confirmed root cause: tls-cert-expiry (confirmed 16:25:00Z); the earlier preliminary suspicion of dns"
+      },
+      {
+        "id": "summary_64K",
+        "category": "summary",
+        "length": "64K",
+        "route": "mapreduce",
+        "score": {
+          "pass": true,
+          "detail": "zones=4/4 subs=4/4"
+        },
+        "wall_s": 4.254,
+        "orig_tokens": 97048,
+        "comp_tokens": 7528,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8187",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 326.7,
+          "think_prompt_ms": 108.5,
+          "think_tokens": 21,
+          "answer_wall_ms": 465.5,
+          "answer_prompt_ms": 114.6,
+          "answer_tokens": 128,
+          "answer_decode_tps": 374.7
+        },
+        "cognitive_trace": {
+          "route": "mapreduce_2gpu",
+          "n_sections": 8,
+          "prep_ms": 4.21,
+          "cache_hit": true,
+          "total_map_tokens": 19014,
+          "map_wall_ms": 3311.4,
+          "reduce_backend": "http://127.0.0.1:8187",
+          "total_cognitive_ms": 4108.1
+        },
+        "answer_preview": "The archive spans four geographic zones — us-east, us-west, eu-central, and ap-ne1 — and monitors six recurring subsystems: scheduler-gpu, fabric-roce, storage-nvme, thermal-loop, "
+      },
+      {
+        "id": "short_code",
+        "category": "short",
+        "length": "short",
+        "route": "anneal",
+        "score": {
+          "pass": true,
+          "detail": "tests PASS"
+        },
+        "wall_s": 0.218,
+        "orig_tokens": 0,
+        "comp_tokens": 0,
+        "anneal_stats": {
+          "mode": "direct_fallback",
+          "backend": "http://127.0.0.1:8187",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_wall_ms": 217.5,
+          "think_prompt_ms": 43.1,
+          "think_tokens": 0,
+          "answer_wall_ms": 0.0,
+          "answer_prompt_ms": 0.0,
+          "answer_tokens": 0
+        },
+        "cognitive_trace": {
+          "route": "fast_anneal",
+          "backend": "http://127.0.0.1:8187"
+        },
+        "answer_preview": "```python\ndef merge_intervals(intervals):\n    if not intervals:\n        return []\n    intervals = sorted(intervals, key=lambda x: (x[0], x[1]))\n    merged = []\n    for start, end i"
+      },
+      {
+        "id": "short_math",
+        "category": "short",
+        "length": "short",
+        "route": "anneal",
+        "score": {
+          "pass": true,
+          "detail": "want=3360 found=True"
+        },
+        "wall_s": 0.22,
+        "orig_tokens": 0,
+        "comp_tokens": 0,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8187",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 95.6,
+          "think_prompt_ms": 33.4,
+          "think_tokens": 7,
+          "answer_wall_ms": 123.8,
+          "answer_prompt_ms": 36.7,
+          "answer_tokens": 54,
+          "answer_decode_tps": 704.1
+        },
+        "cognitive_trace": {
+          "route": "fast_anneal",
+          "backend": "http://127.0.0.1:8187"
+        },
+        "answer_preview": "- Remaining nodes: 14 − 2 = 12\n- GPUs: 12 × 8 = 96\n- Requests/min: 96 × 35 = 3360\n\n**3360**"
+      },
+      {
+        "id": "short_jp",
+        "category": "short",
+        "length": "short",
+        "route": "anneal",
+        "score": {
+          "pass": true,
+          "detail": "len=316 jp=True kw=True"
+        },
+        "wall_s": 1.206,
+        "orig_tokens": 0,
+        "comp_tokens": 0,
+        "anneal_stats": {
+          "mode": "dual_phase_anneal",
+          "backend": "http://127.0.0.1:8187",
+          "think_temp": 0.75,
+          "answer_temp": 0.0,
+          "think_budget": 256,
+          "think_wall_ms": 150.8,
+          "think_prompt_ms": 31.7,
+          "think_tokens": 12,
+          "answer_wall_ms": 1054.6,
+          "answer_prompt_ms": 33.9,
+          "answer_tokens": 180,
+          "answer_decode_tps": 177.4
+        },
+        "cognitive_trace": {
+          "route": "fast_anneal",
+          "backend": "http://127.0.0.1:8187"
+        },
+        "answer_preview": "- KVキャッシュは、自己回帰生成で各層・各ヘッドのKey/Valueテンソルを過去トークン分すべて保存しておく仕組みで、再計算を省略して1トークンあたりの計算量をO(1)に近づける代わりに、メモリを時系列×層数×ヘッド数×head_dimの順に消費します。\n- このサイズはコンテキスト長に比例して増加するため、例えば70B級・32Kコンテキストでは数十GB"
+      }
+    ]
+  },
+  "exp_c_1m_cognitive": {
+    "cold": {
+      "wall_s": 3.565,
+      "niah_pass": true,
+      "niah_hits": {
+        "N1": true,
+        "N2": true,
+        "N3": true
+      },
+      "photon_stats": {
+        "bypass": false,
+        "cache_hit": false,
+        "backend": "cpu_256",
+        "orig_tokens": 1013975,
+        "comp_tokens": 7679,
+        "compression_ratio": 0.0076,
+        "kv_reduction_pct": 99.24,
+        "tokenize_ms": 120.5,
+        "hopfield_ms": 586.8,
+        "route_ms": 56.13,
+        "assemble_ms": 1.27,
+        "total_ms": 767.11,
+        "entropy": 0.07,
+        "lex_peak_z": 47.77,
+        "conflict_score": 0.686,
+        "recommended_route": "fast_anneal",
+        "k_l0_chunks": 58,
+        "k_l2_anchors": 38,
+        "num_chunks": 11404,
+        "rare_query_terms": 4,
+        "bridge_hits": 8,
+        "effective_route": "scout_thinker"
+      },
+      "anneal_stats": {
+        "mode": "dual_phase_anneal",
+        "backend": "http://127.0.0.1:8187",
+        "think_temp": 0.75,
+        "answer_temp": 0.0,
+        "think_budget": 256,
+        "think_wall_ms": 979.2,
+        "think_prompt_ms": 764.3,
+        "think_tokens": 19,
+        "answer_wall_ms": 744.8,
+        "answer_prompt_ms": 218.7,
+        "answer_tokens": 200,
+        "answer_decode_tps": 387.6
+      },
+      "cognitive_trace": {
+        "route": "scout_early_exit",
+        "scout_backend": "http://127.0.0.1:8187",
+        "final_backend": "http://127.0.0.1:8187",
+        "escalated_to_thinker": false,
+        "conflict_score": 0.686,
+        "scout_ms": 1068.2,
+        "scout_verdict": "SUFFICIENT\n\n**1. [AUDIT-PASSKEY] Codes Found:**\n\n1. `AURORA-PASSKEY-7391-OMEGA`\n2. `BOREALIS-CIPHER-48",
+        "second_hop_triggered": false,
+        "second_hop_terms": "",
+        "second_hop_ms": 0.0,
+        "second_hop_cache_hit": false,
+        "final_comp_tokens": 7679,
+        "total_cognitive_ms": 2792.4
+      }
+    },
+    "warm": {
+      "wall_s": 1.762,
+      "niah_pass": true,
+      "niah_hits": {
+        "N1": true,
+        "N2": true,
+        "N3": true
+      },
+      "photon_stats": {
+        "bypass": false,
+        "cache_hit": true,
+        "backend": "cpu_256",
+        "orig_tokens": 1013936,
+        "comp_tokens": 5888,
+        "compression_ratio": 0.0058,
+        "kv_reduction_pct": 99.42,
+        "tokenize_ms": 0.46,
+        "hopfield_ms": 0.0,
+        "route_ms": 75.27,
+        "assemble_ms": 1.0,
+        "total_ms": 78.24,
+        "entropy": 0.206,
+        "lex_peak_z": 49.51,
+        "conflict_score": 0.683,
+        "recommended_route": "scout_thinker",
+        "k_l0_chunks": 40,
+        "k_l2_anchors": 38,
+        "num_chunks": 11404,
+        "rare_query_terms": 8,
+        "bridge_hits": 3,
+        "effective_route": "anneal"
+      },
+      "anneal_stats": {
+        "mode": "dual_phase_anneal",
+        "backend": "http://127.0.0.1:8187",
+        "think_temp": 0.75,
+        "answer_temp": 0.0,
+        "think_budget": 192,
+        "think_wall_ms": 1065.4,
+        "think_prompt_ms": 615.8,
+        "think_tokens": 41,
+        "answer_wall_ms": 612.1,
+        "answer_prompt_ms": 261.3,
+        "answer_tokens": 160,
+        "answer_decode_tps": 470.9
+      }
+    },
+    "gpu_snap": {
+      "card0": {
+        "vram_mib": 19293,
+        "busy_pct": 3
+      },
+      "card1": {
+        "vram_mib": 20662,
+        "busy_pct": 100
+      }
+    }
+  },
+  "proxy_stats": {
+    "requests": 40,
+    "compressed_requests": 22,
+    "bypass_requests": 18,
+    "cache_hits": 4,
+    "routes": {
+      "anneal": 18,
+      "direct": 6,
+      "scout_thinker": 13,
+      "mapreduce": 3
+    },
+    "total_orig_tokens": 3163756,
+    "total_comp_tokens": 140740,
+    "total_preprocess_ms": 3413.75,
+    "avg_kv_reduction_pct": 95.55,
+    "backends": [
+      {
+        "url": "http://127.0.0.1:8187",
+        "inflight": 0,
+        "total_reqs": 3,
+        "avg_ms": 795.9
+      },
+      {
+        "url": "http://127.0.0.1:8188",
+        "inflight": 0,
+        "total_reqs": 3,
+        "avg_ms": 3072.3
+      }
+    ]
+  }
+}

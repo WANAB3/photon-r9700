@@ -1,0 +1,29 @@
+# photon-r9700 v0.3 Uncensored Profile: Qwen4-35B-A3B-Uncensored IQ8R + DFlash2 (2x R9700 TP=2)
+server:
+  host: 127.0.0.1
+  port: 8187
+  api-key-env: RADIANCE_API_KEY
+memory:
+  gpu-headroom-mib: 768
+  queue-reserve: 2
+models:
+  qwen4-35b-a3b-uncensored-iq8r-df2:
+    aliases:
+      - qwen4-35b-a3b-uncensored-photon
+      - qwen4-35b-a3b
+      - qwen4-uncensored
+      - Qwen4-35B-A3B-Uncensored
+      - Qwen4-35B-A3B
+    model: /path/to/models/rad/qwen4-35b-a3b-uncensored-iq8r-df2.rad
+    tp: 2
+    kv-cache-dtype: i8
+    max-num-seqs: 16
+    max-model-len: 65536
+    prefix-cache-mib: 2048
+    draft-window: adaptive
+    # 0: prevents auto checkpoint slots from pinning ~20 GiB host RAM and triggering KFD queue evictions
+    checkpoint-slots: 0
+    reasoning-effort: low
+    temp: 0.0
+    top-p: 1.0
+    top-k: 1

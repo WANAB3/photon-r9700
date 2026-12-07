@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "photon-r9700"
+version = "0.3.0"
+description = "Non-commercial research implementation of PHOTON v2 / PHOTON-Ω hierarchical long-context inference proxy (16K-1M) for 1x/2x AMD Radeon AI PRO R9700"
+readme = "README.md"
+license = {text = "Non-Commercial Research Use Only"}
+requires-python = ">=3.11"
+dependencies = [
+    "torch",
+    "numpy",
+    "tokenizers",
+    "aiohttp",
+]

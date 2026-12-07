@@ -1,0 +1,747 @@
+{
+  "part1_chunker_ab": {
+    "old_ascii_only": {
+      "score": "8/8",
+      "rows": [
+        {
+          "id": "jp_niah_24K",
+          "recall": "3/3",
+          "ok": true,
+          "orig_tok": 37724,
+          "comp_tok": 1998,
+          "route_ms": 0.9,
+          "total_ms": 143.01,
+          "engram_count": 0,
+          "bridge_hits": 0,
+          "rec_route": "mapreduce"
+        },
+        {
+          "id": "jp_disamb_24K",
+          "recall": "2/2",
+          "ok": true,
+          "orig_tok": 37746,
+          "comp_tok": 1906,
+          "route_ms": 0.78,
+          "total_ms": 125.67,
+          "engram_count": 0,
+          "bridge_hits": 0,
+          "rec_route": "mapreduce"
+        },
+        {
+          "id": "jp_2hop_24K",
+          "recall": "2/2",
+          "ok": true,
+          "orig_tok": 37746,
+          "comp_tok": 1896,
+          "route_ms": 2.19,
+          "total_ms": 167.57,
+          "engram_count": 0,
+          "bridge_hits": 0,
+          "rec_route": "mapreduce"
+        },
+        {
+          "id": "jp_synth_24K",
+          "recall": "3/3",
+          "ok": true,
+          "orig_tok": 37713,
+          "comp_tok": 2049,
+          "route_ms": 0.64,
+          "total_ms": 126.29,
+          "engram_count": 0,
+          "bridge_hits": 0,
+          "rec_route": "mapreduce"
+        },
+        {
+          "id": "jp_summary_24K",
+          "recall": "4/4",
+          "ok": true,
+          "orig_tok": 37827,
+          "comp_tok": 2064,
+          "route_ms": 0.97,
+          "total_ms": 183.62,
+          "engram_count": 0,
+          "bridge_hits": 0,
+          "rec_route": "mapreduce"
+        },
+        {
+          "id": "jp_niah_80K",
+          "recall": "3/3",
+          "ok": true,
+          "orig_tok": 125817,
+          "comp_tok": 2007,
+          "route_ms": 3.34,
+          "total_ms": 151.02,
+          "engram_count": 0,
+          "bridge_hits": 0,
+          "rec_route": "mapreduce"
+        },
+        {
+          "id": "jp_disamb_80K",
+          "recall": "2/2",
+          "ok": true,
+          "orig_tok": 125888,
+          "comp_tok": 1934,
+          "route_ms": 5.47,
+          "total_ms": 193.48,
+          "engram_count": 0,
+          "bridge_hits": 0,
+          "rec_route": "mapreduce"
+        },
+        {
+          "id": "jp_2hop_80K",
+          "recall": "2/2",
+          "ok": true,
+          "orig_tok": 125863,
+          "comp_tok": 1971,
+          "route_ms": 3.17,
+          "total_ms": 157.5,
+          "engram_count": 0,
+          "bridge_hits": 0,
+          "rec_route": "mapreduce"
+        }
+      ],
+      "jp_500k_cold": {
+        "recall": "3/3",
+        "stats": {
+          "bypass": false,
+          "cache_hit": false,
+          "backend": "cpu_256",
+          "orig_tokens": 773226,
+          "comp_tokens": 2004,
+          "compression_ratio": 0.00259,
+          "kv_compression_x": 385.84,
+          "kv_reduction_pct": 99.74,
+          "host_kv_ram_gb": 0.0,
+          "tokenize_ms": 97.54,
+          "hopfield_ms": 396.22,
+          "route_ms": 25.77,
+          "assemble_ms": 2.88,
+          "total_ms": 524.49,
+          "entropy": 0.929,
+          "lex_peak_z": 0.0,
+          "conflict_score": 0.75,
+          "recommended_route": "mapreduce",
+          "k_l0_chunks": 22,
+          "num_chunks": 8594,
+          "rare_query_terms": 0,
+          "engram_count": 0,
+          "bridge_hits": 0,
+          "dispersed_bins_hit": 0,
+          "arena_mode": "auto",
+          "target_total_tokens": 1650,
+          "k_l2_anchors": 16,
+          "promoted_spans_count": 5,
+          "arena_zones": {
+            "sink_tok": 31,
+            "skeleton_tok": 1451,
+            "promoted_tok": 488,
+            "recent_tok": 34
+          }
+        }
+      },
+      "jp_500k_warm": {
+        "recall": "3/3",
+        "stats": {
+          "bypass": false,
+          "cache_hit": true,
+          "backend": "cpu_256",
+          "orig_tokens": 773225,
+          "comp_tokens": 2003,
+          "compression_ratio": 0.00259,
+          "kv_compression_x": 386.03,
+          "kv_reduction_pct": 99.74,
+          "host_kv_ram_gb": 0.0,
+          "tokenize_ms": 0.39,
+          "hopfield_ms": 0.0,
+          "route_ms": 27.2,
+          "assemble_ms": 1.67,
+          "total_ms": 31.54,
+          "entropy": 0.924,
+          "lex_peak_z": 0.0,
+          "conflict_score": 0.724,
+          "recommended_route": "mapreduce",
+          "k_l0_chunks": 22,
+          "num_chunks": 8594,
+          "rare_query_terms": 0,
+          "engram_count": 0,
+          "bridge_hits": 0,
+          "dispersed_bins_hit": 0,
+          "arena_mode": "auto",
+          "target_total_tokens": 1650,
+          "k_l2_anchors": 16,
+          "promoted_spans_count": 5,
+          "arena_zones": {
+            "sink_tok": 31,
+            "skeleton_tok": 1451,
+            "promoted_tok": 488,
+            "recent_tok": 33
+          }
+        }
+      }
+    },
+    "new_utf8_engram": {
+      "score": "8/8",
+      "rows": [
+        {
+          "id": "jp_niah_24K",
+          "recall": "3/3",
+          "ok": true,
+          "orig_tok": 37724,
+          "comp_tok": 1923,
+          "route_ms": 4.31,
+          "total_ms": 125.61,
+          "engram_count": 96,
+          "bridge_hits": 0,
+          "rec_route": "scout_thinker"
+        },
+        {
+          "id": "jp_disamb_24K",
+          "recall": "2/2",
+          "ok": true,
+          "orig_tok": 37746,
+          "comp_tok": 1251,
+          "route_ms": 3.77,
+          "total_ms": 161.76,
+          "engram_count": 96,
+          "bridge_hits": 0,
+          "rec_route": "scout_thinker"
+        },
+        {
+          "id": "jp_2hop_24K",
+          "recall": "2/2",
+          "ok": true,
+          "orig_tok": 37746,
+          "comp_tok": 1324,
+          "route_ms": 3.83,
+          "total_ms": 172.88,
+          "engram_count": 96,
+          "bridge_hits": 1,
+          "rec_route": "scout_thinker"
+        },
+        {
+          "id": "jp_synth_24K",
+          "recall": "3/3",
+          "ok": true,
+          "orig_tok": 37713,
+          "comp_tok": 1879,
+          "route_ms": 3.62,
+          "total_ms": 131.53,
+          "engram_count": 96,
+          "bridge_hits": 0,
+          "rec_route": "scout_thinker"
+        },
+        {
+          "id": "jp_summary_24K",
+          "recall": "4/4",
+          "ok": true,
+          "orig_tok": 37827,
+          "comp_tok": 1983,
+          "route_ms": 3.4,
+          "total_ms": 192.86,
+          "engram_count": 96,
+          "bridge_hits": 0,
+          "rec_route": "mapreduce"
+        },
+        {
+          "id": "jp_niah_80K",
+          "recall": "3/3",
+          "ok": true,
+          "orig_tok": 125817,
+          "comp_tok": 1926,
+          "route_ms": 11.6,
+          "total_ms": 141.88,
+          "engram_count": 96,
+          "bridge_hits": 0,
+          "rec_route": "scout_thinker"
+        },
+        {
+          "id": "jp_disamb_80K",
+          "recall": "2/2",
+          "ok": true,
+          "orig_tok": 125888,
+          "comp_tok": 1369,
+          "route_ms": 26.9,
+          "total_ms": 188.08,
+          "engram_count": 96,
+          "bridge_hits": 0,
+          "rec_route": "scout_thinker"
+        },
+        {
+          "id": "jp_2hop_80K",
+          "recall": "2/2",
+          "ok": true,
+          "orig_tok": 125863,
+          "comp_tok": 1395,
+          "route_ms": 9.98,
+          "total_ms": 179.95,
+          "engram_count": 96,
+          "bridge_hits": 0,
+          "rec_route": "scout_thinker"
+        }
+      ],
+      "jp_500k_cold": {
+        "recall": "3/3",
+        "stats": {
+          "bypass": false,
+          "cache_hit": false,
+          "backend": "cpu_256",
+          "orig_tokens": 773226,
+          "comp_tokens": 1989,
+          "compression_ratio": 0.00257,
+          "kv_compression_x": 388.75,
+          "kv_reduction_pct": 99.74,
+          "host_kv_ram_gb": 0.0,
+          "tokenize_ms": 92.41,
+          "hopfield_ms": 416.44,
+          "route_ms": 72.35,
+          "assemble_ms": 2.48,
+          "total_ms": 585.7,
+          "entropy": 0.014,
+          "lex_peak_z": 56.58,
+          "conflict_score": 0.773,
+          "recommended_route": "scout_thinker",
+          "k_l0_chunks": 17,
+          "num_chunks": 8594,
+          "rare_query_terms": 9,
+          "engram_count": 96,
+          "bridge_hits": 0,
+          "dispersed_bins_hit": 3,
+          "arena_mode": "auto",
+          "target_total_tokens": 1800,
+          "k_l2_anchors": 8,
+          "promoted_spans_count": 9,
+          "arena_zones": {
+            "sink_tok": 31,
+            "skeleton_tok": 733,
+            "promoted_tok": 1191,
+            "recent_tok": 34
+          }
+        }
+      },
+      "jp_500k_warm": {
+        "recall": "3/3",
+        "stats": {
+          "bypass": false,
+          "cache_hit": true,
+          "backend": "cpu_256",
+          "orig_tokens": 773225,
+          "comp_tokens": 2025,
+          "compression_ratio": 0.00262,
+          "kv_compression_x": 381.84,
+          "kv_reduction_pct": 99.74,
+          "host_kv_ram_gb": 0.0,
+          "tokenize_ms": 0.35,
+          "hopfield_ms": 0.0,
+          "route_ms": 88.01,
+          "assemble_ms": 1.64,
+          "total_ms": 91.83,
+          "entropy": 0.03,
+          "lex_peak_z": 53.39,
+          "conflict_score": 0.751,
+          "recommended_route": "scout_thinker",
+          "k_l0_chunks": 16,
+          "num_chunks": 8594,
+          "rare_query_terms": 7,
+          "engram_count": 96,
+          "bridge_hits": 0,
+          "dispersed_bins_hit": 3,
+          "arena_mode": "auto",
+          "target_total_tokens": 1800,
+          "k_l2_anchors": 8,
+          "promoted_spans_count": 8,
+          "arena_zones": {
+            "sink_tok": 31,
+            "skeleton_tok": 733,
+            "promoted_tok": 1228,
+            "recent_tok": 33
+          }
+        }
+      }
+    }
+  },
+  "part2_jp_live": {
+    "total": "10/10",
+    "rows": [
+      {
+        "id": "jp_niah_24K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "hits=3/3 bad=[]"
+        },
+        "wall_s": 2.679,
+        "orig_tokens": 37724,
+        "comp_tokens": 1923,
+        "route_ms": 16.45,
+        "preview": "- 第一区画：紅蓮鍵-431\n- 第二区画：翡翠印-442\n- 第三区画：琥珀符-453"
+      },
+      {
+        "id": "jp_disamb_24K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "hits=2/2 bad=[]"
+        },
+        "wall_s": 0.76,
+        "orig_tokens": 37746,
+        "comp_tokens": 1251,
+        "route_ms": 4.19,
+        "preview": "- 予算上限：月額2640万円\n- 承認責任者：最終責任者・高橋\n\n（2026年06月26日 18:45 の「最終承認版・有効」通達に基づく。草案・佐藤版と破棄済み改訂案・鈴木版は採用しない）"
+      },
+      {
+        "id": "jp_2hop_24K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "hits=2/2 bad=[]"
+        },
+        "wall_s": 1.713,
+        "orig_tokens": 37746,
+        "comp_tokens": 1324,
+        "route_ms": 4.12,
+        "preview": "- 最終展開先データセンター：石狩第三拠点（2026年06月25日 20:10 の拠点配備通知）\n- 中継された基盤名：白虎基盤（2026年06月05日 08:15 の移管通知で『蒼穹計画』の本番運用管轄がすべて「白虎基盤」へ引き継がれたと記録）\n- 関連付け：蒼穹計画 → 白虎基盤 → 石狩第三拠点、という流れで通知"
+      },
+      {
+        "id": "jp_synth_24K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "hits=3/3 bad=[]"
+        },
+        "wall_s": 1.533,
+        "orig_tokens": 37713,
+        "comp_tokens": 1879,
+        "route_ms": 4.09,
+        "preview": "- 影響システム：決済台帳基盤\n- 根本原因：証明書更新漏れによる接続遮断\n- 恒久対策：自動更新監視デーモンの導入（2026年06月26日 16:05 に実施完了）"
+      },
+      {
+        "id": "jp_summary_24K",
+        "route": "mapreduce",
+        "score": {
+          "pass": true,
+          "detail": "hits=4/4 bad=[]"
+        },
+        "wall_s": 3.962,
+        "orig_tokens": 37827,
+        "comp_tokens": 1983,
+        "route_ms": 3.68,
+        "preview": "**拠点（4つ）：東京第一、大阪第二、札幌北、福岡南**\n**系統（4つ）：高速ネットワーク、計算ノード、ストレージ系、冷却循環系**\n\n- 全セクション（0〜100%）で同じ4拠点×4系統の組み合わせが循環監視されていることが確認できる。\n- 全記録の区分は「通常監視」、状態はすべて「正常」で例外なし。\n- 連番は1"
+      },
+      {
+        "id": "jp_niah_80K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "hits=3/3 bad=[]"
+        },
+        "wall_s": 1.701,
+        "orig_tokens": 125817,
+        "comp_tokens": 1926,
+        "route_ms": 9.93,
+        "preview": "- 第一区画：紅蓮鍵-1411\n- 第二区画：翡翠印-1422\n- 第三区画：琥珀符-1433"
+      },
+      {
+        "id": "jp_disamb_80K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "hits=2/2 bad=[]"
+        },
+        "wall_s": 0.854,
+        "orig_tokens": 125888,
+        "comp_tokens": 1369,
+        "route_ms": 9.88,
+        "preview": "- 予算上限：月額2640万円\n- 承認責任者：最終責任者・高橋\n\n（2026年06月26日 18:45 の「最終承認版・有効」のみ採用。草案版1420万円・佐藤、破棄済み改訂案1980万円・鈴木は不採用）"
+      },
+      {
+        "id": "jp_2hop_80K",
+        "route": "scout_thinker",
+        "score": {
+          "pass": true,
+          "detail": "hits=2/2 bad=[]"
+        },
+        "wall_s": 3.313,
+        "orig_tokens": 125863,
+        "comp_tokens": 1395,
+        "route_ms": 10.29,
+        "preview": "- 最終展開先データセンター：石狩第三拠点（2026年06月25日 20:10 の拠点配備通知で正式決定）\n- 中継された基盤名：白虎基盤（2026年06月05日 08:15 の移管通知で『蒼穹計画』の本番運用管轄がすべて白虎基盤へ引き継がれたと記録）\n- つながり：蒼穹計画 → 白虎基盤（運用管轄の移"
+      }
+    ],
+    "jp_500k_cold": {
+      "score": {
+        "pass": true,
+        "detail": "hits=3/3 bad=[]"
+      },
+      "wall_s": 2.675,
+      "photon_stats": {
+        "bypass": false,
+        "cache_hit": false,
+        "backend": "gpu_256",
+        "orig_tokens": 773226,
+        "comp_tokens": 1989,
+        "compression_ratio": 0.00257,
+        "kv_compression_x": 388.75,
+        "kv_reduction_pct": 99.74,
+        "host_kv_ram_gb": 0.0,
+        "tokenize_ms": 88.22,
+        "hopfield_ms": 83.7,
+        "route_ms": 51.3,
+        "assemble_ms": 2.02,
+        "total_ms": 227.13,
+        "entropy": 0.014,
+        "lex_peak_z": 56.58,
+        "conflict_score": 0.773,
+        "recommended_route": "scout_thinker",
+        "k_l0_chunks": 17,
+        "num_chunks": 8594,
+        "rare_query_terms": 9,
+        "engram_count": 96,
+        "bridge_hits": 0,
+        "dispersed_bins_hit": 3,
+        "arena_mode": "auto",
+        "target_total_tokens": 1800,
+        "k_l2_anchors": 8,
+        "promoted_spans_count": 9,
+        "arena_zones": {
+          "sink_tok": 31,
+          "skeleton_tok": 733,
+          "promoted_tok": 1191,
+          "recent_tok": 34
+        },
+        "effective_route": "scout_thinker"
+      },
+      "preview": "- 北方倉庫：紫電番号-7719\n- 中央倉庫：銀嶺番号-4821\n- 南方倉庫：天翔番号-9053\n\n（注：記録は大幅に省略されているため、提示された範囲で確認できた3件です。）"
+    },
+    "jp_500k_warm": {
+      "score": {
+        "pass": true,
+        "detail": "hits=3/3 bad=[]"
+      },
+      "wall_s": 1.791,
+      "photon_stats": {
+        "bypass": false,
+        "cache_hit": true,
+        "backend": "gpu_256",
+        "orig_tokens": 773225,
+        "comp_tokens": 2025,
+        "compression_ratio": 0.00262,
+        "kv_compression_x": 381.84,
+        "kv_reduction_pct": 99.74,
+        "host_kv_ram_gb": 0.0,
+        "tokenize_ms": 0.54,
+        "hopfield_ms": 0.0,
+        "route_ms": 53.98,
+        "assemble_ms": 1.5,
+        "total_ms": 57.81,
+        "entropy": 0.03,
+        "lex_peak_z": 53.39,
+        "conflict_score": 0.751,
+        "recommended_route": "scout_thinker",
+        "k_l0_chunks": 16,
+        "num_chunks": 8594,
+        "rare_query_terms": 7,
+        "engram_count": 96,
+        "bridge_hits": 0,
+        "dispersed_bins_hit": 3,
+        "arena_mode": "auto",
+        "target_total_tokens": 1800,
+        "k_l2_anchors": 8,
+        "promoted_spans_count": 8,
+        "arena_zones": {
+          "sink_tok": 31,
+          "skeleton_tok": 733,
+          "promoted_tok": 1228,
+          "recent_tok": 33
+        },
+        "effective_route": "scout_thinker"
+      },
+      "preview": "- 北方倉庫：紫電番号-7719\n- 中央倉庫：銀嶺番号-4821\n- 南方倉庫：天翔番号-9053"
+    }
+  },
+  "part2_en_regression": {
+    "summary": {
+      "disamb_16K": "3/3",
+      "disamb_64K": "3/3",
+      "niah_16K": "1/1",
+      "niah_64K": "1/1",
+      "short": "3/3",
+      "summary_16K": "1/1",
+      "summary_64K": "1/1",
+      "synthesis_16K": "2/2",
+      "synthesis_64K": "1/2",
+      "TOTAL": "16/17"
+    },
+    "rows": [
+      {
+        "id": "niah_16K",
+        "category": "niah",
+        "length": "16K",
+        "score": {
+          "pass": true,
+          "detail": "hits=3/3 bad=[]"
+        },
+        "wall_s": 0.521
+      },
+      {
+        "id": "disamb_token_16K",
+        "category": "disamb",
+        "length": "16K",
+        "score": {
+          "pass": true,
+          "detail": "final=True bad=[]"
+        },
+        "wall_s": 0.799
+      },
+      {
+        "id": "disamb_region_16K",
+        "category": "disamb",
+        "length": "16K",
+        "score": {
+          "pass": true,
+          "detail": "final=True bad=[]"
+        },
+        "wall_s": 0.505
+      },
+      {
+        "id": "disamb_budget_16K",
+        "category": "disamb",
+        "length": "16K",
+        "score": {
+          "pass": true,
+          "detail": "final=True bad=[]"
+        },
+        "wall_s": 0.444
+      },
+      {
+        "id": "synth_logistics_16K",
+        "category": "synthesis",
+        "length": "16K",
+        "score": {
+          "pass": true,
+          "detail": "hits=3/3 bad=[]"
+        },
+        "wall_s": 2.303
+      },
+      {
+        "id": "synth_incident_16K",
+        "category": "synthesis",
+        "length": "16K",
+        "score": {
+          "pass": true,
+          "detail": "hits=3/3 bad=[]"
+        },
+        "wall_s": 2.192
+      },
+      {
+        "id": "summary_16K",
+        "category": "summary",
+        "length": "16K",
+        "score": {
+          "pass": true,
+          "detail": "zones=4/4 subs=4/4"
+        },
+        "wall_s": 3.909
+      },
+      {
+        "id": "niah_64K",
+        "category": "niah",
+        "length": "64K",
+        "score": {
+          "pass": true,
+          "detail": "hits=3/3 bad=[]"
+        },
+        "wall_s": 1.561
+      },
+      {
+        "id": "disamb_token_64K",
+        "category": "disamb",
+        "length": "64K",
+        "score": {
+          "pass": true,
+          "detail": "final=True bad=[]"
+        },
+        "wall_s": 0.758
+      },
+      {
+        "id": "disamb_region_64K",
+        "category": "disamb",
+        "length": "64K",
+        "score": {
+          "pass": true,
+          "detail": "final=True bad=[]"
+        },
+        "wall_s": 0.539
+      },
+      {
+        "id": "disamb_budget_64K",
+        "category": "disamb",
+        "length": "64K",
+        "score": {
+          "pass": true,
+          "detail": "final=True bad=[]"
+        },
+        "wall_s": 0.467
+      },
+      {
+        "id": "synth_logistics_64K",
+        "category": "synthesis",
+        "length": "64K",
+        "score": {
+          "pass": true,
+          "detail": "hits=3/3 bad=[]"
+        },
+        "wall_s": 2.034
+      },
+      {
+        "id": "synth_incident_64K",
+        "category": "synthesis",
+        "length": "64K",
+        "score": {
+          "pass": false,
+          "detail": "hits=2/3 bad=[]"
+        },
+        "wall_s": 2.095
+      },
+      {
+        "id": "summary_64K",
+        "category": "summary",
+        "length": "64K",
+        "score": {
+          "pass": true,
+          "detail": "zones=4/4 subs=4/4"
+        },
+        "wall_s": 3.406
+      },
+      {
+        "id": "short_code",
+        "category": "short",
+        "length": "short",
+        "score": {
+          "pass": true,
+          "detail": "tests PASS"
+        },
+        "wall_s": 0.211
+      },
+      {
+        "id": "short_math",
+        "category": "short",
+        "length": "short",
+        "score": {
+          "pass": true,
+          "detail": "want=3360 found=True"
+        },
+        "wall_s": 0.22
+      },
+      {
+        "id": "short_jp",
+        "category": "short",
+        "length": "short",
+        "score": {
+          "pass": true,
+          "detail": "len=316 jp=True kw=True"
+        },
+        "wall_s": 1.202
+      }
+    ]
+  }
+}

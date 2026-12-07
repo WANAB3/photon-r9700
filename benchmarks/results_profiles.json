@@ -1,0 +1,1246 @@
+{
+  "profile1_1gpu": {
+    "sse_ok": true,
+    "quality": {
+      "summary": {
+        "disamb_16K": "2/3",
+        "disamb_64K": "3/3",
+        "niah_16K": "1/1",
+        "niah_64K": "1/1",
+        "short": "3/3",
+        "summary_16K": "1/1",
+        "summary_64K": "1/1",
+        "synthesis_16K": "1/2",
+        "synthesis_64K": "1/2",
+        "TOTAL": "14/17"
+      },
+      "averages": {
+        "16K": {
+          "sent_tok": 5353.0,
+          "e2e_pf_s": 0.754,
+          "eff_pf_tps": 31748.0,
+          "decode_tps": 362.0
+        },
+        "64K": {
+          "sent_tok": 7700.0,
+          "e2e_pf_s": 1.051,
+          "eff_pf_tps": 92544.0,
+          "decode_tps": 400.8
+        },
+        "short": {
+          "sent_tok": 69.0,
+          "e2e_pf_s": 0.027,
+          "eff_pf_tps": 2561.0,
+          "decode_tps": 452.1
+        }
+      },
+      "rows": [
+        {
+          "id": "niah_16K",
+          "category": "niah",
+          "length": "16K",
+          "score": {
+            "pass": true,
+            "detail": "hits=3/3 bad=[]"
+          },
+          "orig_tokens": 23916,
+          "sent_tokens": 5274,
+          "photon_ms": 122.37,
+          "radiance_pf_ms": 639.38,
+          "e2e_pf_s": 0.762,
+          "eff_pf_tps": 31396.2,
+          "decode_tps": 371.19,
+          "kv_reduction_pct": 78.78
+        },
+        {
+          "id": "disamb_token_16K",
+          "category": "disamb",
+          "length": "16K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 23946,
+          "sent_tokens": 5394,
+          "photon_ms": 121.08,
+          "radiance_pf_ms": 629.42,
+          "e2e_pf_s": 0.751,
+          "eff_pf_tps": 31906.6,
+          "decode_tps": 372.28,
+          "kv_reduction_pct": 78.26
+        },
+        {
+          "id": "disamb_region_16K",
+          "category": "disamb",
+          "length": "16K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 23944,
+          "sent_tokens": 5316,
+          "photon_ms": 139.72,
+          "radiance_pf_ms": 639.78,
+          "e2e_pf_s": 0.779,
+          "eff_pf_tps": 30717.2,
+          "decode_tps": 462.9,
+          "kv_reduction_pct": 78.6
+        },
+        {
+          "id": "disamb_budget_16K",
+          "category": "disamb",
+          "length": "16K",
+          "score": {
+            "pass": false,
+            "detail": "final=False bad=[]"
+          },
+          "orig_tokens": 23949,
+          "sent_tokens": 5351,
+          "photon_ms": 127.12,
+          "radiance_pf_ms": 642.98,
+          "e2e_pf_s": 0.77,
+          "eff_pf_tps": 31098.6,
+          "decode_tps": 273.41,
+          "kv_reduction_pct": 78.48
+        },
+        {
+          "id": "synth_logistics_16K",
+          "category": "synthesis",
+          "length": "16K",
+          "score": {
+            "pass": false,
+            "detail": "hits=2/3 bad=[]"
+          },
+          "orig_tokens": 23895,
+          "sent_tokens": 5352,
+          "photon_ms": 142.91,
+          "radiance_pf_ms": 619.62,
+          "e2e_pf_s": 0.763,
+          "eff_pf_tps": 31336.7,
+          "decode_tps": 408.71,
+          "kv_reduction_pct": 78.41
+        },
+        {
+          "id": "synth_incident_16K",
+          "category": "synthesis",
+          "length": "16K",
+          "score": {
+            "pass": true,
+            "detail": "hits=3/3 bad=[]"
+          },
+          "orig_tokens": 23868,
+          "sent_tokens": 5436,
+          "photon_ms": 144.5,
+          "radiance_pf_ms": 597.99,
+          "e2e_pf_s": 0.742,
+          "eff_pf_tps": 32145.8,
+          "decode_tps": 330.78,
+          "kv_reduction_pct": 78.15
+        },
+        {
+          "id": "summary_16K",
+          "category": "summary",
+          "length": "16K",
+          "score": {
+            "pass": true,
+            "detail": "zones=4/4 subs=4/4"
+          },
+          "orig_tokens": 23960,
+          "sent_tokens": 5349,
+          "photon_ms": 138.55,
+          "radiance_pf_ms": 573.86,
+          "e2e_pf_s": 0.712,
+          "eff_pf_tps": 33632.5,
+          "decode_tps": 315.04,
+          "kv_reduction_pct": 78.63
+        },
+        {
+          "id": "niah_64K",
+          "category": "niah",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "hits=3/3 bad=[]"
+          },
+          "orig_tokens": 96992,
+          "sent_tokens": 7897,
+          "photon_ms": 136.36,
+          "radiance_pf_ms": 815.27,
+          "e2e_pf_s": 0.952,
+          "eff_pf_tps": 101921.8,
+          "decode_tps": 435.88,
+          "kv_reduction_pct": 92.25
+        },
+        {
+          "id": "disamb_token_64K",
+          "category": "disamb",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 96995,
+          "sent_tokens": 7426,
+          "photon_ms": 220.6,
+          "radiance_pf_ms": 845.39,
+          "e2e_pf_s": 1.066,
+          "eff_pf_tps": 90990.9,
+          "decode_tps": 394.09,
+          "kv_reduction_pct": 92.73
+        },
+        {
+          "id": "disamb_region_64K",
+          "category": "disamb",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 97034,
+          "sent_tokens": 7224,
+          "photon_ms": 211.49,
+          "radiance_pf_ms": 829.84,
+          "e2e_pf_s": 1.041,
+          "eff_pf_tps": 93182.7,
+          "decode_tps": 261.42,
+          "kv_reduction_pct": 92.92
+        },
+        {
+          "id": "disamb_budget_64K",
+          "category": "disamb",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 96980,
+          "sent_tokens": 7746,
+          "photon_ms": 180.19,
+          "radiance_pf_ms": 870.19,
+          "e2e_pf_s": 1.05,
+          "eff_pf_tps": 92328.6,
+          "decode_tps": 668.07,
+          "kv_reduction_pct": 92.39
+        },
+        {
+          "id": "synth_logistics_64K",
+          "category": "synthesis",
+          "length": "64K",
+          "score": {
+            "pass": false,
+            "detail": "hits=2/3 bad=[]"
+          },
+          "orig_tokens": 96971,
+          "sent_tokens": 7518,
+          "photon_ms": 172.15,
+          "radiance_pf_ms": 850.86,
+          "e2e_pf_s": 1.023,
+          "eff_pf_tps": 94790.1,
+          "decode_tps": 367.77,
+          "kv_reduction_pct": 92.62
+        },
+        {
+          "id": "synth_incident_64K",
+          "category": "synthesis",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "hits=3/3 bad=[]"
+          },
+          "orig_tokens": 96915,
+          "sent_tokens": 8158,
+          "photon_ms": 208.94,
+          "radiance_pf_ms": 905.28,
+          "e2e_pf_s": 1.114,
+          "eff_pf_tps": 86980.3,
+          "decode_tps": 297.59,
+          "kv_reduction_pct": 91.99
+        },
+        {
+          "id": "summary_64K",
+          "category": "summary",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "zones=4/4 subs=4/4"
+          },
+          "orig_tokens": 97048,
+          "sent_tokens": 7931,
+          "photon_ms": 221.89,
+          "radiance_pf_ms": 885.77,
+          "e2e_pf_s": 1.108,
+          "eff_pf_tps": 87615.1,
+          "decode_tps": 380.74,
+          "kv_reduction_pct": 92.24
+        },
+        {
+          "id": "short_code",
+          "category": "short",
+          "length": "short",
+          "score": {
+            "pass": true,
+            "detail": "tests PASS"
+          },
+          "orig_tokens": 66,
+          "sent_tokens": 66,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 28.94,
+          "e2e_pf_s": 0.029,
+          "eff_pf_tps": 2280.8,
+          "decode_tps": 622.28,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "short_math",
+          "category": "short",
+          "length": "short",
+          "score": {
+            "pass": true,
+            "detail": "want=3360 found=True"
+          },
+          "orig_tokens": 80,
+          "sent_tokens": 80,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 30.41,
+          "e2e_pf_s": 0.03,
+          "eff_pf_tps": 2630.5,
+          "decode_tps": 521.51,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "short_jp",
+          "category": "short",
+          "length": "short",
+          "score": {
+            "pass": true,
+            "detail": "len=315 jp=True kw=True"
+          },
+          "orig_tokens": 62,
+          "sent_tokens": 62,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 22.36,
+          "e2e_pf_s": 0.022,
+          "eff_pf_tps": 2772.4,
+          "decode_tps": 212.63,
+          "kv_reduction_pct": 0.0
+        }
+      ]
+    },
+    "sweep_1m": [
+      {
+        "target": 131072,
+        "orig_tokens": 130805,
+        "comp_tokens": 7867,
+        "kv_reduction_pct": 93.99,
+        "cold_photon_ms": 223.58,
+        "cold_radiance_pf_ms": 884.3,
+        "cold_e2e_ttft_s": 1.108,
+        "cold_eff_pf_tps": 118064.0,
+        "cold_decode_tps": 267.8,
+        "cold_niah_pass": true,
+        "gpu_snap": {
+          "card0": {
+            "vram_mib": 57,
+            "busy_pct": 0
+          },
+          "card1": {
+            "vram_mib": 32124,
+            "busy_pct": 100
+          }
+        }
+      },
+      {
+        "target": 524288,
+        "orig_tokens": 523683,
+        "comp_tokens": 7466,
+        "kv_reduction_pct": 98.57,
+        "cold_photon_ms": 378.57,
+        "cold_radiance_pf_ms": 848.1,
+        "cold_e2e_ttft_s": 1.227,
+        "cold_eff_pf_tps": 426903.0,
+        "cold_decode_tps": 314.4,
+        "cold_niah_pass": true,
+        "gpu_snap": {
+          "card0": {
+            "vram_mib": 57,
+            "busy_pct": 0
+          },
+          "card1": {
+            "vram_mib": 32124,
+            "busy_pct": 100
+          }
+        }
+      },
+      {
+        "target": 1015046,
+        "orig_tokens": 1013975,
+        "comp_tokens": 8176,
+        "kv_reduction_pct": 99.19,
+        "cold_photon_ms": 700.46,
+        "cold_radiance_pf_ms": 908.7,
+        "cold_e2e_ttft_s": 1.609,
+        "cold_eff_pf_tps": 630146.0,
+        "cold_decode_tps": 197.9,
+        "cold_niah_pass": true,
+        "gpu_snap": {
+          "card0": {
+            "vram_mib": 57,
+            "busy_pct": 0
+          },
+          "card1": {
+            "vram_mib": 32124,
+            "busy_pct": 99
+          }
+        },
+        "warm_cache_hit": true,
+        "warm_photon_ms": 52.94,
+        "warm_radiance_pf_ms": 701.3,
+        "warm_e2e_ttft_s": 0.754,
+        "warm_eff_pf_tps": 1344263.0,
+        "warm_decode_tps": 341.6,
+        "warm_niah_pass": true,
+        "warm_preview": "Based on the log archive provided, here are the exact codes for the requested sectors:\n\n*   **Sector Alpha:** `AURORA-PASSKEY-7391-OMEGA`\n*   **Sector Beta:** `BOREALIS-CIPHER-4829"
+      }
+    ],
+    "proxy_stats": {
+      "requests": 22,
+      "compressed_requests": 18,
+      "bypass_requests": 4,
+      "cache_hits": 1,
+      "total_orig_tokens": 3528812,
+      "total_comp_tokens": 116226,
+      "total_preprocess_ms": 3643.42,
+      "avg_kv_reduction_pct": 96.71,
+      "backends": [
+        {
+          "url": "http://127.0.0.1:8187",
+          "inflight": 0,
+          "total_reqs": 22,
+          "avg_ms": 904.7
+        }
+      ]
+    }
+  },
+  "profile2_fp8_looped": {
+    "raw": {
+      "summary": {
+        "disamb_16K": "3/3",
+        "disamb_64K": "3/3",
+        "niah_16K": "1/1",
+        "niah_64K": "1/1",
+        "short": "3/3",
+        "summary_16K": "1/1",
+        "summary_64K": "1/1",
+        "synthesis_16K": "0/2",
+        "synthesis_64K": "0/2",
+        "TOTAL": "13/17"
+      },
+      "averages": {
+        "16K": {
+          "sent_tok": 23948.0,
+          "e2e_pf_s": 3.556,
+          "eff_pf_tps": 6736.0,
+          "decode_tps": 149.4
+        },
+        "64K": {
+          "sent_tok": 97014.0,
+          "e2e_pf_s": 14.876,
+          "eff_pf_tps": 6522.0,
+          "decode_tps": 132.4
+        },
+        "short": {
+          "sent_tok": 69.0,
+          "e2e_pf_s": 0.058,
+          "eff_pf_tps": 1192.0,
+          "decode_tps": 148.8
+        }
+      },
+      "rows": [
+        {
+          "id": "niah_16K",
+          "category": "niah",
+          "length": "16K",
+          "score": {
+            "pass": true,
+            "detail": "hits=3/3 bad=[]"
+          },
+          "orig_tokens": 23939,
+          "sent_tokens": 23939,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 3658.88,
+          "e2e_pf_s": 3.659,
+          "eff_pf_tps": 6542.7,
+          "decode_tps": 135.36,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "disamb_token_16K",
+          "category": "disamb",
+          "length": "16K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 23969,
+          "sent_tokens": 23969,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 3523.42,
+          "e2e_pf_s": 3.523,
+          "eff_pf_tps": 6802.8,
+          "decode_tps": 158.44,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "disamb_region_16K",
+          "category": "disamb",
+          "length": "16K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 23967,
+          "sent_tokens": 23967,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 3536.36,
+          "e2e_pf_s": 3.536,
+          "eff_pf_tps": 6777.3,
+          "decode_tps": 105.48,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "disamb_budget_16K",
+          "category": "disamb",
+          "length": "16K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 23972,
+          "sent_tokens": 23972,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 3535.43,
+          "e2e_pf_s": 3.535,
+          "eff_pf_tps": 6780.5,
+          "decode_tps": 160.33,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "synth_logistics_16K",
+          "category": "synthesis",
+          "length": "16K",
+          "score": {
+            "pass": false,
+            "detail": "hits=2/3 bad=[]"
+          },
+          "orig_tokens": 23918,
+          "sent_tokens": 23918,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 3541.34,
+          "e2e_pf_s": 3.541,
+          "eff_pf_tps": 6753.9,
+          "decode_tps": 164.87,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "synth_incident_16K",
+          "category": "synthesis",
+          "length": "16K",
+          "score": {
+            "pass": false,
+            "detail": "hits=2/3 bad=[]"
+          },
+          "orig_tokens": 23891,
+          "sent_tokens": 23891,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 3551.22,
+          "e2e_pf_s": 3.551,
+          "eff_pf_tps": 6727.6,
+          "decode_tps": 163.29,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "summary_16K",
+          "category": "summary",
+          "length": "16K",
+          "score": {
+            "pass": true,
+            "detail": "zones=4/4 subs=4/4"
+          },
+          "orig_tokens": 23983,
+          "sent_tokens": 23983,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 3544.57,
+          "e2e_pf_s": 3.545,
+          "eff_pf_tps": 6766.1,
+          "decode_tps": 157.98,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "niah_64K",
+          "category": "niah",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "hits=3/3 bad=[]"
+          },
+          "orig_tokens": 97015,
+          "sent_tokens": 97015,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 14822.92,
+          "e2e_pf_s": 14.823,
+          "eff_pf_tps": 6544.9,
+          "decode_tps": 134.79,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "disamb_token_64K",
+          "category": "disamb",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 97018,
+          "sent_tokens": 97018,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 14890.59,
+          "e2e_pf_s": 14.891,
+          "eff_pf_tps": 6515.4,
+          "decode_tps": 121.19,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "disamb_region_64K",
+          "category": "disamb",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 97057,
+          "sent_tokens": 97057,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 14889.91,
+          "e2e_pf_s": 14.89,
+          "eff_pf_tps": 6518.3,
+          "decode_tps": 107.94,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "disamb_budget_64K",
+          "category": "disamb",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 97003,
+          "sent_tokens": 97003,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 14856.06,
+          "e2e_pf_s": 14.856,
+          "eff_pf_tps": 6529.5,
+          "decode_tps": 106.85,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "synth_logistics_64K",
+          "category": "synthesis",
+          "length": "64K",
+          "score": {
+            "pass": false,
+            "detail": "hits=1/3 bad=[]"
+          },
+          "orig_tokens": 96994,
+          "sent_tokens": 96994,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 14903.84,
+          "e2e_pf_s": 14.904,
+          "eff_pf_tps": 6508.0,
+          "decode_tps": 151.66,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "synth_incident_64K",
+          "category": "synthesis",
+          "length": "64K",
+          "score": {
+            "pass": false,
+            "detail": "hits=2/3 bad=[]"
+          },
+          "orig_tokens": 96938,
+          "sent_tokens": 96938,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 14906.74,
+          "e2e_pf_s": 14.907,
+          "eff_pf_tps": 6503.0,
+          "decode_tps": 146.56,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "summary_64K",
+          "category": "summary",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "zones=4/4 subs=4/4"
+          },
+          "orig_tokens": 97071,
+          "sent_tokens": 97071,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 14862.13,
+          "e2e_pf_s": 14.862,
+          "eff_pf_tps": 6531.4,
+          "decode_tps": 157.48,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "short_code",
+          "category": "short",
+          "length": "short",
+          "score": {
+            "pass": true,
+            "detail": "tests PASS"
+          },
+          "orig_tokens": 66,
+          "sent_tokens": 66,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 59.57,
+          "e2e_pf_s": 0.06,
+          "eff_pf_tps": 1107.9,
+          "decode_tps": 158.33,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "short_math",
+          "category": "short",
+          "length": "short",
+          "score": {
+            "pass": true,
+            "detail": "want=3360 found=True"
+          },
+          "orig_tokens": 80,
+          "sent_tokens": 80,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 61.11,
+          "e2e_pf_s": 0.061,
+          "eff_pf_tps": 1309.2,
+          "decode_tps": 162.06,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "short_jp",
+          "category": "short",
+          "length": "short",
+          "score": {
+            "pass": true,
+            "detail": "len=279 jp=True kw=True"
+          },
+          "orig_tokens": 62,
+          "sent_tokens": 62,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 53.48,
+          "e2e_pf_s": 0.053,
+          "eff_pf_tps": 1159.4,
+          "decode_tps": 126.02,
+          "kv_reduction_pct": 0.0
+        }
+      ]
+    },
+    "photon_v2": {
+      "summary": {
+        "disamb_16K": "2/3",
+        "disamb_64K": "3/3",
+        "niah_16K": "1/1",
+        "niah_64K": "1/1",
+        "short": "3/3",
+        "summary_16K": "1/1",
+        "summary_64K": "1/1",
+        "synthesis_16K": "0/2",
+        "synthesis_64K": "0/2",
+        "TOTAL": "12/17"
+      },
+      "averages": {
+        "16K": {
+          "sent_tok": 5405.0,
+          "e2e_pf_s": 1.015,
+          "eff_pf_tps": 23617.0,
+          "decode_tps": 154.1
+        },
+        "64K": {
+          "sent_tok": 7320.0,
+          "e2e_pf_s": 1.36,
+          "eff_pf_tps": 71464.0,
+          "decode_tps": 140.1
+        },
+        "short": {
+          "sent_tok": 69.0,
+          "e2e_pf_s": 0.058,
+          "eff_pf_tps": 1198.0,
+          "decode_tps": 149.2
+        }
+      },
+      "rows": [
+        {
+          "id": "niah_16K",
+          "category": "niah",
+          "length": "16K",
+          "score": {
+            "pass": true,
+            "detail": "hits=3/3 bad=[]"
+          },
+          "orig_tokens": 23916,
+          "sent_tokens": 5320,
+          "photon_ms": 114.26,
+          "radiance_pf_ms": 911.4,
+          "e2e_pf_s": 1.026,
+          "eff_pf_tps": 23317.7,
+          "decode_tps": 144.32,
+          "kv_reduction_pct": 78.63
+        },
+        {
+          "id": "disamb_token_16K",
+          "category": "disamb",
+          "length": "16K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 23946,
+          "sent_tokens": 5502,
+          "photon_ms": 134.63,
+          "radiance_pf_ms": 879.0,
+          "e2e_pf_s": 1.014,
+          "eff_pf_tps": 23624.0,
+          "decode_tps": 118.53,
+          "kv_reduction_pct": 77.88
+        },
+        {
+          "id": "disamb_region_16K",
+          "category": "disamb",
+          "length": "16K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 23944,
+          "sent_tokens": 5370,
+          "photon_ms": 129.3,
+          "radiance_pf_ms": 852.28,
+          "e2e_pf_s": 0.982,
+          "eff_pf_tps": 24393.4,
+          "decode_tps": 155.12,
+          "kv_reduction_pct": 78.33
+        },
+        {
+          "id": "disamb_budget_16K",
+          "category": "disamb",
+          "length": "16K",
+          "score": {
+            "pass": false,
+            "detail": "final=False bad=[]"
+          },
+          "orig_tokens": 23949,
+          "sent_tokens": 5393,
+          "photon_ms": 151.46,
+          "radiance_pf_ms": 887.01,
+          "e2e_pf_s": 1.038,
+          "eff_pf_tps": 23061.8,
+          "decode_tps": 164.55,
+          "kv_reduction_pct": 78.37
+        },
+        {
+          "id": "synth_logistics_16K",
+          "category": "synthesis",
+          "length": "16K",
+          "score": {
+            "pass": false,
+            "detail": "hits=1/3 bad=[]"
+          },
+          "orig_tokens": 23895,
+          "sent_tokens": 5414,
+          "photon_ms": 109.03,
+          "radiance_pf_ms": 836.24,
+          "e2e_pf_s": 0.945,
+          "eff_pf_tps": 25278.5,
+          "decode_tps": 181.53,
+          "kv_reduction_pct": 78.19
+        },
+        {
+          "id": "synth_incident_16K",
+          "category": "synthesis",
+          "length": "16K",
+          "score": {
+            "pass": false,
+            "detail": "hits=2/3 bad=[]"
+          },
+          "orig_tokens": 23868,
+          "sent_tokens": 5485,
+          "photon_ms": 143.52,
+          "radiance_pf_ms": 881.66,
+          "e2e_pf_s": 1.025,
+          "eff_pf_tps": 23281.7,
+          "decode_tps": 153.29,
+          "kv_reduction_pct": 77.9
+        },
+        {
+          "id": "summary_16K",
+          "category": "summary",
+          "length": "16K",
+          "score": {
+            "pass": true,
+            "detail": "zones=4/4 subs=4/4"
+          },
+          "orig_tokens": 23960,
+          "sent_tokens": 5353,
+          "photon_ms": 171.37,
+          "radiance_pf_ms": 900.16,
+          "e2e_pf_s": 1.072,
+          "eff_pf_tps": 22360.5,
+          "decode_tps": 161.26,
+          "kv_reduction_pct": 78.61
+        },
+        {
+          "id": "niah_64K",
+          "category": "niah",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "hits=3/3 bad=[]"
+          },
+          "orig_tokens": 96992,
+          "sent_tokens": 8082,
+          "photon_ms": 146.98,
+          "radiance_pf_ms": 1264.59,
+          "e2e_pf_s": 1.412,
+          "eff_pf_tps": 68712.1,
+          "decode_tps": 134.49,
+          "kv_reduction_pct": 92.06
+        },
+        {
+          "id": "disamb_token_64K",
+          "category": "disamb",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 96995,
+          "sent_tokens": 7286,
+          "photon_ms": 198.84,
+          "radiance_pf_ms": 1216.05,
+          "e2e_pf_s": 1.415,
+          "eff_pf_tps": 68553.0,
+          "decode_tps": 122.84,
+          "kv_reduction_pct": 92.87
+        },
+        {
+          "id": "disamb_region_64K",
+          "category": "disamb",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 97034,
+          "sent_tokens": 6998,
+          "photon_ms": 244.14,
+          "radiance_pf_ms": 1179.2,
+          "e2e_pf_s": 1.423,
+          "eff_pf_tps": 68173.3,
+          "decode_tps": 105.75,
+          "kv_reduction_pct": 93.15
+        },
+        {
+          "id": "disamb_budget_64K",
+          "category": "disamb",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "final=True bad=[]"
+          },
+          "orig_tokens": 96980,
+          "sent_tokens": 6747,
+          "photon_ms": 158.07,
+          "radiance_pf_ms": 1093.0,
+          "e2e_pf_s": 1.251,
+          "eff_pf_tps": 77517.4,
+          "decode_tps": 150.36,
+          "kv_reduction_pct": 93.39
+        },
+        {
+          "id": "synth_logistics_64K",
+          "category": "synthesis",
+          "length": "64K",
+          "score": {
+            "pass": false,
+            "detail": "hits=1/3 bad=[]"
+          },
+          "orig_tokens": 96971,
+          "sent_tokens": 7019,
+          "photon_ms": 161.63,
+          "radiance_pf_ms": 1149.52,
+          "e2e_pf_s": 1.311,
+          "eff_pf_tps": 73958.6,
+          "decode_tps": 142.3,
+          "kv_reduction_pct": 93.12
+        },
+        {
+          "id": "synth_incident_64K",
+          "category": "synthesis",
+          "length": "64K",
+          "score": {
+            "pass": false,
+            "detail": "hits=2/3 bad=[]"
+          },
+          "orig_tokens": 96915,
+          "sent_tokens": 7328,
+          "photon_ms": 148.99,
+          "radiance_pf_ms": 1167.71,
+          "e2e_pf_s": 1.317,
+          "eff_pf_tps": 73604.5,
+          "decode_tps": 150.59,
+          "kv_reduction_pct": 92.81
+        },
+        {
+          "id": "summary_64K",
+          "category": "summary",
+          "length": "64K",
+          "score": {
+            "pass": true,
+            "detail": "zones=4/4 subs=4/4"
+          },
+          "orig_tokens": 97048,
+          "sent_tokens": 7778,
+          "photon_ms": 157.65,
+          "radiance_pf_ms": 1234.13,
+          "e2e_pf_s": 1.392,
+          "eff_pf_tps": 69729.2,
+          "decode_tps": 174.34,
+          "kv_reduction_pct": 92.39
+        },
+        {
+          "id": "short_code",
+          "category": "short",
+          "length": "short",
+          "score": {
+            "pass": true,
+            "detail": "tests PASS"
+          },
+          "orig_tokens": 66,
+          "sent_tokens": 66,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 58.69,
+          "e2e_pf_s": 0.059,
+          "eff_pf_tps": 1124.6,
+          "decode_tps": 159.46,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "short_math",
+          "category": "short",
+          "length": "short",
+          "score": {
+            "pass": true,
+            "detail": "want=3360 found=True"
+          },
+          "orig_tokens": 80,
+          "sent_tokens": 80,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 61.2,
+          "e2e_pf_s": 0.061,
+          "eff_pf_tps": 1307.3,
+          "decode_tps": 162.0,
+          "kv_reduction_pct": 0.0
+        },
+        {
+          "id": "short_jp",
+          "category": "short",
+          "length": "short",
+          "score": {
+            "pass": true,
+            "detail": "len=279 jp=True kw=True"
+          },
+          "orig_tokens": 62,
+          "sent_tokens": 62,
+          "photon_ms": 0.0,
+          "radiance_pf_ms": 53.33,
+          "e2e_pf_s": 0.053,
+          "eff_pf_tps": 1162.6,
+          "decode_tps": 126.02,
+          "kv_reduction_pct": 0.0
+        }
+      ]
+    },
+    "gpu_snap": {
+      "card0": {
+        "vram_mib": 25151,
+        "busy_pct": 100
+      },
+      "card1": {
+        "vram_mib": 25151,
+        "busy_pct": 100
+      }
+    },
+    "proxy_stats": {
+      "requests": 35,
+      "compressed_requests": 14,
+      "bypass_requests": 21,
+      "cache_hits": 0,
+      "total_orig_tokens": 846413,
+      "total_comp_tokens": 85074,
+      "total_preprocess_ms": 2169.8699999999994,
+      "avg_kv_reduction_pct": 89.95,
+      "backends": [
+        {
+          "url": "http://127.0.0.1:8187",
+          "inflight": 0,
+          "total_reqs": 35,
+          "avg_ms": 4605.3
+        }
+      ]
+    }
+  },
+  "profile3_dp2": {
+    "batches": [
+      {
+        "scenario": "2x_128K_cold",
+        "concurrency": 2,
+        "total_orig_tokens": 261762,
+        "total_comp_tokens": 15806,
+        "kv_reduction_pct": 93.96,
+        "wall_s": 1.961,
+        "max_e2e_pf_s": 1.26,
+        "agg_eff_pf_tps": 207826.0,
+        "agg_decode_tps": 567.1,
+        "total_gen_tokens": 360,
+        "niah_pass": "2/2",
+        "cache_hits": "0/2",
+        "backends_used": [
+          "http://127.0.0.1:8187",
+          "http://127.0.0.1:8188"
+        ],
+        "gpu_snap": {
+          "card0": {
+            "vram_mib": 24611,
+            "busy_pct": 100
+          },
+          "card1": {
+            "vram_mib": 24611,
+            "busy_pct": 17
+          }
+        }
+      },
+      {
+        "scenario": "4x_128K_cold",
+        "concurrency": 4,
+        "total_orig_tokens": 523499,
+        "total_comp_tokens": 31250,
+        "kv_reduction_pct": 94.03,
+        "wall_s": 2.82,
+        "max_e2e_pf_s": 1.822,
+        "agg_eff_pf_tps": 287342.0,
+        "agg_decode_tps": 923.7,
+        "total_gen_tokens": 720,
+        "niah_pass": "4/4",
+        "cache_hits": "2/4",
+        "backends_used": [
+          "http://127.0.0.1:8187",
+          "http://127.0.0.1:8188",
+          "http://127.0.0.1:8187",
+          "http://127.0.0.1:8188"
+        ],
+        "gpu_snap": {
+          "card0": {
+            "vram_mib": 24614,
+            "busy_pct": 3
+          },
+          "card1": {
+            "vram_mib": 24614,
+            "busy_pct": 100
+          }
+        }
+      },
+      {
+        "scenario": "2x_1M_cold",
+        "concurrency": 2,
+        "total_orig_tokens": 2028635,
+        "total_comp_tokens": 16969,
+        "kv_reduction_pct": 99.16,
+        "wall_s": 2.664,
+        "max_e2e_pf_s": 1.82,
+        "agg_eff_pf_tps": 1114833.0,
+        "agg_decode_tps": 450.0,
+        "total_gen_tokens": 360,
+        "niah_pass": "2/2",
+        "cache_hits": "0/2",
+        "backends_used": [
+          "http://127.0.0.1:8187",
+          "http://127.0.0.1:8188"
+        ],
+        "gpu_snap": {
+          "card0": {
+            "vram_mib": 24614,
+            "busy_pct": 83
+          },
+          "card1": {
+            "vram_mib": 24614,
+            "busy_pct": 100
+          }
+        }
+      },
+      {
+        "scenario": "2x_1M_warm_cache",
+        "concurrency": 2,
+        "total_orig_tokens": 2028557,
+        "total_comp_tokens": 15151,
+        "kv_reduction_pct": 99.25,
+        "wall_s": 1.277,
+        "max_e2e_pf_s": 0.841,
+        "agg_eff_pf_tps": 2412232.0,
+        "agg_decode_tps": 841.6,
+        "total_gen_tokens": 360,
+        "niah_pass": "1/2",
+        "cache_hits": "2/2",
+        "backends_used": [
+          "http://127.0.0.1:8188",
+          "http://127.0.0.1:8187"
+        ],
+        "gpu_snap": {
+          "card0": {
+            "vram_mib": 24616,
+            "busy_pct": 92
+          },
+          "card1": {
+            "vram_mib": 24614,
+            "busy_pct": 100
+          }
+        }
+      }
+    ],
+    "proxy_stats": {
+      "requests": 12,
+      "compressed_requests": 10,
+      "bypass_requests": 2,
+      "cache_hits": 4,
+      "total_orig_tokens": 4842453,
+      "total_comp_tokens": 75313,
+      "total_preprocess_ms": 3202.8600000000006,
+      "avg_kv_reduction_pct": 98.44,
+      "backends": [
+        {
+          "url": "http://127.0.0.1:8187",
+          "inflight": 0,
+          "total_reqs": 6,
+          "avg_ms": 1481.5
+        },
+        {
+          "url": "http://127.0.0.1:8188",
+          "inflight": 0,
+          "total_reqs": 6,
+          "avg_ms": 1390.5
+        }
+      ]
+    }
+  }
+}

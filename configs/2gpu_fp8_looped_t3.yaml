@@ -1,0 +1,42 @@
+# photon-r9700 Profile 2: 2x R9700 (GPU 0+1 TP=2) Full FP8 + Looped T=3 + u2 lossless MTP
+server:
+  host: 127.0.0.1
+  port: 8187
+  api-key-env: RADIANCE_API_KEY
+memory:
+  gpu-headroom-mib: 384
+  queue-reserve: 2
+models:
+  qwen4-35b-a3b:
+    aliases:
+      - qwen4-35b-a3b-fp8-looped
+      - Qwen4-35B-A3B-FP8
+    model: /path/to/models/rad/qwen4-35b-a3b-fp8-draft-u2.rad
+    tp: 2
+    tp-wire: exact
+    kv-cache-dtype: bf16
+    state-cache-dtype: f32
+    placement: all_vram
+    embedding-placement: ram
+    ngram-placement: ram
+    prefix-cache-mib: 0
+    max-num-seqs: 2
+    max-model-len: 131072
+    max-num-batched-tokens: 2048
+    num-speculative-tokens: 9
+    draft-coupling: on
+    draft-verify: traversal
+    draft-depth: adaptive
+    draft-depth-min: 1
+    draft-depth-max: 9
+    draft-depth-max-greedy: 9
+    draft-depth-stop: 0.96
+    draft-depth-stop-greedy: 0.96
+    draft-depth-stat: path
+    draft-suffix: on
+    draft-suffix-max: 9
+    draft-suffix-min-match: 12
+    reasoning-effort: high
+    temp: 0.0
+    top-p: 1.0
+    top-k: 1
