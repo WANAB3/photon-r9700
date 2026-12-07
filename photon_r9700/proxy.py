@@ -198,8 +198,35 @@ class PhotonProxyApp:
                                 target_part_idx = pidx
                                 orig_text = part["text"]
 
+        def _extract_msg_text(m: Dict[str, Any]) -> str:
+            c = m.get("content")
+            if isinstance(c, str):
+                return c
+            if isinstance(c, list):
+                parts = []
+                for part in c:
+                    if isinstance(part, dict) and part.get("type") == "text" and isinstance(part.get("text"), str):
+                        parts.append(part["text"])
+                return "\n".join(parts)
+            return ""
+
+        def _has_structured_media_or_tools(msgs: List[Any]) -> bool:
+            for m in msgs:
+                if not isinstance(m, dict):
+                    continue
+                if m.get("tool_calls") or m.get("role") == "tool":
+                    return True
+                c = m.get("content")
+                if isinstance(c, list):
+                    for part in c:
+                        if isinstance(part, dict) and part.get("type") not in (None, "text"):
+                            return True
+            return False
+
         pstats: Optional[Dict[str, Any]] = None
         comp_text = orig_text
+        is_multiturn_compressed = False
+        mt_system_msgs: List[Dict[str, Any]] = []
         if not bypass_hdr and target_idx >= 0 and target_len >= 4096:
             loop = asyncio.get_running_loop()
             comp_text, pstats = await loop.run_in_executor(
@@ -210,6 +237,35 @@ class PhotonProxyApp:
                 36,
                 arena_mode,
             )
+        elif not bypass_hdr and isinstance(messages, list) and len(messages) >= 5 and not _has_structured_media_or_tools(messages):
+            mt_system_msgs = [m for m in messages if isinstance(m, dict) and m.get("role") in ("system", "developer")]
+            conv_msgs = [m for m in messages if isinstance(m, dict) and m.get("role") not in ("system", "developer")]
+            if len(conv_msgs) >= 3 and conv_msgs[-1].get("role") == "user":
+                total_conv_chars = sum(len(_extract_msg_text(m)) for m in conv_msgs)
+                if total_conv_chars >= 12000:
+                    last_user_text = _extract_msg_text(conv_msgs[-1]).strip()
+                    hist_lines: List[str] = []
+                    turn_no = 0
+                    for m in conv_msgs[:-1]:
+                        role = m.get("role", "user")
+                        if role == "user":
+                            turn_no += 1
+                        txt = _extract_msg_text(m).strip()
+                        if txt:
+                            hist_lines.append(f"[Turn {max(turn_no, 1)}] {role}: {txt}")
+                    mt_prompt = "以下はこれまでの会話履歴です。\n\n" + "\n".join(hist_lines) + "\n\n" + last_user_text
+                    loop = asyncio.get_running_loop()
+                    comp_text, pstats = await loop.run_in_executor(
+                        self.executor,
+                        self.chunker.compress_prompt,
+                        mt_prompt,
+                        self.bypass_threshold,
+                        36,
+                        arena_mode,
+                    )
+                    if pstats is not None and not pstats.get("bypass", False):
+                        is_multiturn_compressed = True
+                        orig_text = mt_prompt
 
         self.stats["requests"] += 1
         is_compressed = pstats is not None and not pstats.get("bypass", False)
@@ -365,19 +421,22 @@ class PhotonProxyApp:
                 return web.json_response({"error": {"message": f"cognitive error ({eff_route}): {e}"}}, status=500)
 
         # --- v0.1 Standard Direct / DP=2 Load-Balanced Path ---
-        if is_compressed and target_idx >= 0:
-            new_msgs = list(messages)
-            new_m = dict(messages[target_idx])
-            if target_part_idx >= 0 and isinstance(new_m.get("content"), list):
-                new_parts = list(new_m["content"])
-                np_d = dict(new_parts[target_part_idx])
-                np_d["text"] = comp_text
-                new_parts[target_part_idx] = np_d
-                new_m["content"] = new_parts
-            else:
-                new_m["content"] = comp_text
-            new_msgs[target_idx] = new_m
-            payload["messages"] = new_msgs
+        if is_compressed:
+            if is_multiturn_compressed:
+                payload["messages"] = mt_system_msgs + [{"role": "user", "content": comp_text}]
+            elif target_idx >= 0:
+                new_msgs = list(messages)
+                new_m = dict(messages[target_idx])
+                if target_part_idx >= 0 and isinstance(new_m.get("content"), list):
+                    new_parts = list(new_m["content"])
+                    np_d = dict(new_parts[target_part_idx])
+                    np_d["text"] = comp_text
+                    new_parts[target_part_idx] = np_d
+                    new_m["content"] = new_parts
+                else:
+                    new_m["content"] = comp_text
+                new_msgs[target_idx] = new_m
+                payload["messages"] = new_msgs
 
         backend = self.pick_backend()
         backend.inflight += 1
@@ -385,6 +444,7 @@ class PhotonProxyApp:
         resp_headers = {
             "X-Photon-Route": "direct",
             "X-Photon-Backend": backend.url,
+            "X-Photon-MultiTurn": "1" if is_multiturn_compressed else "0",
             "X-Photon-Compression-Ratio": str(pub_pstats.get("compression_ratio", 1.0)),
             "X-Photon-KV-Compression-X": str(pub_pstats.get("kv_compression_x", 1.0)),
             "X-Photon-KV-Reduction-Pct": str(pub_pstats.get("kv_reduction_pct", 0.0)),

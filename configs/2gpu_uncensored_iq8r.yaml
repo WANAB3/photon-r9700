@@ -4,7 +4,7 @@ server:
   port: 8187
   api-key-env: RADIANCE_API_KEY
 memory:
-  gpu-headroom-mib: 768
+  gpu-headroom-mib: 1024
   queue-reserve: 2
 models:
   qwen4-35b-a3b-uncensored-iq8r-df2:
@@ -19,8 +19,11 @@ models:
     kv-cache-dtype: i8
     max-num-seqs: 16
     max-model-len: 65536
+    max-num-batched-tokens: 4096
+    prefill-span: 2
     prefix-cache-mib: 2048
-    draft-window: adaptive
+    draft-hybrid: on
+    draft-hybrid-match: 4
     # 0: prevents auto checkpoint slots from pinning ~20 GiB host RAM and triggering KFD queue evictions
     checkpoint-slots: 0
     reasoning-effort: low

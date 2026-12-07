@@ -1,0 +1,34 @@
+# photon-r9700 Profile 1b: 1x R9700 Max-Quality (INT8 trunk + 4-bit w4nl MoE + DFlash2, 18.38 GiB VRAM)
+server:
+  host: 127.0.0.1
+  port: 8187
+  api-key-env: RADIANCE_API_KEY
+memory:
+  gpu-headroom-mib: 1024
+  queue-reserve: 2
+models:
+  qwen4-35b-a3b-w4nl:
+    aliases:
+      - qwen4-35b-a3b-maxquality
+      - qwen4-35b-a3b
+      - Qwen4-35B-A3B
+    model: /path/to/models/rad/qwen4-35b-a3b-w4nl-i8trunk-df2.rad
+    tp: 1
+    kv-cache-dtype: i4r
+    state-cache-dtype: f32
+    placement: all_vram
+    embedding-placement: ram
+    ngram-placement: ram
+    prefix-cache-mib: 512
+    max-num-seqs: 8
+    max-model-len: 262144
+    max-num-batched-tokens: 4096
+    prefill-span: 2
+    num-speculative-tokens: auto
+    draft-hybrid: on
+    draft-hybrid-match: 4
+    draft-max-lanes: 0
+    reasoning-effort: low
+    temp: 0.0
+    top-p: 1.0
+    top-k: 1

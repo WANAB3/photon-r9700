@@ -1,0 +1,1157 @@
+{
+  "profile": "1x R9700 (GPU 0 only, GPU 1 idle 57 MiB) - qwen4-35b-a3b-iq3w4-df2 (i4r KV, prefill-span=2, draft-hybrid=on)",
+  "nospec_m1": {
+    "endpoint": "http://127.0.0.1:8187/v1",
+    "model": "qwen4-35b-a3b-iq3w4",
+    "mode": "nospec",
+    "metrics": {
+      "decode_plain_m1": {
+        "ok": true,
+        "prompt_tokens_med": 62,
+        "completion_tokens_med": 256,
+        "ttft_ms_med": 23.6,
+        "pp_tps_med": 2627.2,
+        "decode_tps_med": 166.7,
+        "tok_per_chunk_med": 1.04,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 62,
+            "completion_tokens": 256,
+            "ttft_ms": 23.8,
+            "pp_tps": 2603.0,
+            "decode_tps": 166.7,
+            "chunks": 245,
+            "tok_per_chunk": 1.04,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 62,
+            "completion_tokens": 256,
+            "ttft_ms": 23.6,
+            "pp_tps": 2628.7,
+            "decode_tps": 166.7,
+            "chunks": 245,
+            "tok_per_chunk": 1.04,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 62,
+            "completion_tokens": 256,
+            "ttft_ms": 23.6,
+            "pp_tps": 2627.2,
+            "decode_tps": 166.8,
+            "chunks": 248,
+            "tok_per_chunk": 1.03,
+            "photon_headers": {}
+          }
+        ]
+      }
+    }
+  },
+  "raw_fullkv": {
+    "endpoint": "http://127.0.0.1:8187/v1",
+    "model": "qwen4-35b-a3b-iq3w4",
+    "mode": "full",
+    "metrics": {
+      "prefill_8K": {
+        "ok": true,
+        "prompt_tokens_med": 8245,
+        "completion_tokens_med": 2,
+        "ttft_ms_med": 770.9,
+        "pp_tps_med": 10697.2,
+        "decode_tps_med": 1000000.0,
+        "tok_per_chunk_med": 2.0,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 8180,
+            "completion_tokens": 2,
+            "ttft_ms": 752.4,
+            "pp_tps": 10871.3,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 8246,
+            "completion_tokens": 2,
+            "ttft_ms": 770.9,
+            "pp_tps": 10697.2,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 8245,
+            "completion_tokens": 2,
+            "ttft_ms": 772.1,
+            "pp_tps": 10679.2,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "prefill_32K": {
+        "ok": true,
+        "prompt_tokens_med": 32830,
+        "completion_tokens_med": 2,
+        "ttft_ms_med": 3177.8,
+        "pp_tps_med": 10347.1,
+        "decode_tps_med": 1000000.0,
+        "tok_per_chunk_med": 2.0,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 32830,
+            "completion_tokens": 2,
+            "ttft_ms": 3177.8,
+            "pp_tps": 10331.2,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 32673,
+            "completion_tokens": 2,
+            "ttft_ms": 3150.8,
+            "pp_tps": 10369.6,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 32887,
+            "completion_tokens": 2,
+            "ttft_ms": 3178.4,
+            "pp_tps": 10347.1,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "prefill_64K": {
+        "ok": true,
+        "prompt_tokens_med": 65726,
+        "completion_tokens_med": 2,
+        "ttft_ms_med": 6478.7,
+        "pp_tps_med": 10164.1,
+        "decode_tps_med": 1000000.0,
+        "tok_per_chunk_med": 2.0,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 65921,
+            "completion_tokens": 2,
+            "ttft_ms": 6485.7,
+            "pp_tps": 10164.1,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 65726,
+            "completion_tokens": 2,
+            "ttft_ms": 6478.7,
+            "pp_tps": 10144.9,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 65415,
+            "completion_tokens": 2,
+            "ttft_ms": 6417.3,
+            "pp_tps": 10193.6,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "prefill_128K": {
+        "ok": true,
+        "prompt_tokens_med": 131013,
+        "completion_tokens_med": 2,
+        "ttft_ms_med": 13144.2,
+        "pp_tps_med": 9960.5,
+        "decode_tps_med": 1000000.0,
+        "tok_per_chunk_med": 2.0,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 130877,
+            "completion_tokens": 2,
+            "ttft_ms": 13139.6,
+            "pp_tps": 9960.5,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 131058,
+            "completion_tokens": 2,
+            "ttft_ms": 13161.5,
+            "pp_tps": 9957.7,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 131013,
+            "completion_tokens": 2,
+            "ttft_ms": 13144.2,
+            "pp_tps": 9967.4,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "decode_general": {
+        "ok": true,
+        "prompt_tokens_med": 55,
+        "completion_tokens_med": 256,
+        "ttft_ms_med": 23.4,
+        "pp_tps_med": 2350.8,
+        "decode_tps_med": 230.4,
+        "tok_per_chunk_med": 2.42,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 55,
+            "completion_tokens": 256,
+            "ttft_ms": 23.4,
+            "pp_tps": 2352.3,
+            "decode_tps": 241.0,
+            "chunks": 102,
+            "tok_per_chunk": 2.51,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 55,
+            "completion_tokens": 256,
+            "ttft_ms": 23.4,
+            "pp_tps": 2350.8,
+            "decode_tps": 217.0,
+            "chunks": 113,
+            "tok_per_chunk": 2.27,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 55,
+            "completion_tokens": 256,
+            "ttft_ms": 23.5,
+            "pp_tps": 2339.7,
+            "decode_tps": 230.4,
+            "chunks": 106,
+            "tok_per_chunk": 2.42,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "decode_post_8K": {
+        "ok": true,
+        "prompt_tokens_med": 8270,
+        "completion_tokens_med": 256,
+        "ttft_ms_med": 790.9,
+        "pp_tps_med": 10449.4,
+        "decode_tps_med": 218.5,
+        "tok_per_chunk_med": 2.39,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 8264,
+            "completion_tokens": 256,
+            "ttft_ms": 790.9,
+            "pp_tps": 10449.4,
+            "decode_tps": 218.5,
+            "chunks": 107,
+            "tok_per_chunk": 2.39,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 8330,
+            "completion_tokens": 256,
+            "ttft_ms": 798.5,
+            "pp_tps": 10432.0,
+            "decode_tps": 236.3,
+            "chunks": 99,
+            "tok_per_chunk": 2.59,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 8270,
+            "completion_tokens": 256,
+            "ttft_ms": 790.3,
+            "pp_tps": 10464.4,
+            "decode_tps": 205.1,
+            "chunks": 114,
+            "tok_per_chunk": 2.25,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "decode_post_128K": {
+        "ok": true,
+        "prompt_tokens_med": 131264,
+        "completion_tokens_med": 256,
+        "ttft_ms_med": 13254.9,
+        "pp_tps_med": 9902.4,
+        "decode_tps_med": 197.0,
+        "tok_per_chunk_med": 2.23,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 131264,
+            "completion_tokens": 256,
+            "ttft_ms": 13255.7,
+            "pp_tps": 9902.4,
+            "decode_tps": 202.5,
+            "chunks": 111,
+            "tok_per_chunk": 2.31,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 131318,
+            "completion_tokens": 256,
+            "ttft_ms": 13253.6,
+            "pp_tps": 9908.1,
+            "decode_tps": 197.0,
+            "chunks": 115,
+            "tok_per_chunk": 2.23,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 131230,
+            "completion_tokens": 256,
+            "ttft_ms": 13254.9,
+            "pp_tps": 9900.5,
+            "decode_tps": 178.7,
+            "chunks": 126,
+            "tok_per_chunk": 2.03,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "decode_code": {
+        "ok": true,
+        "prompt_tokens_med": 65,
+        "completion_tokens_med": 384,
+        "ttft_ms_med": 30.1,
+        "pp_tps_med": 2162.1,
+        "decode_tps_med": 433.1,
+        "tok_per_chunk_med": 4.52,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 65,
+            "completion_tokens": 384,
+            "ttft_ms": 30.1,
+            "pp_tps": 2162.1,
+            "decode_tps": 422.0,
+            "chunks": 87,
+            "tok_per_chunk": 4.41,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 65,
+            "completion_tokens": 384,
+            "ttft_ms": 30.0,
+            "pp_tps": 2168.2,
+            "decode_tps": 433.1,
+            "chunks": 85,
+            "tok_per_chunk": 4.52,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 65,
+            "completion_tokens": 384,
+            "ttft_ms": 30.1,
+            "pp_tps": 2158.2,
+            "decode_tps": 458.1,
+            "chunks": 80,
+            "tok_per_chunk": 4.8,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "decode_edit_140": {
+        "ok": true,
+        "prompt_tokens_med": 1495,
+        "completion_tokens_med": 1400,
+        "ttft_ms_med": 127.5,
+        "pp_tps_med": 11726.4,
+        "decode_tps_med": 581.4,
+        "tok_per_chunk_med": 6.73,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 1495,
+            "completion_tokens": 1400,
+            "ttft_ms": 127.8,
+            "pp_tps": 11697.9,
+            "decode_tps": 582.7,
+            "chunks": 208,
+            "tok_per_chunk": 6.73,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 1495,
+            "completion_tokens": 1400,
+            "ttft_ms": 127.3,
+            "pp_tps": 11740.2,
+            "decode_tps": 581.4,
+            "chunks": 208,
+            "tok_per_chunk": 6.73,
+            "photon_headers": {}
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 1495,
+            "completion_tokens": 1400,
+            "ttft_ms": 127.5,
+            "pp_tps": 11726.4,
+            "decode_tps": 581.3,
+            "chunks": 209,
+            "tok_per_chunk": 6.7,
+            "photon_headers": {}
+          }
+        ]
+      }
+    }
+  },
+  "photon_omega": {
+    "endpoint": "http://127.0.0.1:8080/v1",
+    "model": "qwen4-35b-a3b-iq3w4",
+    "mode": "full",
+    "metrics": {
+      "prefill_8K": {
+        "ok": true,
+        "prompt_tokens_med": 8253,
+        "completion_tokens_med": 2,
+        "ttft_ms_med": 166.8,
+        "pp_tps_med": 49465.6,
+        "decode_tps_med": 1000000.0,
+        "tok_per_chunk_med": 2.0,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 8191,
+            "completion_tokens": 2,
+            "ttft_ms": 175.3,
+            "pp_tps": 46729.6,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.18462",
+              "x-photon-kv-compression-x": "5.42",
+              "x-photon-kv-reduction-pct": "81.54",
+              "x-photon-preprocess-ms": "7.11",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "8168",
+              "x-photon-comp-tokens": "1508"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 8253,
+            "completion_tokens": 2,
+            "ttft_ms": 166.8,
+            "pp_tps": 49465.6,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.16877",
+              "x-photon-kv-compression-x": "5.93",
+              "x-photon-kv-reduction-pct": "83.12",
+              "x-photon-preprocess-ms": "6.6",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "8230",
+              "x-photon-comp-tokens": "1389"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 8257,
+            "completion_tokens": 2,
+            "ttft_ms": 149.6,
+            "pp_tps": 55195.9,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.16881",
+              "x-photon-kv-compression-x": "5.92",
+              "x-photon-kv-reduction-pct": "83.12",
+              "x-photon-preprocess-ms": "6.37",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "8234",
+              "x-photon-comp-tokens": "1390"
+            }
+          }
+        ]
+      },
+      "prefill_32K": {
+        "ok": true,
+        "prompt_tokens_med": 32842,
+        "completion_tokens_med": 2,
+        "ttft_ms_med": 132.6,
+        "pp_tps_med": 246438.1,
+        "decode_tps_med": 1000000.0,
+        "tok_per_chunk_med": 2.0,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 32842,
+            "completion_tokens": 2,
+            "ttft_ms": 136.6,
+            "pp_tps": 240427.8,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.04333",
+              "x-photon-kv-compression-x": "23.08",
+              "x-photon-kv-reduction-pct": "95.67",
+              "x-photon-preprocess-ms": "12.56",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "32819",
+              "x-photon-comp-tokens": "1422"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 32684,
+            "completion_tokens": 2,
+            "ttft_ms": 132.6,
+            "pp_tps": 246438.1,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.0425",
+              "x-photon-kv-compression-x": "23.53",
+              "x-photon-kv-reduction-pct": "95.75",
+              "x-photon-preprocess-ms": "12.5",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "32661",
+              "x-photon-comp-tokens": "1388"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 32896,
+            "completion_tokens": 2,
+            "ttft_ms": 128.8,
+            "pp_tps": 255451.2,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.04146",
+              "x-photon-kv-compression-x": "24.12",
+              "x-photon-kv-reduction-pct": "95.85",
+              "x-photon-preprocess-ms": "12.55",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "32873",
+              "x-photon-comp-tokens": "1363"
+            }
+          }
+        ]
+      },
+      "prefill_64K": {
+        "ok": true,
+        "prompt_tokens_med": 65753,
+        "completion_tokens_med": 2,
+        "ttft_ms_med": 140.5,
+        "pp_tps_med": 468115.6,
+        "decode_tps_med": 1000000.0,
+        "tok_per_chunk_med": 2.0,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 65942,
+            "completion_tokens": 2,
+            "ttft_ms": 142.6,
+            "pp_tps": 462416.8,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.02213",
+              "x-photon-kv-compression-x": "45.18",
+              "x-photon-kv-reduction-pct": "97.79",
+              "x-photon-preprocess-ms": "19.38",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "65919",
+              "x-photon-comp-tokens": "1459"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 65753,
+            "completion_tokens": 2,
+            "ttft_ms": 140.5,
+            "pp_tps": 468115.6,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.02165",
+              "x-photon-kv-compression-x": "46.19",
+              "x-photon-kv-reduction-pct": "97.84",
+              "x-photon-preprocess-ms": "19.04",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "65730",
+              "x-photon-comp-tokens": "1423"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 65441,
+            "completion_tokens": 2,
+            "ttft_ms": 135.8,
+            "pp_tps": 481994.4,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.0211",
+              "x-photon-kv-compression-x": "47.4",
+              "x-photon-kv-reduction-pct": "97.89",
+              "x-photon-preprocess-ms": "18.6",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "65418",
+              "x-photon-comp-tokens": "1380"
+            }
+          }
+        ]
+      },
+      "prefill_128K": {
+        "ok": true,
+        "prompt_tokens_med": 131060,
+        "completion_tokens_med": 2,
+        "ttft_ms_med": 154.6,
+        "pp_tps_med": 847940.3,
+        "decode_tps_med": 1000000.0,
+        "tok_per_chunk_med": 2.0,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 130932,
+            "completion_tokens": 2,
+            "ttft_ms": 151.8,
+            "pp_tps": 862368.1,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.01072",
+              "x-photon-kv-compression-x": "93.31",
+              "x-photon-kv-reduction-pct": "98.93",
+              "x-photon-preprocess-ms": "29.55",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "130909",
+              "x-photon-comp-tokens": "1403"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 131111,
+            "completion_tokens": 2,
+            "ttft_ms": 156.6,
+            "pp_tps": 837304.7,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.01116",
+              "x-photon-kv-compression-x": "89.6",
+              "x-photon-kv-reduction-pct": "98.88",
+              "x-photon-preprocess-ms": "30.93",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "131088",
+              "x-photon-comp-tokens": "1463"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 131060,
+            "completion_tokens": 2,
+            "ttft_ms": 154.6,
+            "pp_tps": 847940.3,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.01099",
+              "x-photon-kv-compression-x": "91.0",
+              "x-photon-kv-reduction-pct": "98.9",
+              "x-photon-preprocess-ms": "29.9",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "131037",
+              "x-photon-comp-tokens": "1440"
+            }
+          }
+        ]
+      },
+      "decode_general": {
+        "ok": true,
+        "prompt_tokens_med": 55,
+        "completion_tokens_med": 256,
+        "ttft_ms_med": 23.4,
+        "pp_tps_med": 2349.9,
+        "decode_tps_med": 230.5,
+        "tok_per_chunk_med": 2.42,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 55,
+            "completion_tokens": 256,
+            "ttft_ms": 23.4,
+            "pp_tps": 2349.9,
+            "decode_tps": 241.2,
+            "chunks": 102,
+            "tok_per_chunk": 2.51,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "1.0",
+              "x-photon-kv-compression-x": "1.0",
+              "x-photon-kv-reduction-pct": "0.0",
+              "x-photon-preprocess-ms": "0.0",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "0",
+              "x-photon-comp-tokens": "0"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 55,
+            "completion_tokens": 256,
+            "ttft_ms": 23.4,
+            "pp_tps": 2345.5,
+            "decode_tps": 217.0,
+            "chunks": 113,
+            "tok_per_chunk": 2.27,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "1.0",
+              "x-photon-kv-compression-x": "1.0",
+              "x-photon-kv-reduction-pct": "0.0",
+              "x-photon-preprocess-ms": "0.0",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "0",
+              "x-photon-comp-tokens": "0"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 55,
+            "completion_tokens": 256,
+            "ttft_ms": 23.4,
+            "pp_tps": 2351.8,
+            "decode_tps": 230.5,
+            "chunks": 106,
+            "tok_per_chunk": 2.42,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "1.0",
+              "x-photon-kv-compression-x": "1.0",
+              "x-photon-kv-reduction-pct": "0.0",
+              "x-photon-preprocess-ms": "0.0",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "0",
+              "x-photon-comp-tokens": "0"
+            }
+          }
+        ]
+      },
+      "decode_post_8K": {
+        "ok": true,
+        "prompt_tokens_med": 8282,
+        "completion_tokens_med": 256,
+        "ttft_ms_med": 129.8,
+        "pp_tps_med": 64041.7,
+        "decode_tps_med": 225.6,
+        "tok_per_chunk_med": 2.42,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 8271,
+            "completion_tokens": 256,
+            "ttft_ms": 129.8,
+            "pp_tps": 63708.1,
+            "decode_tps": 225.6,
+            "chunks": 106,
+            "tok_per_chunk": 2.42,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.17289",
+              "x-photon-kv-compression-x": "5.78",
+              "x-photon-kv-reduction-pct": "82.71",
+              "x-photon-preprocess-ms": "6.77",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "8248",
+              "x-photon-comp-tokens": "1426"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 8338,
+            "completion_tokens": 256,
+            "ttft_ms": 130.2,
+            "pp_tps": 64041.7,
+            "decode_tps": 221.4,
+            "chunks": 108,
+            "tok_per_chunk": 2.37,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.17234",
+              "x-photon-kv-compression-x": "5.8",
+              "x-photon-kv-reduction-pct": "82.77",
+              "x-photon-preprocess-ms": "6.58",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "8315",
+              "x-photon-comp-tokens": "1433"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 8282,
+            "completion_tokens": 256,
+            "ttft_ms": 129.0,
+            "pp_tps": 64187.5,
+            "decode_tps": 236.4,
+            "chunks": 102,
+            "tok_per_chunk": 2.51,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.17145",
+              "x-photon-kv-compression-x": "5.83",
+              "x-photon-kv-reduction-pct": "82.86",
+              "x-photon-preprocess-ms": "6.33",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "8259",
+              "x-photon-comp-tokens": "1416"
+            }
+          }
+        ]
+      },
+      "decode_post_128K": {
+        "ok": true,
+        "prompt_tokens_med": 131314,
+        "completion_tokens_med": 256,
+        "ttft_ms_med": 157.5,
+        "pp_tps_med": 833233.1,
+        "decode_tps_med": 230.0,
+        "tok_per_chunk_med": 2.46,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 131314,
+            "completion_tokens": 256,
+            "ttft_ms": 160.0,
+            "pp_tps": 820541.5,
+            "decode_tps": 230.0,
+            "chunks": 104,
+            "tok_per_chunk": 2.46,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.01136",
+              "x-photon-kv-compression-x": "88.0",
+              "x-photon-kv-reduction-pct": "98.86",
+              "x-photon-preprocess-ms": "32.86",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "131291",
+              "x-photon-comp-tokens": "1492"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 131359,
+            "completion_tokens": 256,
+            "ttft_ms": 157.4,
+            "pp_tps": 834591.0,
+            "decode_tps": 239.5,
+            "chunks": 100,
+            "tok_per_chunk": 2.56,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.01109",
+              "x-photon-kv-compression-x": "90.2",
+              "x-photon-kv-reduction-pct": "98.89",
+              "x-photon-preprocess-ms": "32.01",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "131336",
+              "x-photon-comp-tokens": "1456"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 131275,
+            "completion_tokens": 256,
+            "ttft_ms": 157.5,
+            "pp_tps": 833233.1,
+            "decode_tps": 224.4,
+            "chunks": 107,
+            "tok_per_chunk": 2.39,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "0.01119",
+              "x-photon-kv-compression-x": "89.35",
+              "x-photon-kv-reduction-pct": "98.88",
+              "x-photon-preprocess-ms": "31.63",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "131252",
+              "x-photon-comp-tokens": "1469"
+            }
+          }
+        ]
+      },
+      "decode_code": {
+        "ok": true,
+        "prompt_tokens_med": 65,
+        "completion_tokens_med": 384,
+        "ttft_ms_med": 29.5,
+        "pp_tps_med": 2202.6,
+        "decode_tps_med": 432.5,
+        "tok_per_chunk_med": 4.52,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 65,
+            "completion_tokens": 384,
+            "ttft_ms": 29.3,
+            "pp_tps": 2219.6,
+            "decode_tps": 422.6,
+            "chunks": 87,
+            "tok_per_chunk": 4.41,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "1.0",
+              "x-photon-kv-compression-x": "1.0",
+              "x-photon-kv-reduction-pct": "0.0",
+              "x-photon-preprocess-ms": "0.0",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "0",
+              "x-photon-comp-tokens": "0"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 65,
+            "completion_tokens": 384,
+            "ttft_ms": 29.6,
+            "pp_tps": 2197.4,
+            "decode_tps": 432.5,
+            "chunks": 85,
+            "tok_per_chunk": 4.52,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "1.0",
+              "x-photon-kv-compression-x": "1.0",
+              "x-photon-kv-reduction-pct": "0.0",
+              "x-photon-preprocess-ms": "0.0",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "0",
+              "x-photon-comp-tokens": "0"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 65,
+            "completion_tokens": 384,
+            "ttft_ms": 29.5,
+            "pp_tps": 2202.6,
+            "decode_tps": 458.1,
+            "chunks": 80,
+            "tok_per_chunk": 4.8,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "1.0",
+              "x-photon-kv-compression-x": "1.0",
+              "x-photon-kv-reduction-pct": "0.0",
+              "x-photon-preprocess-ms": "0.0",
+              "x-photon-cache-hit": "0",
+              "x-photon-orig-tokens": "0",
+              "x-photon-comp-tokens": "0"
+            }
+          }
+        ]
+      },
+      "decode_edit_140": {
+        "ok": true,
+        "prompt_tokens_med": 1495,
+        "completion_tokens_med": 1400,
+        "ttft_ms_med": 127.1,
+        "pp_tps_med": 11762.8,
+        "decode_tps_med": 581.5,
+        "tok_per_chunk_med": 6.73,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 1495,
+            "completion_tokens": 1400,
+            "ttft_ms": 127.1,
+            "pp_tps": 11762.8,
+            "decode_tps": 582.8,
+            "chunks": 208,
+            "tok_per_chunk": 6.73,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "1.0",
+              "x-photon-kv-compression-x": "1.0",
+              "x-photon-kv-reduction-pct": "0.0",
+              "x-photon-preprocess-ms": "0.34",
+              "x-photon-cache-hit": "1",
+              "x-photon-orig-tokens": "1473",
+              "x-photon-comp-tokens": "1473"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 1495,
+            "completion_tokens": 1400,
+            "ttft_ms": 127.4,
+            "pp_tps": 11738.5,
+            "decode_tps": 581.5,
+            "chunks": 208,
+            "tok_per_chunk": 6.73,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "1.0",
+              "x-photon-kv-compression-x": "1.0",
+              "x-photon-kv-reduction-pct": "0.0",
+              "x-photon-preprocess-ms": "0.32",
+              "x-photon-cache-hit": "1",
+              "x-photon-orig-tokens": "1473",
+              "x-photon-comp-tokens": "1473"
+            }
+          },
+          {
+            "ok": true,
+            "prompt_tokens": 1495,
+            "completion_tokens": 1400,
+            "ttft_ms": 127.0,
+            "pp_tps": 11771.7,
+            "decode_tps": 581.3,
+            "chunks": 209,
+            "tok_per_chunk": 6.7,
+            "photon_headers": {
+              "x-photon-route": "direct",
+              "x-photon-backend": "http://127.0.0.1:8187",
+              "x-photon-multiturn": "0",
+              "x-photon-compression-ratio": "1.0",
+              "x-photon-kv-compression-x": "1.0",
+              "x-photon-kv-reduction-pct": "0.0",
+              "x-photon-preprocess-ms": "0.32",
+              "x-photon-cache-hit": "1",
+              "x-photon-orig-tokens": "1473",
+              "x-photon-comp-tokens": "1473"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

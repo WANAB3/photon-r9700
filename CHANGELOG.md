@@ -2,6 +2,16 @@
 
 All notable changes to `photon-r9700` (**PHOTON-Ω**) are documented in this file.
 
+## [0.3.1] - 2026-12-08
+
+### Added & Improved
+- **Real Multi-Turn `messages[]` Auto-Compression (`photon_r9700/proxy.py`)**: Automatically flattens and compresses long multi-turn text conversations (`>= 12,000` chars across non-system turns, safely bypassing tool-call and media conversations) using the final `user` message as the query, achieving **`10/10 PASS`** on the 31K–541K Japanese passphrase long-chat suite (including 100K / 877-message real `messages[]` in `0.18 s`, `60.3×` compression).
+- **27.5× Vectorized Hopfield Chunk Aggregation (`photon_r9700/chunker.py`)**: Replaced the per-chunk Python loop in `_hopfield_dynamic_chunk` with exact vectorized NumPy `reduceat` operations (`50.0 ms → 1.8 ms` at 9K chunks, bit-exact indices & peaks).
+- **1× R9700 Max-Quality Profile & Lossless Radiance 2.5 Tuning (`configs/1gpu_maxquality_w4nl.yaml`, `scripts/start_1gpu_maxquality.sh`, `configs/1gpu_qwen4_1m.yaml`, `configs/2gpu_uncensored_iq8r.yaml`)**: Added `prefill-span: 2` (`4096` prefill chunks), `draft-hybrid: on` (`draft-hybrid-match: 4`, lossless DFlash2 + Prompt-Copy hybrid), `i4r` KV on 1-GPU, and `gpu-headroom-mib: 1024` (eliminating 1-GPU VRAM contention with `gpu_256` proxy):
+  - `1× R9700` `w4nl-i8trunk` (`18.38 GiB` VRAM): raw Prefill `8K–128K` `10,564 / 10,245 / 9,990 / 9,801 tok/s`, DFlash2 `233.6 tok/s`, Post-8K/128K `201.7 / 175.3` (PHOTON `200.7 / 201.9`), Code `417.9`, 140-line Edit `527.1` (`719.2` at `spec=15`).
+  - `1× R9700` `iq3w4-df2`: raw Prefill `8K–128K` `10,697 / 10,347 / 10,164 / 9,961 tok/s`, Plain `M=1` `166.7`, DFlash2 `230.5`, Post-8K/128K `218.5 / 197.0` (PHOTON `225.6 / 230.0`), Code `433.1`, 140-line Edit `581.5 tok/s`.
+  - `2× R9700 TP=2` `Uncensored IQ8R`: raw Prefill `8K/32K` `14,056 / 13,729 tok/s`, DFlash2 `280.4`, Code `491.1`, 140-line Edit `601.5 tok/s`.
+
 ## [0.3.0] - 2026-12-07
 
 ### Added

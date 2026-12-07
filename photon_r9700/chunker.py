@@ -518,21 +518,20 @@ class PhotonV2Chunker:
             cur = nxt
 
         C = len(w_starts)
-        win_to_chunk = np.empty(G, dtype=np.int64)
-        peak_ws = np.empty(C, dtype=np.int64)
-        peak_tok = np.empty(C, dtype=np.int64)
-        w_weights = np.empty(G, dtype=np.float32)
-        chunk_hop_e = np.empty(C, dtype=np.float32)
-        for ci in range(C):
-            ws, we = w_starts[ci], w_ends[ci]
-            win_to_chunk[ws:we] = ci
-            seg_e = e_comb_np[ws:we]
-            ex = np.exp(2.0 * (seg_e - seg_e.max()))
-            w_weights[ws:we] = ex / (ex.sum() + 1e-9)
-            peak_w = ws + int(np.argmax(seg_e))
-            peak_ws[ci] = peak_w
-            peak_tok[ci] = peak_w * micro_w
-            chunk_hop_e[ci] = float(eg_np[ws:we].max())
+        w_starts_arr = np.asarray(w_starts, dtype=np.int64)
+        w_ends_arr = np.asarray(w_ends, dtype=np.int64)
+        lens = w_ends_arr - w_starts_arr
+        win_to_chunk = np.repeat(np.arange(C, dtype=np.int64), lens)
+        seg_max = np.maximum.reduceat(e_comb_np, w_starts_arr)
+        seg_max_rep = np.repeat(seg_max, lens)
+        ex = np.exp(2.0 * (e_comb_np - seg_max_rep))
+        ex_sum_rep = np.repeat(np.add.reduceat(ex, w_starts_arr), lens)
+        w_weights = (ex / (ex_sum_rep + 1e-9)).astype(np.float32)
+        is_max = (e_comb_np == seg_max_rep)
+        idx_pos = np.where(is_max, np.arange(G, dtype=np.int64), G)
+        peak_ws = np.minimum.reduceat(idx_pos, w_starts_arr)
+        peak_tok = peak_ws * micro_w
+        chunk_hop_e = np.maximum.reduceat(eg_np, w_starts_arr).astype(np.float32)
 
         idx_t = torch.from_numpy(win_to_chunk).to(self.device)
         wt_t = torch.from_numpy(w_weights).to(self.device).unsqueeze(-1)
@@ -541,8 +540,8 @@ class PhotonV2Chunker:
         chunk_vecs = F.normalize(chunk_vecs, dim=-1)
         peak_vecs = u_micro[torch.from_numpy(peak_ws).to(self.device)]
 
-        starts = np.array([ws * micro_w for ws in w_starts], dtype=np.int64)
-        ends = np.array([we * micro_w for we in w_ends], dtype=np.int64)
+        starts = w_starts_arr * micro_w
+        ends = w_ends_arr * micro_w
         ends[-1] = L
         del u_micro, d, E_loc, E_glob_micro, M, idx_t, wt_t
         if self.device.type == "cuda" and L >= 131072:

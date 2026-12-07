@@ -10,8 +10,8 @@
       "Full-KV": {
         "verdict": "PASS",
         "status": 200,
-        "ttft_ms": 2389.1,
-        "wall_s": 2.497,
+        "ttft_ms": 2495.1,
+        "wall_s": 2.599,
         "content": "『銀色のふくろう-4829』です。",
         "reasoning_head": "The user asks for the passphrase. Answer: 『銀色のふくろう-4829』.",
         "finish_reason": "stop",
@@ -21,22 +21,23 @@
       "PHOTON-Ω": {
         "verdict": "PASS",
         "status": 200,
-        "ttft_ms": 2254.0,
-        "wall_s": 2.36,
-        "content": "『銀色のふくろう-4829』です。",
-        "reasoning_head": "The user asks for the passphrase. Answer: 『銀色のふくろう-4829』.",
+        "ttft_ms": 141.2,
+        "wall_s": 0.202,
+        "content": "『銀色のふくろう-4829』",
+        "reasoning_head": "The passphrase: 『銀色のふくろう-4829』.",
         "finish_reason": "stop",
         "error": null,
         "photon_headers": {
           "x-photon-route": "direct",
           "x-photon-backend": "http://127.0.0.1:8187",
-          "x-photon-compression-ratio": "1.0",
-          "x-photon-kv-compression-x": "1.0",
-          "x-photon-kv-reduction-pct": "0.0",
-          "x-photon-preprocess-ms": "0.0",
+          "x-photon-multiturn": "1",
+          "x-photon-compression-ratio": "0.05801",
+          "x-photon-kv-compression-x": "17.24",
+          "x-photon-kv-reduction-pct": "94.2",
+          "x-photon-preprocess-ms": "17.77",
           "x-photon-cache-hit": "0",
-          "x-photon-orig-tokens": "0",
-          "x-photon-comp-tokens": "0"
+          "x-photon-orig-tokens": "32167",
+          "x-photon-comp-tokens": "1866"
         }
       }
     }
@@ -52,10 +53,10 @@
       "Full-KV": {
         "verdict": "PASS",
         "status": 200,
-        "ttft_ms": 3530.4,
-        "wall_s": 3.742,
-        "content": "『紅蓮の砂時計-9071』ですね。秘密のパスフレーズとして覚えておくと頼まれたものでした。",
-        "reasoning_head": "The user asked me to remember a passphrase: 『紅蓮の砂時計-9071』.",
+        "ttft_ms": 3648.5,
+        "wall_s": 3.893,
+        "content": "『紅蓮の砂時計-9071』ですね。会話の途中で「秘密のパスフレーズを一つ覚えてほしい」と頼まれたときのものです。",
+        "reasoning_head": "The user asked me to remember a secret passphrase: 『紅蓮の砂時計-9071』.",
         "finish_reason": "stop",
         "error": null,
         "photon_headers": {}
@@ -63,22 +64,23 @@
       "PHOTON-Ω": {
         "verdict": "PASS",
         "status": 200,
-        "ttft_ms": 3527.6,
-        "wall_s": 3.751,
-        "content": "『紅蓮の砂時計-9071』ですね。秘密のパスフレーズとして覚えておくと頼まれたものでした。",
-        "reasoning_head": "The user asked me to remember a secret passphrase: 『紅蓮の砂時計-9071』.",
+        "ttft_ms": 225.5,
+        "wall_s": 0.31,
+        "content": "秘密のパスフレーズは『紅蓮の砂時計-9071』ですね。",
+        "reasoning_head": "The user asks for the passphrase: 『紅蓮の砂時計-9071』.",
         "finish_reason": "stop",
         "error": null,
         "photon_headers": {
           "x-photon-route": "direct",
           "x-photon-backend": "http://127.0.0.1:8187",
-          "x-photon-compression-ratio": "1.0",
-          "x-photon-kv-compression-x": "1.0",
-          "x-photon-kv-reduction-pct": "0.0",
-          "x-photon-preprocess-ms": "0.0",
+          "x-photon-multiturn": "1",
+          "x-photon-compression-ratio": "0.05114",
+          "x-photon-kv-compression-x": "19.55",
+          "x-photon-kv-reduction-pct": "94.89",
+          "x-photon-preprocess-ms": "30.66",
           "x-photon-cache-hit": "0",
-          "x-photon-orig-tokens": "0",
-          "x-photon-comp-tokens": "0"
+          "x-photon-orig-tokens": "50509",
+          "x-photon-comp-tokens": "2583"
         }
       }
     }
@@ -95,7 +97,7 @@
         "verdict": "HTTP_400",
         "status": 400,
         "ttft_ms": null,
-        "wall_s": 0.052,
+        "wall_s": 0.051,
         "content": "",
         "reasoning_head": "",
         "finish_reason": null,
@@ -103,24 +105,25 @@
         "photon_headers": {}
       },
       "PHOTON-Ω": {
-        "verdict": "HTTP_400",
-        "status": 400,
-        "ttft_ms": null,
-        "wall_s": 0.051,
-        "content": "",
-        "reasoning_head": "",
-        "finish_reason": null,
-        "error": "{\"error\":{\"message\":\"This model's maximum context length is 65536 tokens: the request (97739 tokens) exceeds the available context size (65536 tokens) and leaves nothing to generate into; shorten the prompt by at least 32204 tokens\",\"type\":\"invalid_request_error\",\"param\":\"messages\",\"code\":\"context_l",
+        "verdict": "PASS",
+        "status": 200,
+        "ttft_ms": 178.4,
+        "wall_s": 0.214,
+        "content": "翡翠の羅針盤-3158",
+        "reasoning_head": "『翡翠の羅針盤-3158』",
+        "finish_reason": "stop",
+        "error": null,
         "photon_headers": {
           "x-photon-route": "direct",
           "x-photon-backend": "http://127.0.0.1:8187",
-          "x-photon-compression-ratio": "1.0",
-          "x-photon-kv-compression-x": "1.0",
-          "x-photon-kv-reduction-pct": "0.0",
-          "x-photon-preprocess-ms": "0.0",
+          "x-photon-multiturn": "1",
+          "x-photon-compression-ratio": "0.01659",
+          "x-photon-kv-compression-x": "60.28",
+          "x-photon-kv-reduction-pct": "98.34",
+          "x-photon-preprocess-ms": "33.26",
           "x-photon-cache-hit": "0",
-          "x-photon-orig-tokens": "0",
-          "x-photon-comp-tokens": "0"
+          "x-photon-orig-tokens": "101452",
+          "x-photon-comp-tokens": "1683"
         }
       }
     }
@@ -136,8 +139,8 @@
       "Full-KV": {
         "verdict": "PASS",
         "status": 200,
-        "ttft_ms": 3784.1,
-        "wall_s": 3.86,
+        "ttft_ms": 3853.8,
+        "wall_s": 3.934,
         "content": "琥珀の灯台-2741",
         "reasoning_head": "The passphrase: 『琥珀の灯台-2741』",
         "finish_reason": "stop",
@@ -147,8 +150,8 @@
       "PHOTON-Ω": {
         "verdict": "PASS",
         "status": 200,
-        "ttft_ms": 154.0,
-        "wall_s": 0.205,
+        "ttft_ms": 148.8,
+        "wall_s": 0.188,
         "content": "『琥珀の灯台-2741』",
         "reasoning_head": "『琥珀の灯台-2741』",
         "finish_reason": "stop",
@@ -156,10 +159,11 @@
         "photon_headers": {
           "x-photon-route": "direct",
           "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-multiturn": "0",
           "x-photon-compression-ratio": "0.03668",
           "x-photon-kv-compression-x": "27.26",
           "x-photon-kv-reduction-pct": "96.33",
-          "x-photon-preprocess-ms": "29.95",
+          "x-photon-preprocess-ms": "25.86",
           "x-photon-cache-hit": "0",
           "x-photon-orig-tokens": "50108",
           "x-photon-comp-tokens": "1838"
@@ -178,8 +182,8 @@
       "Full-KV": {
         "verdict": "PASS",
         "status": 200,
-        "ttft_ms": 3652.6,
-        "wall_s": 3.735,
+        "ttft_ms": 3789.3,
+        "wall_s": 3.894,
         "content": "白銀の機関車-5519",
         "reasoning_head": "The passphrase: 白銀の機関車-5519.",
         "finish_reason": "stop",
@@ -189,8 +193,8 @@
       "PHOTON-Ω": {
         "verdict": "PASS",
         "status": 200,
-        "ttft_ms": 121.4,
-        "wall_s": 0.164,
+        "ttft_ms": 120.1,
+        "wall_s": 0.149,
         "content": "白銀の機関車-5519",
         "reasoning_head": "『白銀の機関車-5519』",
         "finish_reason": "stop",
@@ -198,10 +202,11 @@
         "photon_headers": {
           "x-photon-route": "direct",
           "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-multiturn": "0",
           "x-photon-compression-ratio": "0.02372",
           "x-photon-kv-compression-x": "42.16",
           "x-photon-kv-reduction-pct": "97.63",
-          "x-photon-preprocess-ms": "28.36",
+          "x-photon-preprocess-ms": "26.93",
           "x-photon-cache-hit": "0",
           "x-photon-orig-tokens": "50133",
           "x-photon-comp-tokens": "1189"
@@ -220,8 +225,8 @@
       "Full-KV": {
         "verdict": "PASS",
         "status": 200,
-        "ttft_ms": 3657.6,
-        "wall_s": 3.827,
+        "ttft_ms": 3796.8,
+        "wall_s": 4.012,
         "content": "『紫陽花の鍵盤-6612』ですね。Turn 95で教わった秘密のフレーズです。",
         "reasoning_head": "The secret phrase: 『紫陽花の鍵盤-6612』.",
         "finish_reason": "stop",
@@ -231,8 +236,8 @@
       "PHOTON-Ω": {
         "verdict": "PASS",
         "status": 200,
-        "ttft_ms": 136.4,
-        "wall_s": 0.284,
+        "ttft_ms": 131.4,
+        "wall_s": 0.304,
         "content": "『紫陽花の鍵盤-6612』ですね。Turn 95で「秘密のフレーズを一つ覚えててほしい」と言われて控えたものです。",
         "reasoning_head": "The secret phrase: 『紫陽花の鍵盤-6612』.",
         "finish_reason": "stop",
@@ -240,10 +245,11 @@
         "photon_headers": {
           "x-photon-route": "direct",
           "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-multiturn": "0",
           "x-photon-compression-ratio": "0.03037",
           "x-photon-kv-compression-x": "32.92",
           "x-photon-kv-reduction-pct": "96.96",
-          "x-photon-preprocess-ms": "26.73",
+          "x-photon-preprocess-ms": "22.48",
           "x-photon-cache-hit": "0",
           "x-photon-orig-tokens": "50109",
           "x-photon-comp-tokens": "1522"
@@ -262,8 +268,8 @@
       "Full-KV": {
         "verdict": "PASS",
         "status": 200,
-        "ttft_ms": 3663.2,
-        "wall_s": 3.782,
+        "ttft_ms": 3808.8,
+        "wall_s": 3.954,
         "content": "蒼天の時計台-8842",
         "reasoning_head": "The passphrase was changed at turn 159 to 『蒼天の時計台-8842』.",
         "finish_reason": "stop",
@@ -273,19 +279,20 @@
       "PHOTON-Ω": {
         "verdict": "PASS",
         "status": 200,
-        "ttft_ms": 116.8,
-        "wall_s": 0.186,
-        "content": "**蒼天の時計台-8842**",
-        "reasoning_head": "The current passphrase: 『蒼天の時計台-8842』.",
+        "ttft_ms": 112.7,
+        "wall_s": 0.205,
+        "content": "蒼天の時計台-8842",
+        "reasoning_head": "The user asks: current passphrase, answer only the new one. Answer: 蒼天の時計台-8842.",
         "finish_reason": "stop",
         "error": null,
         "photon_headers": {
           "x-photon-route": "direct",
           "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-multiturn": "0",
           "x-photon-compression-ratio": "0.02159",
           "x-photon-kv-compression-x": "46.31",
           "x-photon-kv-reduction-pct": "97.84",
-          "x-photon-preprocess-ms": "27.97",
+          "x-photon-preprocess-ms": "24.0",
           "x-photon-cache-hit": "0",
           "x-photon-orig-tokens": "50198",
           "x-photon-comp-tokens": "1084"
@@ -315,8 +322,8 @@
       "PHOTON-Ω": {
         "verdict": "PASS",
         "status": 200,
-        "ttft_ms": 214.3,
-        "wall_s": 0.274,
+        "ttft_ms": 199.2,
+        "wall_s": 0.268,
         "content": "紺碧の望遠鏡-7304",
         "reasoning_head": "合言葉は『紺碧の望遠鏡-7304』。",
         "finish_reason": "stop",
@@ -324,10 +331,11 @@
         "photon_headers": {
           "x-photon-route": "direct",
           "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-multiturn": "0",
           "x-photon-compression-ratio": "0.00391",
           "x-photon-kv-compression-x": "255.65",
           "x-photon-kv-reduction-pct": "99.61",
-          "x-photon-preprocess-ms": "105.36",
+          "x-photon-preprocess-ms": "90.21",
           "x-photon-cache-hit": "0",
           "x-photon-orig-tokens": "269709",
           "x-photon-comp-tokens": "1055"
@@ -357,8 +365,8 @@
       "PHOTON-Ω": {
         "verdict": "PASS",
         "status": 200,
-        "ttft_ms": 313.9,
-        "wall_s": 0.394,
+        "ttft_ms": 288.7,
+        "wall_s": 0.36,
         "content": "合言葉は『月光の万華鏡-9418』です。",
         "reasoning_head": "The passphrase: 月光の万華鏡-9418.",
         "finish_reason": "stop",
@@ -366,10 +374,11 @@
         "photon_headers": {
           "x-photon-route": "direct",
           "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-multiturn": "0",
           "x-photon-compression-ratio": "0.00195",
           "x-photon-kv-compression-x": "513.29",
           "x-photon-kv-reduction-pct": "99.81",
-          "x-photon-preprocess-ms": "199.62",
+          "x-photon-preprocess-ms": "175.05",
           "x-photon-cache-hit": "0",
           "x-photon-orig-tokens": "541518",
           "x-photon-comp-tokens": "1055"
@@ -389,7 +398,7 @@
         "verdict": "HTTP_400",
         "status": 400,
         "ttft_ms": null,
-        "wall_s": 0.024,
+        "wall_s": 0.025,
         "content": "",
         "reasoning_head": "",
         "finish_reason": null,
@@ -399,19 +408,20 @@
       "PHOTON-Ω": {
         "verdict": "PASS",
         "status": 200,
-        "ttft_ms": 349.3,
-        "wall_s": 0.536,
-        "content": "『深緑のオルゴール-8205』ですね。Turn 1347で「秘密のフレーズを一つ覚えててほしい」と言われて控えたものです。",
+        "ttft_ms": 326.5,
+        "wall_s": 0.476,
+        "content": "『深緑のオルゴール-8205』ですね。Turn 1347で「覚えててほしい」と言われた秘密のフレーズです。",
         "reasoning_head": "The secret phrase: 『深緑のオルゴール-8205』.",
         "finish_reason": "stop",
         "error": null,
         "photon_headers": {
           "x-photon-route": "direct",
           "x-photon-backend": "http://127.0.0.1:8187",
+          "x-photon-multiturn": "0",
           "x-photon-compression-ratio": "0.00337",
           "x-photon-kv-compression-x": "296.72",
           "x-photon-kv-reduction-pct": "99.66",
-          "x-photon-preprocess-ms": "191.82",
+          "x-photon-preprocess-ms": "169.06",
           "x-photon-cache-hit": "0",
           "x-photon-orig-tokens": "541516",
           "x-photon-comp-tokens": "1825"
