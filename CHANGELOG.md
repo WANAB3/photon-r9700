@@ -1,6 +1,23 @@
 # Changelog
 
-All notable changes to `photon-r9700` (**PHOTON-Ω**) are documented in this file.
+All notable changes to `photon-r9700` (**PHOTON-R4D** / **PHOTON-Ω**) are documented in this file.
+
+## [1.0.0] - 2026-12-09
+
+### Added — True In-Engine KV-Layer 2-Tier Semigroup PHOTON (`PHOTON-R4D`)
+- **Standalone RDNA4 (`gfx1201`) Radiance 2.5 Kernel Plugin (`native/photon_r4d/`)**:
+  - Exports two native Radiance ops (`photon_kv_update` and `photon_attn_decode`) with both zero-spill Wave32 HIP device kernels (`priv_spill = 0 B`, `C = 64` coarse semigroup blocks, compile-time-unrolled `template<int QCNT>` decode/verify paths, shared per-sequence union Quest AABB scoring, exact 4-pass 8-bit radix Top-K selection, 4-token-tiled Tier 1 + 2-block-tiled Tier 2 online softmax, up to 32 splits, zero dynamic allocation / zero host sync / HIP-graph-replay safe) and FP32 host reference oracles across `bf16`, `i8`, and rotated `i4r` KV caches.
+  - Dedicated `kv_photon` `RAD_KV_FULL` group (`block_size = 64`, `head_dim = 10` -> `5 × 256` BF16 = `[mu_k, var_k, k_min, k_max, v_bar]` = `800 B/tok` across all 10 Full-Attention layers, `200 MiB` per 262K session; `1.16 GiB` for `1.56M` tokens on `1× R9700` and `400 MiB/card` for `1.05M` tokens on `2× R9700 TP=2`).
+  - Rotated `i4r` semigroup statistics live natively in the orthogonal basis $R = H D / \sqrt{256}$ (zero FWHT in `photon_kv_update`, single in-wave FWHT on `q` and inverse FWHT on `out`).
+- **Standalone Architecture Plugin (`native/arch/`)**:
+  - Clean out-of-tree `qwen4exp_fp8.so` loaded ahead of stock via `RADIANCE_HOME`, gated by `RADIANCE_PHOTON_KV=1` with zero edits to upstream Radiance trees or `.rad` containers (Apache-2.0 upstream attribution in `native/NOTICE`).
+  - Delegates `<= 2048` tok decode/verify to stock `libr4d` while maintaining `kv_photon` continuously, guaranteeing **5/5 SHA-256 bit-exact parity** below budget and seamless mid-stream handoff above budget.
+- **Verified End-to-End Proofs (`benchmarks/results_photon_r4d_{proof,speed}.json`, `NEW_BUS_ERR = 0`)**:
+  - **Gate 1 (`test_photon_r4d`)**: `18/18 ALL PASS` (`kv_upd_err = 0.000000`, max `attn_err = 0.000122`, `priv_spill = 0 B`).
+  - **Gate 3A (`<= 2048` tok)**: `5/5` SHA-256 bit-exact match vs stock Radiance 2.5.
+  - **Gate 3B (4-mode ablation, 24K–48K directly on `:8187`)**: `M3_photon_u8` (`8/8`) & `M3_photon_u22` (`8/8`) match Stock (`8/8`) and recover 5-hop Variable Tracking lost by Hard Eviction `BG=0` (`7/8`), while Pure Semigroup `UNFOLD=0` (`3/8`) preserves global 24K/48K theme synthesis.
+  - **Gate 3C (Speed & 64K–240K Scaling on `1× R9700 w4nl-i8trunk`, `i4r`)**: Prefill 8K–128K `10,715 / 10,180 / 10,054 / 9,820 tok/s`, 240K `9,314 tok/s` (`3/3` needles PASS), DFlash2 `232.1`, Code `398.7`, 140-line Edit `462.9`, Post-8K/128K `156.2 / 106.2 tok/s`.
+  - **TP=2 `Uncensored IQ8R` (`i8` KV)**: verified both ranks (`244.1 tok/s` short, `12,130 tok/s` prefill / `203.0 tok/s` decode / needle PASS at 13K, `NEW_BUS_ERR = 0`).
 
 ## [0.3.1] - 2026-12-08
 

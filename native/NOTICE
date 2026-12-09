@@ -1,0 +1,22 @@
+THIRD-PARTY NOTICES FOR photon-r9700/native
+=============================================
+
+1. `native/photon_r4d/*`
+   Original implementation of the PHOTON-R4D in-engine KV-layer 2-tier semigroup
+   kernel plugin (`photon_kv_update`, `photon_attn_decode`, Wave32 RDNA4 HIP
+   kernels, FP32 host reference oracles, and parity selftest), released under the
+   repository license (`../LICENSE`).
+
+2. `native/arch/qwen4exp_fp8.cpp` and `native/arch/rad_block_attn_gated_q.h`
+   Adapted from upstream Radiance (`StillDeadcode/radiance`, Apache License 2.0)
+   to add optional `RADIANCE_PHOTON_KV=1` hooks (`kv_photon`, `photon_kv_update`,
+   `photon_attn_decode`) as a standalone architecture plugin loaded ahead of stock
+   via `RADIANCE_HOME`, without modifying upstream Radiance source trees or
+   `.rad` model containers.
+
+   Upstream Copyright & License:
+   Radiance contributors (https://github.com/StillDeadcode/radiance)
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use these files except in compliance with the License.
+   You may obtain a copy of the License at:
+       http://www.apache.org/licenses/LICENSE-2.0

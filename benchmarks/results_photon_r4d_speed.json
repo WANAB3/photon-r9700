@@ -1,0 +1,371 @@
+{
+  "start_ts": "2026-12-09 16:29:04",
+  "model": "qwen4-35b-a3b-w4nl",
+  "kv_dtype": "i4r",
+  "runs": {
+    "M3_photon_u8": {
+      "env": {
+        "RADIANCE_PHOTON_KV": "1",
+        "RADIANCE_PHOTON_SINK": "128",
+        "RADIANCE_PHOTON_RECENT": "512",
+        "RADIANCE_PHOTON_UNFOLD": "8",
+        "RADIANCE_PHOTON_BG": "1",
+        "RADIANCE_PHOTON_CUMULANT": "1"
+      },
+      "vram": [
+        "kv cache          10.69 GiB   41% of it -- 75% backing of the worst case (8 sequences all at 262144 tokens): 6.0 full-length",
+        "kv_attn        full    10 layers  block    4 tok  page 20.31 KiB   390635 blocks =  7.57 GiB  (1562540 tokens)",
+        "kv_photon      full    10 layers  block   64 tok  page 50.00 KiB    24414 blocks =  1.16 GiB  (1562496 tokens)",
+        "kv_qsa_bkey    full    10 layers  block    4 tok  page 2.50 KiB   390635 blocks = 953.70 MiB  (1562540 tokens)",
+        "group 'kv_attn' block 4: 16 blocks an entry",
+        "group 'kv_qsa_bkey' block 4: 16 blocks an entry",
+        "I   vram split                         weights 18.38 GiB (experts 15.45 GiB of it), KV cache 10.69 GiB, a card",
+        "I                                            kv cache          10.69 GiB   41% of it -- 75% backing of the worst case (8 sequences all at 262144 tokens): 6.0 full-length",
+        "I   kv cache                           10.69 GiB a card: 1562496 tokens, 6.0 sessions at 262144"
+      ],
+      "scaling": {
+        "64k": {
+          "text": "**[MASTER-CODE]: SIRIUS-6401**\n\n---\n\n**Technical Summary: Sensor Telemetry and Hardware Reliability**\n\nContinuous sensor telemetry monitoring is foundational to",
+          "prompt_tokens": 64835,
+          "completion_tokens": 160,
+          "prefill_tps": 9864.2,
+          "decode_tps": 132.5,
+          "wall_s": 7.78,
+          "needle_hit": true
+        },
+        "128k": {
+          "text": "**[MASTER-CODE]: VEGA-120**\n\n---\n\n**Technical Summary: Sensor Telemetry and Hardware Reliability**\n\nContinuous sensor telemetry monitoring is fundamental to mai",
+          "prompt_tokens": 129597,
+          "completion_tokens": 160,
+          "prefill_tps": 9806.3,
+          "decode_tps": 97.0,
+          "wall_s": 12.98,
+          "needle_hit": false
+        },
+        "240k": {
+          "text": "**[MASTER-CODE]: POLARIS-2409**\n\n---\n\n**Technical Summary: Sensor Telemetry and Hardware Reliability**\n\nContinuous sensor telemetry monitoring ensures hardware ",
+          "prompt_tokens": 240954,
+          "completion_tokens": 160,
+          "prefill_tps": 9298.2,
+          "decode_tps": 70.0,
+          "wall_s": 23.57,
+          "needle_hit": true
+        }
+      },
+      "bench_10m_rc": 2
+    },
+    "M3_photon_u22": {
+      "env": {
+        "RADIANCE_PHOTON_KV": "1",
+        "RADIANCE_PHOTON_SINK": "128",
+        "RADIANCE_PHOTON_RECENT": "512",
+        "RADIANCE_PHOTON_UNFOLD": "22",
+        "RADIANCE_PHOTON_BG": "1",
+        "RADIANCE_PHOTON_CUMULANT": "1"
+      },
+      "vram": [
+        "kv cache          10.69 GiB   41% of it -- 75% backing of the worst case (8 sequences all at 262144 tokens): 6.0 full-length",
+        "kv_attn        full    10 layers  block    4 tok  page 20.31 KiB   390595 blocks =  7.57 GiB  (1562380 tokens)",
+        "kv_photon      full    10 layers  block   64 tok  page 50.00 KiB    24412 blocks =  1.16 GiB  (1562368 tokens)",
+        "kv_qsa_bkey    full    10 layers  block    4 tok  page 2.50 KiB   390595 blocks = 953.60 MiB  (1562380 tokens)",
+        "group 'kv_attn' block 4: 16 blocks an entry",
+        "group 'kv_qsa_bkey' block 4: 16 blocks an entry",
+        "I   vram split                         weights 18.38 GiB (experts 15.45 GiB of it), KV cache 10.69 GiB, a card",
+        "I                                            kv cache          10.69 GiB   41% of it -- 75% backing of the worst case (8 sequences all at 262144 tokens): 6.0 full-length",
+        "I   kv cache                           10.69 GiB a card: 1562368 tokens, 6.0 sessions at 262144"
+      ],
+      "scaling": {
+        "64k": {
+          "text": "**[MASTER-CODE]: SIRIUS-6401**\n\n---\n\n**Technical Summary: Sensor Telemetry and Hardware Reliability**\n\nSensor telemetry monitoring ensures hardware reliability ",
+          "prompt_tokens": 64835,
+          "completion_tokens": 160,
+          "prefill_tps": 9813.2,
+          "decode_tps": 116.7,
+          "wall_s": 7.97,
+          "needle_hit": true
+        },
+        "128k": {
+          "text": "**[MASTER-CODE]: VEGA-1284**\n\n---\n\n**Technical Summary: Sensor Telemetry and Hardware Reliability**\n\nContinuous sensor telemetry monitoring ensures hardware rel",
+          "prompt_tokens": 129597,
+          "completion_tokens": 160,
+          "prefill_tps": 9776.4,
+          "decode_tps": 92.7,
+          "wall_s": 13.09,
+          "needle_hit": true
+        },
+        "240k": {
+          "text": "**[MASTER-CODE]: POLARIS-2409**\n\n---\n\n**Technical Summary: Sensor Telemetry and Hardware Reliability**\n\nContinuous sensor telemetry monitoring ensures hardware ",
+          "prompt_tokens": 240954,
+          "completion_tokens": 160,
+          "prefill_tps": 9314.3,
+          "decode_tps": 78.2,
+          "wall_s": 23.29,
+          "needle_hit": true
+        }
+      },
+      "bench_10m_rc": 2
+    },
+    "M0_stock": {
+      "env": {
+        "RADIANCE_PHOTON_KV": "0"
+      },
+      "vram": [
+        "kv cache          10.71 GiB   41% of it -- 85% backing of the worst case (8 sequences all at 262144 tokens): 6.8 full-length",
+        "kv_attn        full    10 layers  block    4 tok  page 20.31 KiB   445134 blocks =  8.62 GiB  (1780536 tokens)",
+        "kv_qsa_bkey    full    10 layers  block    4 tok  page 2.50 KiB   445134 blocks =  1.06 GiB  (1780536 tokens)",
+        "I   vram split                         weights 18.38 GiB (experts 15.45 GiB of it), KV cache 10.71 GiB, a card",
+        "I                                            kv cache          10.71 GiB   41% of it -- 85% backing of the worst case (8 sequences all at 262144 tokens): 6.8 full-length",
+        "I   kv cache                           10.71 GiB a card: 1780536 tokens, 6.8 sessions at 262144"
+      ],
+      "scaling": {
+        "64k": {
+          "text": "**[MASTER-CODE]: SIRIUS-6401**\n\n---\n\n**Technical Summary**\n\nSensor telemetry monitoring ensures hardware reliability through continuous, systematic collection o",
+          "prompt_tokens": 64835,
+          "completion_tokens": 160,
+          "prefill_tps": 9831.1,
+          "decode_tps": 174.0,
+          "wall_s": 7.52,
+          "needle_hit": true
+        },
+        "128k": {
+          "text": "**[MASTER-CODE]: VEGA-1284**\n\n---\n\n**Technical Summary: Sensor Telemetry and Hardware Reliability**\n\nContinuous sensor telemetry monitoring ensures hardware rel",
+          "prompt_tokens": 129597,
+          "completion_tokens": 160,
+          "prefill_tps": 9785.5,
+          "decode_tps": 158.0,
+          "wall_s": 12.39,
+          "needle_hit": true
+        },
+        "240k": {
+          "text": "**[MASTER-CODE]: POLARIS-2409**\n\n---\n\n**Technical Summary**\n\nSensor telemetry monitoring ensures hardware reliability through continuous acquisition of critical",
+          "prompt_tokens": 240954,
+          "completion_tokens": 160,
+          "prefill_tps": 9317.2,
+          "decode_tps": 147.3,
+          "wall_s": 22.37,
+          "needle_hit": true
+        }
+      }
+    }
+  },
+  "new_bus_err": 0,
+  "version": "PHOTON-R4D v1.0.0",
+  "coarse_block_size": 64,
+  "ten_metric_M3_photon_u22": {
+    "endpoint": "http://127.0.0.1:8187",
+    "model": "qwen4-35b-a3b-w4nl",
+    "mode": "full",
+    "metrics": {
+      "prefill_8K": {
+        "ok": true,
+        "prompt_tokens_med": 8180,
+        "completion_tokens_med": 2,
+        "ttft_ms_med": 763.4,
+        "pp_tps_med": 10715.2,
+        "decode_tps_med": 1000000.0,
+        "tok_per_chunk_med": 2.0,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 8180,
+            "completion_tokens": 2,
+            "ttft_ms": 763.4,
+            "pp_tps": 10715.2,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "prefill_32K": {
+        "ok": true,
+        "prompt_tokens_med": 32830,
+        "completion_tokens_med": 2,
+        "ttft_ms_med": 3224.8,
+        "pp_tps_med": 10180.4,
+        "decode_tps_med": 1000000.0,
+        "tok_per_chunk_med": 2.0,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 32830,
+            "completion_tokens": 2,
+            "ttft_ms": 3224.8,
+            "pp_tps": 10180.4,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "prefill_64K": {
+        "ok": true,
+        "prompt_tokens_med": 65921,
+        "completion_tokens_med": 2,
+        "ttft_ms_med": 6556.9,
+        "pp_tps_med": 10053.7,
+        "decode_tps_med": 1000000.0,
+        "tok_per_chunk_med": 2.0,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 65921,
+            "completion_tokens": 2,
+            "ttft_ms": 6556.9,
+            "pp_tps": 10053.7,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "prefill_128K": {
+        "ok": true,
+        "prompt_tokens_med": 130877,
+        "completion_tokens_med": 2,
+        "ttft_ms_med": 13327.6,
+        "pp_tps_med": 9820.0,
+        "decode_tps_med": 1000000.0,
+        "tok_per_chunk_med": 2.0,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 130877,
+            "completion_tokens": 2,
+            "ttft_ms": 13327.6,
+            "pp_tps": 9820.0,
+            "decode_tps": 1000000.0,
+            "chunks": 1,
+            "tok_per_chunk": 2.0,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "decode_general": {
+        "ok": true,
+        "prompt_tokens_med": 55,
+        "completion_tokens_med": 256,
+        "ttft_ms_med": 30.2,
+        "pp_tps_med": 1822.2,
+        "decode_tps_med": 232.1,
+        "tok_per_chunk_med": 2.69,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 55,
+            "completion_tokens": 256,
+            "ttft_ms": 30.2,
+            "pp_tps": 1822.2,
+            "decode_tps": 232.1,
+            "chunks": 95,
+            "tok_per_chunk": 2.69,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "decode_post_8K": {
+        "ok": true,
+        "prompt_tokens_med": 8264,
+        "completion_tokens_med": 256,
+        "ttft_ms_med": 806.1,
+        "pp_tps_med": 10251.5,
+        "decode_tps_med": 156.2,
+        "tok_per_chunk_med": 2.33,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 8264,
+            "completion_tokens": 256,
+            "ttft_ms": 806.1,
+            "pp_tps": 10251.5,
+            "decode_tps": 156.2,
+            "chunks": 110,
+            "tok_per_chunk": 2.33,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "decode_post_128K": {
+        "ok": true,
+        "prompt_tokens_med": 131264,
+        "completion_tokens_med": 256,
+        "ttft_ms_med": 13427.8,
+        "pp_tps_med": 9775.5,
+        "decode_tps_med": 106.2,
+        "tok_per_chunk_med": 2.37,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 131264,
+            "completion_tokens": 256,
+            "ttft_ms": 13427.8,
+            "pp_tps": 9775.5,
+            "decode_tps": 106.2,
+            "chunks": 108,
+            "tok_per_chunk": 2.37,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "decode_code": {
+        "ok": true,
+        "prompt_tokens_med": 65,
+        "completion_tokens_med": 384,
+        "ttft_ms_med": 35.0,
+        "pp_tps_med": 1856.9,
+        "decode_tps_med": 398.7,
+        "tok_per_chunk_med": 4.68,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 65,
+            "completion_tokens": 384,
+            "ttft_ms": 35.0,
+            "pp_tps": 1856.9,
+            "decode_tps": 398.7,
+            "chunks": 82,
+            "tok_per_chunk": 4.68,
+            "photon_headers": {}
+          }
+        ]
+      },
+      "decode_edit_140": {
+        "ok": true,
+        "prompt_tokens_med": 1495,
+        "completion_tokens_med": 1400,
+        "ttft_ms_med": 128.6,
+        "pp_tps_med": 11622.8,
+        "decode_tps_med": 462.9,
+        "tok_per_chunk_med": 6.6,
+        "runs": [
+          {
+            "ok": true,
+            "prompt_tokens": 1495,
+            "completion_tokens": 1400,
+            "ttft_ms": 128.6,
+            "pp_tps": 11622.8,
+            "decode_tps": 462.9,
+            "chunks": 212,
+            "tok_per_chunk": 6.6,
+            "photon_headers": {}
+          }
+        ]
+      }
+    }
+  },
+  "tp2_i8_kv_smoke": {
+    "model": "qwen4-35b-a3b-uncensored-iq8r-df2",
+    "tp": 2,
+    "kv_dtype": "i8",
+    "kv_photon_mib_per_card": 400.0,
+    "kv_photon_pool_tokens": 1048576,
+    "short_decode_tps": 244.1,
+    "ctx_13k_prefill_tps": 12129.9,
+    "ctx_13k_decode_tps": 203.0,
+    "ctx_13k_needle_pass": true,
+    "new_bus_err": 0
+  }
+}

@@ -15,3 +15,9 @@ benchmarks/data/
 *.safetensors
 *.rad
 uv.lock
+
+# Native plugin build outputs
+native/dist/
+native/*/build/
+*.so
+*.o

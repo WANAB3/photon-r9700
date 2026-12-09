@@ -1,12 +1,59 @@
 # photon-r9700 実測ベンチマーク詳細
 
-1× / 2× AMD Radeon AI PRO R9700（`gfx1201`, 32 GiB × 2）上での `photon-r9700`（`PHOTON-Ω v0.3.1`）の全実測結果です（全実行 `BUS_ERR=0`）。
+1× / 2× AMD Radeon AI PRO R9700（`gfx1201`, 32 GiB × 2）上での **`PHOTON-R4D v1.0.0`（ネイティブ KV 層 2-Tier Semigroup Attention プラグイン）** および **`PHOTON-Ω`（プロキシ層テキスト圧縮）** の全実測結果です（全実行 `NEW_BUS_ERR=0`）。
 
-> **前提の明記**：`PHOTON-Ω` はモデル重みや GPU 内部の Prefill カーネルを変更せず、プロキシ層で入力テキストを ~1.1K–2.0K トークンへ圧縮してから推論エンジン（Radiance 2.5）へ渡します。したがって以下では **圧縮なしの生 GPU 実測（`:8187`）** と **PHOTON-Ω 圧縮込み実測（`:8080`）** を常に分けて併記しています。
+> **前提の明記**：Section **0A** はテキスト圧縮プロキシを一切通さず、Radiance 2.5 にネイティブプラグイン（`photon_r4d.so` + `qwen4exp_fp8.so`）を読み込んだ **推論エンジン直結（`:8187`）** の実測です。Section **0B** 以降はプロキシ層 `PHOTON-Ω` を含む比較であり、圧縮なしの生 GPU 実測（`:8187`）と圧縮込み実測（`:8080`）を分けて併記しています。
 
 ---
 
-## 0. `1× R9700` 同格量子化（`w4nl-i8trunk`）& `iq3w4` & `2× R9700 IQ8R` 全 10 項目実測（vs YASAKANI v0.7.2 PR `#72`）
+## 0A. `PHOTON-R4D v1.0.0`（ネイティブ KV 層 2-Tier Semigroup Attention）実測・アブレーション
+
+実測 JSON：[results_photon_r4d_proof.json](../benchmarks/results_photon_r4d_proof.json) · [results_photon_r4d_speed.json](../benchmarks/results_photon_r4d_speed.json)
+
+### 1. Gate 1 — GPU vs FP32 ホスト参照パリティ検証（`test_photon_r4d`, `C=64`）
+
+- **結果**：**`18/18 ALL PASS`**（`bf16` / `i8` / 回転 `i4r`、`seq_len = 256, 1024, 8192, 32768`、`q_len = 1, 8`、Hard Eviction `bg=0`・Pure Semigroup `unfold=0`・Cumulant off `cum=0` 含む）
+- **最大誤差**：`photon_kv_update` = **`0.000000`**（ビット完全一致）、`photon_attn_decode` = **`0.000122`**（BF16 1 ULP 未満）
+- **レジスタスピル**：AMDGPU ELF メタデータ確認 **`priv_spill = 0 B`**（全カーネルでスタックスピルゼロ）、`NEW_BUS_ERR = 0`
+
+### 2. Gate 3A — 予算内（`<= 2048` tok）完全一致検証（`1× R9700`, `w4nl-i8trunk`, `i4r` KV, `T=0.0`）
+
+`<= 2048` トークンでは `kv_photon` の更新のみ常時継続しデコード計算は Stock `libr4d` へ無劣化委譲するため、5 タスク（英語事実・日本語推論・Python コード・算数・JSON）すべてで **SHA-256 ビット完全一致（`5/5`）** を確認。
+
+### 3. Gate 3B — 4 モード科学的アブレーション（24K〜48K、プロキシなし `:8187` 直結）
+
+同一モデル（`Qwen4-35B-A3B w4nl-i8trunk-df2`, `i4r` KV, `C=64`, `n_sink=128`, `n_recent=512`）上で 5 モードを比較：
+
+| モード | 設定 (`UNFOLD`, `BG`) | MV-NIAH 32K (4針) | 5-Hop 変数追跡 24K | 無キーワード大域要約 24K | 実マルチターン合言葉 32K | 大域アーカイブ 48K | **合計** | 24–32K Decode | 48K Prefill / Dec |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`M0_stock`** | `PHOTON_KV=0` (Stock QSA) | 4/4 | 1/1 | 1/1 | 1/1 | 1/1 | **8/8** | `251.6–291.8 t/s` | `10,168` / `211.7` |
+| **`M1_hard_evict`** | `UNFOLD=8, BG=0` (背景破棄) | 4/4 | **0/1** | 1/1 | 1/1 | 1/1 | **7/8** | `224.9–316.3 t/s` | `10,064` / `179.5` |
+| **`M2_pure_semi`** | `UNFOLD=0, BG=1` (半群のみ) | 0/4 | 0/1 | **1/1** | **1/1** | **1/1** | **3/8** | `193.0–251.4 t/s` | `10,047` / `194.3` |
+| **`M3_photon_u8`** | `UNFOLD=8, BG=1, CUM=1` | **4/4** | **1/1** | **1/1** | **1/1** | **1/1** | **8/8** | **`227.2–292.6 t/s`** | `10,049` / `129.0` |
+| **`M3_photon_u22`** | `UNFOLD=22, BG=1, CUM=1` | **4/4** | **1/1** | **1/1** | **1/1** | **1/1** | **8/8** | **`215.4–220.3 t/s`** | `10,036` / `144.0` |
+
+- **Tier 2 半群背景の実証**：同一の Tier 1 厳密トークン予算（`128 + 512 + 8×64 = 1,152` tok）で比較すると、`BG=0`（Hard Eviction）は 5-hop 変数追跡に失敗（`7/8`）する一方、`BG=1`（`M3_photon_u8`）は Tier 2 半群要約により **`8/8` 完全回復**。また展開ゼロの `M2_pure_semi` も 24K/48K の大域テーマ要約を正答し、半群統計 `[mu_k, var_k, v_bar]` が実 LLM 内部で機能していることを裏付けました。
+
+### 4. Gate 3C — 10 項目速度・64K〜240K スケーリング・VRAM 会計 & TP=2 (`i8` KV)
+
+- **VRAM 会計（`1× R9700`, `w4nl-i8trunk`, `i4r` KV）**：`kv_photon`（`block_size=64`, `50.00 KiB/page`）は全 10 層合計 **`800 B/tok`**（262K = **`200 MiB`**、プール全体 **`1.16 GiB` で `1,562,368` トークン = 262K × `6.0` セッション**を 1 枚に収容）。
+- **`1× R9700` `M3_photon_u22` 10 項目（直結 `:8187`）**：
+  - Prefill 8K / 32K / 64K / 128K：**`10,715.2 / 10,180.4 / 10,053.7 / 9,820.0 tok/s`**（TTFT `0.76 / 3.22 / 6.56 / 13.33 s`）
+  - DFlash2 通常生成：**`232.1 tok/s`** / コード生成：**`398.7 tok/s`** / 140 行編集：**`462.9 tok/s`**
+  - Post-8K / Post-128K 生成：**`156.2 / 106.2 tok/s`**（`tok/upd = 2.33 / 2.37`）
+- **64K → 240K スケーリング（`1× R9700`, 160 tok 生成, `NEW_BUS_ERR=0`）**：
+
+| 深度 | 実トークン | `M0_stock` Prefill / Dec / 針 | **`M3_photon_u22`** Prefill / Dec / 針 | `M3_photon_u8` Prefill / Dec / 針 |
+|---|---:|---|---|---|
+| **64K** | 64,835 | `9,831 t/s` / `174.0 t/s` / PASS | **`9,813 t/s` / `116.7 t/s` / PASS** (`7.97 s`) | `9,864 t/s` / `132.5 t/s` / PASS |
+| **128K** | 129,597 | `9,786 t/s` / `158.0 t/s` / PASS | **`9,776 t/s` / `92.7 t/s` / PASS** (`13.09 s`) | `9,806 t/s` / `97.0 t/s` / FAIL |
+| **240K** | 240,954 | `9,317 t/s` / `147.3 t/s` / PASS | **`9,314 t/s` / `78.2 t/s` / PASS** (`23.29 s`) | `9,298 t/s` / `70.0 t/s` / PASS |
+
+- **TP=2 検証（`2× R9700`, `Uncensored IQ8R`, `i8` KV）**：両ランクで `kv_photon = 400.00 MiB/card`（`1,048,576` tok プール）、短文 **`244.1 tok/s`**、13K 針抽出 **`PASS`**（Prefill **`12,129.9 tok/s`** / Decode **`203.0 tok/s`**）、`NEW_BUS_ERR = 0`。
+
+---
+
+## 0B. `1× R9700` 同格量子化（`w4nl-i8trunk`）& `iq3w4` & `2× R9700 IQ8R` 全 10 項目実測（vs YASAKANI v0.7.2 PR `#72`）
 
 `YASAKANI v0.7.2` PR `#72`（`1× R9700`, `qwen4-35b-a3b-max-quality-32gb-v2` = Q8 トランク + 4-bit MoE + RAM PLE + DFlash2, `18.96 GiB` VRAM）と同一の 10 項目を、`1× R9700`（GPU 1 完全アイドル `57 MiB`）上の同格量子化 **`w4nl-i8trunk-df2`**（INT8 トランク + 4-bit `w4nl` MoE + RAM PLE + DFlash2, `18.38 GiB` VRAM）、軽量構成 **`iq3w4-df2`**、および `2× R9700 TP=2` **`Uncensored IQ8R`** で実測しました（各項目 1 warmup + 3 runs 中央値、コールド乱数シャッフル入力、`T=0.0`, `gpu-headroom-mib: 1024`, `prefill-span: 2`, `draft-hybrid: on`, `draft-hybrid-match: 4`）。
 

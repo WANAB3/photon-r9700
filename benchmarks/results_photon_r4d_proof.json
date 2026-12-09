@@ -1,0 +1,549 @@
+{
+  "start_ts": "2026-12-09 16:25:51",
+  "model": "qwen4-35b-a3b-w4nl",
+  "kv_dtype": "i4r",
+  "modes": {
+    "M0_stock": {
+      "mode": "M0_stock",
+      "env": {
+        "RADIANCE_PHOTON_KV": "0"
+      },
+      "exact": {
+        "en_fact": {
+          "text": "RDNA4 uses Wave32 execution because narrower wavefronts reduce register file pressure and allow more waves to be resident simultaneously, improving occupancy and latency hiding for modern shader workloads, while also enabling finer-grained branching that reduces divergence penalties in warp-level execution.",
+          "sha256": "cb15a9bd560c9a5e",
+          "prompt_tokens": 40,
+          "completion_tokens": 54,
+          "prompt_tps": 710.3166046255427,
+          "decode_tps": 127.58946367364511,
+          "wall_s": 0.473
+        },
+        "jp_reason": {
+          "text": "素数とは、1と自分自身以外の正の約数を持たない、2以上の自然数のことです。1が素数でないのは、約数が1つだけしかないため「2つの異なる正の約数を持つ」という素数の定義を満たさず、また素数分解の一意性（基本定理）が崩れてしまうためです。",
+          "sha256": "6751adcaf6de2d1a",
+          "prompt_tokens": 45,
+          "completion_tokens": 74,
+          "prompt_tps": 1680.456869169935,
+          "decode_tps": 168.16157856415887,
+          "wall_s": 0.463
+        },
+        "code_py": {
+          "text": "```python\ndef fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n```",
+          "sha256": "d5705bac074fe073",
+          "prompt_tokens": 44,
+          "completion_tokens": 44,
+          "prompt_tps": 1956.8072164203877,
+          "decode_tps": 616.8559326513824,
+          "wall_s": 0.093
+        },
+        "math": {
+          "text": "37 × 43 = 1591\n19 × 29 = 551\n1591 + 551 = 2142\n\n**2142**",
+          "sha256": "9b05280a36d5a581",
+          "prompt_tokens": 46,
+          "completion_tokens": 48,
+          "prompt_tps": 2094.4781769261267,
+          "decode_tps": 580.6221460182421,
+          "wall_s": 0.104
+        },
+        "json_out": {
+          "text": "{\"engine\": \"PHOTON-R4D\", \"arch\": \"gfx1201\", \"bits\": 4}",
+          "sha256": "855d55fd129db2b0",
+          "prompt_tokens": 62,
+          "completion_tokens": 28,
+          "prompt_tps": 2026.6974236524286,
+          "decode_tps": 568.3977902041231,
+          "wall_s": 0.079
+        }
+      },
+      "ablation": {
+        "mv_niah_32k": {
+          "text": "KEY_ORION=VELVET-4192\nKEY_LYRA=QUARTZ-8837\nKEY_DRACO=AMBER-5504\nKEY_CYGNUS=COBALT-2961",
+          "sha256": "05f91336616b055f",
+          "prompt_tokens": 30918,
+          "completion_tokens": 53,
+          "prompt_tps": 10208.144734780539,
+          "decode_tps": 279.0812661891286,
+          "wall_s": 3.22,
+          "score": 4,
+          "max_score": 4
+        },
+        "var_tracking_24k": {
+          "text": "Based on the execution trace provided, here is the chain of assignments:\n\n1.  **Trace frame 0035:** `VAR_ALPHA` is assigned the string `\"TITAN-6409\"`.\n2.  **Trace frame 0120:** `VAR_BETA`",
+          "sha256": "bd6c965c49f3cc5b",
+          "prompt_tokens": 17522,
+          "completion_tokens": 64,
+          "prompt_tps": 10359.853343073355,
+          "decode_tps": 270.17105919208615,
+          "wall_s": 1.928,
+          "score": 1,
+          "max_score": 1
+        },
+        "keywordless_global_24k": {
+          "text": "**Kyushu** accounted for the vast majority of incidents (approximately 267 out of 400), and the dominant failure mode was **cooling pump pressure drop**, which was classified as CRITICAL severity in every Kyushu incident, while the remaining Tohoku incidents were all LOW-severity humidity sensor drift.",
+          "sha256": "0665efff5c28cea0",
+          "prompt_tokens": 22444,
+          "completion_tokens": 69,
+          "prompt_tps": 10332.202789602774,
+          "decode_tps": 251.62223165452008,
+          "wall_s": 2.446,
+          "has_region": true,
+          "has_mode": true,
+          "score": 1,
+          "max_score": 1
+        },
+        "multiturn_passphrase_32k": {
+          "text": "蒼穹のクロノグラフ-9184",
+          "sha256": "bf3445ca6fe0a34e",
+          "prompt_tokens": 29219,
+          "completion_tokens": 12,
+          "prompt_tps": 10267.873176917752,
+          "decode_tps": 291.75602247423166,
+          "wall_s": 2.902,
+          "score": 1,
+          "max_score": 1
+        },
+        "global_stress_48k": {
+          "text": "**Project ZEPPELIN**, reported from **Osaka** divisions, with the failure mode **superconducting magnet quench**, occurred most frequently — appearing in 432 of the 720 records (60%), far exceeding the 144 records each for Project BOREALIS (Sapporo / cryogenic valve hysteresis) and Project SOLSTICE (Fukuoka / inverter harmonic oscillation).",
+          "sha256": "73364258978df169",
+          "prompt_tokens": 40605,
+          "completion_tokens": 93,
+          "prompt_tps": 10168.22077572702,
+          "decode_tps": 211.65303790194952,
+          "wall_s": 4.435,
+          "has_proj": true,
+          "has_city": true,
+          "has_fail": true,
+          "score": 1,
+          "max_score": 1
+        }
+      },
+      "vram_lines": [
+        "kv_attn        full    10 layers  block    4 tok  page 20.31 KiB   445134 blocks =  8.62 GiB  (1780536 tokens)",
+        "I   vram split                         weights 18.38 GiB (experts 15.45 GiB of it), KV cache 10.71 GiB, a card"
+      ]
+    },
+    "M1_hard_evict": {
+      "mode": "M1_hard_evict",
+      "env": {
+        "RADIANCE_PHOTON_KV": "1",
+        "RADIANCE_PHOTON_SINK": "128",
+        "RADIANCE_PHOTON_RECENT": "512",
+        "RADIANCE_PHOTON_UNFOLD": "8",
+        "RADIANCE_PHOTON_BG": "0",
+        "RADIANCE_PHOTON_CUMULANT": "1"
+      },
+      "exact": {},
+      "ablation": {
+        "mv_niah_32k": {
+          "text": "KEY_ORION=VELVET-4192\nKEY_LYRA=QUARTZ-8837\nKEY_DRACO=AMBER-5504\nKEY_CYGNUS=COBALT-2961",
+          "sha256": "05f91336616b055f",
+          "prompt_tokens": 30918,
+          "completion_tokens": 53,
+          "prompt_tps": 9583.457463847759,
+          "decode_tps": 226.05304954714643,
+          "wall_s": 3.459,
+          "score": 4,
+          "max_score": 4
+        },
+        "var_tracking_24k": {
+          "text": "Based on the provided execution trace, here is the chain of assignments:\n\n1.  **Trace frame 0035** (preceding frame): `VAR_ALPHA = \"TITAN-6400\"` (Note: The prompt text says `VAR_ALPHA = \"TITAN-64",
+          "sha256": "55b3e123b83e6011",
+          "prompt_tokens": 17522,
+          "completion_tokens": 64,
+          "prompt_tps": 10286.915632807819,
+          "decode_tps": 224.8905176737335,
+          "wall_s": 1.986,
+          "score": 0,
+          "max_score": 1
+        },
+        "keywordless_global_24k": {
+          "text": "**Kyushu** had the vast majority of incidents (267 out of 400), and the dominant technical failure mode was **cooling pump pressure drop**.",
+          "sha256": "e04a5d2d59a99b05",
+          "prompt_tokens": 22444,
+          "completion_tokens": 37,
+          "prompt_tps": 10247.270102064944,
+          "decode_tps": 316.31936689311357,
+          "wall_s": 2.306,
+          "has_region": true,
+          "has_mode": true,
+          "score": 1,
+          "max_score": 1
+        },
+        "multiturn_passphrase_32k": {
+          "text": "蒼穹のクロノグラフ-9184",
+          "sha256": "bf3445ca6fe0a34e",
+          "prompt_tokens": 29219,
+          "completion_tokens": 12,
+          "prompt_tps": 10172.311680249573,
+          "decode_tps": 252.56021437310997,
+          "wall_s": 2.93,
+          "score": 1,
+          "max_score": 1
+        },
+        "global_stress_48k": {
+          "text": "**Project ZEPPELIN**, reported from the city of **Osaka** (Divisions Osaka-Lab-1 through Osaka-Lab-7), with the failure mode **superconducting magnet quench**, occurred most frequently — appearing in 480 of the 720 records (every 3rd record), far outpacing Project BOREALIS/cryogenic valve hysteresis (120 records, Sapporo) and Project",
+          "sha256": "78315032a49bc9a3",
+          "prompt_tokens": 40605,
+          "completion_tokens": 96,
+          "prompt_tps": 10063.776031097415,
+          "decode_tps": 179.52861473991723,
+          "wall_s": 4.57,
+          "has_proj": true,
+          "has_city": true,
+          "has_fail": true,
+          "score": 1,
+          "max_score": 1
+        }
+      },
+      "vram_lines": [
+        "kv_attn        full    10 layers  block    4 tok  page 20.31 KiB   390595 blocks =  7.57 GiB  (1562380 tokens)",
+        "kv_photon      full    10 layers  block   64 tok  page 50.00 KiB    24412 blocks =  1.16 GiB  (1562368 tokens)",
+        "group 'kv_attn' block 4: 16 blocks an entry",
+        "I   vram split                         weights 18.38 GiB (experts 15.45 GiB of it), KV cache 10.69 GiB, a card"
+      ]
+    },
+    "M2_pure_semi": {
+      "mode": "M2_pure_semi",
+      "env": {
+        "RADIANCE_PHOTON_KV": "1",
+        "RADIANCE_PHOTON_SINK": "128",
+        "RADIANCE_PHOTON_RECENT": "512",
+        "RADIANCE_PHOTON_UNFOLD": "0",
+        "RADIANCE_PHOTON_BG": "1",
+        "RADIANCE_PHOTON_CUMULANT": "1"
+      },
+      "exact": {},
+      "ablation": {
+        "mv_niah_32k": {
+          "text": "KEY_ORION=VELTRIS-7\nKEY_LYRA=VELTRIS-7\nKEY_DRACO=VELTRIS-7\nKEY_CYGNUS=VELTRIS-7\n\n**Correction** — I need to be straightforward: the log does **not** contain any `KEY_*` registration records. The four identifiers you asked about (KEY_ORION, KEY_LYRA, KEY_DRACO, KEY_CYGNUS) do not appear anywhere",
+          "sha256": "ec643dee42eaa9aa",
+          "prompt_tokens": 30918,
+          "completion_tokens": 96,
+          "prompt_tps": 9563.71670275979,
+          "decode_tps": 202.31987033877488,
+          "wall_s": 3.705,
+          "score": 0,
+          "max_score": 4
+        },
+        "var_tracking_24k": {
+          "text": "Based on the provided execution trace, the variable assignments are as follows:\n\n1.  **Initial Assignment**: The trace begins with `worker thread 0 processed batch 0 checksum=0x00000000`. This establishes the initial value for the variable chain as `0x000",
+          "sha256": "612c04171a23b65e",
+          "prompt_tokens": 17522,
+          "completion_tokens": 64,
+          "prompt_tps": 10254.07760898534,
+          "decode_tps": 193.02213049279518,
+          "wall_s": 2.037,
+          "score": 0,
+          "max_score": 1
+        },
+        "keywordless_global_24k": {
+          "text": "**Kyushu** had the vast majority of incidents, and the dominant technical failure mode was **cooling pump pressure drop**.",
+          "sha256": "dcc1814b25e4ebee",
+          "prompt_tokens": 22444,
+          "completion_tokens": 27,
+          "prompt_tps": 10232.598862456336,
+          "decode_tps": 226.00306418431393,
+          "wall_s": 2.317,
+          "has_region": true,
+          "has_mode": true,
+          "score": 1,
+          "max_score": 1
+        },
+        "multiturn_passphrase_32k": {
+          "text": "蒼穹のクロノグラフ-9184",
+          "sha256": "bf3445ca6fe0a34e",
+          "prompt_tokens": 29219,
+          "completion_tokens": 12,
+          "prompt_tps": 10142.051054763591,
+          "decode_tps": 251.40570643872184,
+          "wall_s": 2.937,
+          "score": 1,
+          "max_score": 1
+        },
+        "global_stress_48k": {
+          "text": "**Project ZEPPELIN**, reported from the **Osaka** divisions (Osaka-Lab-1 and Osaka-Lab-2), with the failure mode **superconducting magnet quench** occurred most frequently — appearing in all 720 records, as every single entry in the archive shares that same project name, city, and failure mode.",
+          "sha256": "bc9fbbe906689591",
+          "prompt_tokens": 40605,
+          "completion_tokens": 74,
+          "prompt_tps": 10047.209985174371,
+          "decode_tps": 194.31765298922292,
+          "wall_s": 4.423,
+          "has_proj": true,
+          "has_city": true,
+          "has_fail": true,
+          "score": 1,
+          "max_score": 1
+        }
+      },
+      "vram_lines": [
+        "kv_attn        full    10 layers  block    4 tok  page 20.31 KiB   390595 blocks =  7.57 GiB  (1562380 tokens)",
+        "kv_photon      full    10 layers  block   64 tok  page 50.00 KiB    24412 blocks =  1.16 GiB  (1562368 tokens)",
+        "group 'kv_attn' block 4: 16 blocks an entry",
+        "I   vram split                         weights 18.38 GiB (experts 15.45 GiB of it), KV cache 10.69 GiB, a card"
+      ]
+    },
+    "M3_photon_u8": {
+      "mode": "M3_photon_u8",
+      "env": {
+        "RADIANCE_PHOTON_KV": "1",
+        "RADIANCE_PHOTON_SINK": "128",
+        "RADIANCE_PHOTON_RECENT": "512",
+        "RADIANCE_PHOTON_UNFOLD": "8",
+        "RADIANCE_PHOTON_BG": "1",
+        "RADIANCE_PHOTON_CUMULANT": "1"
+      },
+      "exact": {},
+      "ablation": {
+        "mv_niah_32k": {
+          "text": "KEY_ORION=VELVET-4192\nKEY_LYRA=QUARTZ-8837\nKEY_DRACO=AMBER-5504\nKEY_CYGNUS=COBALT-2961",
+          "sha256": "05f91336616b055f",
+          "prompt_tokens": 30918,
+          "completion_tokens": 53,
+          "prompt_tps": 9566.794802957264,
+          "decode_tps": 232.63065350589764,
+          "wall_s": 3.458,
+          "score": 4,
+          "max_score": 4
+        },
+        "var_tracking_24k": {
+          "text": "Based on the provided execution trace, the variable assignments are as follows:\n\n1.  **Trace frame 0035**: `VAR_ALPHA = \"TITAN-6409\"`\n2.  **Trace frame 0120**: `VAR_BETA = VAR_ALPHA` (Value",
+          "sha256": "0fbe458f4c80343e",
+          "prompt_tokens": 17522,
+          "completion_tokens": 64,
+          "prompt_tps": 10271.343416955377,
+          "decode_tps": 234.75449356431733,
+          "wall_s": 1.976,
+          "score": 1,
+          "max_score": 1
+        },
+        "keywordless_global_24k": {
+          "text": "**Kyushu** had the vast majority of incidents (all 400), and the dominant technical failure mode was **cooling pump pressure drop**.",
+          "sha256": "27b943fafef9103d",
+          "prompt_tokens": 22444,
+          "completion_tokens": 33,
+          "prompt_tps": 10246.65582908261,
+          "decode_tps": 292.5659905219773,
+          "wall_s": 2.308,
+          "has_region": true,
+          "has_mode": true,
+          "score": 1,
+          "max_score": 1
+        },
+        "multiturn_passphrase_32k": {
+          "text": "蒼穹のクロノグラフ-9184",
+          "sha256": "bf3445ca6fe0a34e",
+          "prompt_tokens": 29219,
+          "completion_tokens": 12,
+          "prompt_tps": 10158.53858807035,
+          "decode_tps": 227.22733814245535,
+          "wall_s": 2.939,
+          "score": 1,
+          "max_score": 1
+        },
+        "global_stress_48k": {
+          "text": "**Project ZEPPELIN**, reported from **Division Osaka** (city: Osaka), with the failure mode **superconducting magnet quench**, occurred most frequently — appearing in all 360 records attributed to that project/city/failure-mode combination, far exceeding any other project (BOREALIS in Sapporo or SOLSTICE in Fukuoka, each with 180 records).",
+          "sha256": "d3edb944b264531d",
+          "prompt_tokens": 40605,
+          "completion_tokens": 84,
+          "prompt_tps": 10048.625958050829,
+          "decode_tps": 129.01261224654897,
+          "wall_s": 4.69,
+          "has_proj": true,
+          "has_city": true,
+          "has_fail": true,
+          "score": 1,
+          "max_score": 1
+        }
+      },
+      "vram_lines": [
+        "kv_attn        full    10 layers  block    4 tok  page 20.31 KiB   390595 blocks =  7.57 GiB  (1562380 tokens)",
+        "kv_photon      full    10 layers  block   64 tok  page 50.00 KiB    24412 blocks =  1.16 GiB  (1562368 tokens)",
+        "group 'kv_attn' block 4: 16 blocks an entry",
+        "I   vram split                         weights 18.38 GiB (experts 15.45 GiB of it), KV cache 10.69 GiB, a card"
+      ]
+    },
+    "M3_photon_u22": {
+      "mode": "M3_photon_u22",
+      "env": {
+        "RADIANCE_PHOTON_KV": "1",
+        "RADIANCE_PHOTON_SINK": "128",
+        "RADIANCE_PHOTON_RECENT": "512",
+        "RADIANCE_PHOTON_UNFOLD": "22",
+        "RADIANCE_PHOTON_BG": "1",
+        "RADIANCE_PHOTON_CUMULANT": "1"
+      },
+      "exact": {
+        "en_fact": {
+          "text": "RDNA4 uses Wave32 execution because narrower wavefronts reduce register file pressure and allow more waves to be resident simultaneously, improving occupancy and latency hiding for modern shader workloads, while also enabling finer-grained branching that reduces divergence penalties in warp-level execution.",
+          "sha256": "cb15a9bd560c9a5e",
+          "prompt_tokens": 40,
+          "completion_tokens": 54,
+          "prompt_tps": 702.6076968495106,
+          "decode_tps": 126.69570093876615,
+          "wall_s": 0.476
+        },
+        "jp_reason": {
+          "text": "素数とは、1と自分自身以外の正の約数を持たない、2以上の自然数のことです。1が素数でないのは、約数が1つだけしかないため「2つの異なる正の約数を持つ」という素数の定義を満たさず、また素数分解の一意性（基本定理）が崩れてしまうためです。",
+          "sha256": "6751adcaf6de2d1a",
+          "prompt_tokens": 45,
+          "completion_tokens": 74,
+          "prompt_tps": 1680.32233511333,
+          "decode_tps": 167.1428172477311,
+          "wall_s": 0.466
+        },
+        "code_py": {
+          "text": "```python\ndef fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n```",
+          "sha256": "d5705bac074fe073",
+          "prompt_tokens": 44,
+          "completion_tokens": 44,
+          "prompt_tps": 1957.031331137574,
+          "decode_tps": 612.4056987796835,
+          "wall_s": 0.094
+        },
+        "math": {
+          "text": "37 × 43 = 1591\n19 × 29 = 551\n1591 + 551 = 2142\n\n**2142**",
+          "sha256": "9b05280a36d5a581",
+          "prompt_tokens": 46,
+          "completion_tokens": 48,
+          "prompt_tps": 2091.2422638243047,
+          "decode_tps": 576.335163177039,
+          "wall_s": 0.105
+        },
+        "json_out": {
+          "text": "{\"engine\": \"PHOTON-R4D\", \"arch\": \"gfx1201\", \"bits\": 4}",
+          "sha256": "855d55fd129db2b0",
+          "prompt_tokens": 62,
+          "completion_tokens": 28,
+          "prompt_tps": 2027.1449089498055,
+          "decode_tps": 563.7187128806886,
+          "wall_s": 0.08
+        }
+      },
+      "ablation": {
+        "mv_niah_32k": {
+          "text": "KEY_ORION=VELVET-4192\nKEY_LYRA=QUARTZ-8837\nKEY_DRACO=AMBER-5504\nKEY_CYGNUS=COBALT-2961",
+          "sha256": "05f91336616b055f",
+          "prompt_tokens": 30918,
+          "completion_tokens": 53,
+          "prompt_tps": 10104.096468556127,
+          "decode_tps": 170.73391909010851,
+          "wall_s": 3.367,
+          "score": 4,
+          "max_score": 4
+        },
+        "var_tracking_24k": {
+          "text": "Based on the provided execution trace, the variable assignments are as follows:\n\n1.  **Trace frame 0035**: `VAR_ALPHA = \"TITAN-6409\"`\n2.  **Trace frame 0120**: `VAR_BETA = VAR_ALPHA` (Value",
+          "sha256": "0fbe458f4c80343e",
+          "prompt_tokens": 17522,
+          "completion_tokens": 64,
+          "prompt_tps": 10250.792956635582,
+          "decode_tps": 220.28755974399675,
+          "wall_s": 1.997,
+          "score": 1,
+          "max_score": 1
+        },
+        "keywordless_global_24k": {
+          "text": "**Kyushu** had the vast majority of incidents (267 out of 400), and the dominant technical failure mode was **cooling pump pressure drop** (CRITICAL severity), accounting for all Kyushu incidents and the overwhelming majority of the entire document.",
+          "sha256": "43bb8d4ed4851a6d",
+          "prompt_tokens": 22444,
+          "completion_tokens": 58,
+          "prompt_tps": 10232.182700241276,
+          "decode_tps": 220.07526998940298,
+          "wall_s": 2.461,
+          "has_region": true,
+          "has_mode": true,
+          "score": 1,
+          "max_score": 1
+        },
+        "multiturn_passphrase_32k": {
+          "text": "蒼穹のクロノグラフ-9184",
+          "sha256": "bf3445ca6fe0a34e",
+          "prompt_tokens": 29219,
+          "completion_tokens": 12,
+          "prompt_tps": 10130.932467309924,
+          "decode_tps": 215.36119312293758,
+          "wall_s": 2.949,
+          "score": 1,
+          "max_score": 1
+        },
+        "global_stress_48k": {
+          "text": "**Project ZEPPELIN**, reported from **Division Osaka** (city: Osaka), with the failure mode **superconducting magnet quench**, occurred most frequently — appearing in 480 of the 720 records (every record from Osaka-Lab divisions), compared to 120 records each for Project BOREALIS (Sapporo, cryogenic valve hysteresis) and Project SOLSTICE (Fukuoka, inverter harmonic",
+          "sha256": "feeb15a2f6e0c45b",
+          "prompt_tokens": 40605,
+          "completion_tokens": 96,
+          "prompt_tps": 10035.782236162084,
+          "decode_tps": 143.99479921099945,
+          "wall_s": 4.712,
+          "has_proj": true,
+          "has_city": true,
+          "has_fail": true,
+          "score": 1,
+          "max_score": 1
+        }
+      },
+      "vram_lines": [
+        "kv_attn        full    10 layers  block    4 tok  page 20.31 KiB   390595 blocks =  7.57 GiB  (1562380 tokens)",
+        "kv_photon      full    10 layers  block   64 tok  page 50.00 KiB    24412 blocks =  1.16 GiB  (1562368 tokens)",
+        "group 'kv_attn' block 4: 16 blocks an entry",
+        "I   vram split                         weights 18.38 GiB (experts 15.45 GiB of it), KV cache 10.69 GiB, a card"
+      ]
+    }
+  },
+  "gate3a_exact_parity": {
+    "matches": 5,
+    "total": 5,
+    "details": {
+      "en_fact": {
+        "match": true,
+        "m0_sha": "cb15a9bd560c9a5e",
+        "m3_sha": "cb15a9bd560c9a5e"
+      },
+      "jp_reason": {
+        "match": true,
+        "m0_sha": "6751adcaf6de2d1a",
+        "m3_sha": "6751adcaf6de2d1a"
+      },
+      "code_py": {
+        "match": true,
+        "m0_sha": "d5705bac074fe073",
+        "m3_sha": "d5705bac074fe073"
+      },
+      "math": {
+        "match": true,
+        "m0_sha": "9b05280a36d5a581",
+        "m3_sha": "9b05280a36d5a581"
+      },
+      "json_out": {
+        "match": true,
+        "m0_sha": "855d55fd129db2b0",
+        "m3_sha": "855d55fd129db2b0"
+      }
+    }
+  },
+  "new_bus_err": 0,
+  "version": "PHOTON-R4D v1.0.0",
+  "coarse_block_size": 64,
+  "gate1_unit_parity": {
+    "cases_passed": 18,
+    "cases_total": 18,
+    "dtypes": [
+      "bf16",
+      "i8",
+      "i4r"
+    ],
+    "seq_lens": [
+      256,
+      1024,
+      8192,
+      32768
+    ],
+    "q_lens": [
+      1,
+      8
+    ],
+    "max_kv_update_err": 0.0,
+    "max_attn_err": 0.000122,
+    "private_stack_spill_bytes": 0,
+    "new_bus_err": 0
+  }
+}
