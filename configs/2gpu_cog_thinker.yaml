@@ -1,4 +1,4 @@
-# photon-r9700 v0.2 Thinker Worker (GPU 1, Looped T=3 core 12..28, prefix-cache 4096 MiB for annealing)
+# photon-r9700 Cognitive Thinker Worker (GPU 1 :8188, Looped T=3 core 12..28, prefix-cache 4096 MiB for annealing)
 server:
   host: 127.0.0.1
   port: 8188
@@ -21,7 +21,10 @@ models:
     prefix-cache-mib: 4096
     max-num-seqs: 4
     max-model-len: 65536
-    max-num-batched-tokens: 2048
+    max-num-batched-tokens: 4096
+    prefill-span: 2
+    prefill-span-pass: step
+    prefill-span-min: 0
     num-speculative-tokens: 0
     draft-max-lanes: 0
     reasoning-effort: low

@@ -4,7 +4,7 @@ server:
   port: 8187
   api-key-env: RADIANCE_API_KEY
 memory:
-  gpu-headroom-mib: 384
+  gpu-headroom-mib: 512
   queue-reserve: 2
 models:
   qwen4-35b-a3b:
@@ -22,7 +22,10 @@ models:
     prefix-cache-mib: 0
     max-num-seqs: 2
     max-model-len: 131072
-    max-num-batched-tokens: 2048
+    max-num-batched-tokens: 4096
+    prefill-span: 2
+    prefill-span-pass: step
+    prefill-span-min: 0
     num-speculative-tokens: 9
     draft-coupling: on
     draft-verify: traversal

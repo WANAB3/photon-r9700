@@ -5,6 +5,8 @@ dist/
 build/
 .env
 .env.local
+.venv/
+.pytest_cache/
 *.pid
 *.log
 .DS_Store

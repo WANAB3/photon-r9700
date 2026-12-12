@@ -18,7 +18,7 @@ import asyncio
 import json
 import re
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from aiohttp import ClientSession, web
 
@@ -211,12 +211,15 @@ async def dual_phase_anneal_call(
     tm2 = d2.get("timings", {})
     u2 = d2.get("usage", {})
 
+    prompt_tok = int(u2.get("prompt_tokens", 0))
+    ans_tok = int(u2.get("completion_tokens", 0))
+    comp_tok = thk_chunks + ans_tok
     d2["usage"] = {
-        "prompt_tokens": u2.get("prompt_tokens", 0),
-        "completion_tokens": thk_chunks + u2.get("completion_tokens", 0),
-        "total_tokens": u2.get("prompt_tokens", 0) + u2.get("completion_tokens", 0),
+        "prompt_tokens": prompt_tok,
+        "completion_tokens": comp_tok,
+        "total_tokens": prompt_tok + comp_tok,
         "think_tokens": thk_chunks,
-        "answer_tokens": u2.get("completion_tokens", 0),
+        "answer_tokens": ans_tok,
     }
     d2["anneal_stats"] = {
         "mode": "dual_phase_anneal",
@@ -253,6 +256,7 @@ async def dual_phase_anneal_stream(
     answer_top_k: int = 1,
     reasoning_effort: str = "low",
     seed: Optional[int] = None,
+    usage_patcher: Optional[Callable[[Dict[str, Any]], bool]] = None,
 ) -> web.StreamResponse:
     """
     Live SSE Streaming Dual-Phase Temperature Annealing:
@@ -311,8 +315,29 @@ async def dual_phase_anneal_stream(
         p2_payload["seed"] = seed
 
     async with session.post(f"{backend_url.rstrip('/')}/v1/chat/completions", json=p2_payload, headers=headers) as up2:
-        async for chunk in up2.content.iter_any():
-            await sresp.write(chunk)
+        if usage_patcher is not None:
+            buf = b""
+            async for chunk in up2.content.iter_any():
+                buf += chunk
+                while b"\n" in buf:
+                    line, buf = buf.split(b"\n", 1)
+                    eol = b"\r\n" if line.endswith(b"\r") else b"\n"
+                    raw_line = line[:-1] if eol == b"\r\n" else line
+                    if raw_line.startswith(b"data:") and b'"usage"' in raw_line:
+                        payload_bytes = raw_line[5:].strip()
+                        if payload_bytes and payload_bytes != b"[DONE]":
+                            try:
+                                obj = json.loads(payload_bytes.decode("utf-8"))
+                                if usage_patcher(obj):
+                                    raw_line = b"data: " + json.dumps(obj, separators=(",", ":")).encode("utf-8")
+                            except Exception:
+                                pass
+                    await sresp.write(raw_line + eol)
+            if buf:
+                await sresp.write(buf)
+        else:
+            async for chunk in up2.content.iter_any():
+                await sresp.write(chunk)
 
     await sresp.write_eof()
     return sresp
@@ -491,7 +516,11 @@ async def mapreduce_2gpu(
         "Instructions: State the final answer (or exact summed integer total across all sections) FIRST in 1-2 direct sentences, "
         "followed by brief key points if helpful. Do NOT output wide Markdown tables unless explicitly requested."
     )
-    red_msgs = [{"role": "user", "content": reduce_prompt}]
+    sys_msgs = [
+        dict(m) for m in orig_messages
+        if isinstance(m, dict) and m.get("role") in ("system", "developer")
+    ]
+    red_msgs = sys_msgs + [{"role": "user", "content": reduce_prompt}]
     resp = await dual_phase_anneal_call(
         session=session,
         backend_url=scout_url,

@@ -272,7 +272,7 @@ class PhotonV2Chunker:
         backend: str = "cpu_256",
         tokenizer_path: Optional[str] = None,
         embed_path: Optional[str] = None,
-        proj_cache_path: str = "/tmp/photon_r9700_proj256.npy",
+        proj_cache_path: Optional[str] = None,
         raw_hidden_size: int = 2048,
         device: str = "cuda:0",
         cache_max_docs: int = 4,
@@ -283,6 +283,9 @@ class PhotonV2Chunker:
         t0 = time.perf_counter()
         tokenizer_path = tokenizer_path or os.environ.get("PHOTON_TOKENIZER", "/path/to/model/tokenizer.json")
         embed_path = embed_path or os.environ.get("PHOTON_EMBED", "/path/to/model/embed_tokens.bf16")
+        if proj_cache_path is None:
+            emb_sig = hashlib.sha256(f"{os.path.abspath(embed_path)}:{raw_hidden_size}".encode("utf-8")).hexdigest()[:10]
+            proj_cache_path = f"/tmp/photon_r9700_proj256_{emb_sig}.npy"
         if backend not in ("cpu_256", "gpu_256", "gpu_2048"):
             raise ValueError(f"Unsupported backend: {backend}")
         self.backend = backend

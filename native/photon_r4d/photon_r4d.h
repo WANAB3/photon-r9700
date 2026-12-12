@@ -2,15 +2,15 @@
  * for Radiance 2.5 on AMD RDNA4 (gfx1201).
  *
  * Implements two native Radiance ops:
- *   1. `photon_kv_update`: maintains per-(coarse 16-token block, kv_head) semigroup monoid
+ *   1. `photon_kv_update`: maintains per-(coarse 64-token block, kv_head) semigroup monoid
  *      statistics [mu_k, var_k, k_min, k_max, v_bar] (5 x 256 BF16 = 2,560 B/block/head)
- *      stored in a dedicated RAD_KV_FULL group (`kv_photon`, block_size=16, head_dim=40).
+ *      stored in a dedicated RAD_KV_FULL group (`kv_photon`, block_size=64, head_dim=10).
  *   2. `photon_attn_decode`: exact attention below budget and unified 2-tier semigroup
  *      attention above budget:
  *        - Tier 1 (Exact): sink tokens + recent tokens + top-K Quest AABB unfolded middle blocks
  *        - Tier 2 (Semigroup Background): non-unfolded middle blocks folded into the SAME
  *          online softmax with 2nd-cumulant logit correction
- *          l_B = (q . mu_B) * scale + log(16) + clip(0.5 * scale^2 * sum(q^2 * var_B), 0, 4) + tau_bg
+ *          l_B = (q . mu_B) * scale + log(64) + clip(0.5 * scale^2 * sum(q^2 * var_B), 0, 4) + tau_bg
  *          and value v_bar_B.
  *
  * Supports kv_dtype = bf16, i8, and i4r (rotated midrise int4: semigroup stats live natively

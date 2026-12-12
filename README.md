@@ -1,6 +1,6 @@
 # photon-r9700
 
-1× / 2× AMD Radeon AI PRO R9700（`gfx1201`, 32 GiB × 2）上の `Qwen4-35B-A3B` および `Qwen3.8-Flash-Next`（Radiance 2.5）向けに、**エンジン内蔵 KV 層 2-Tier Semigroup Attention プラグイン（`PHOTON-R4D v1.1.0`）**と、任意の超長文高速圧縮プロキシ（`PHOTON-Ω`）を同梱した個人実験リポジトリです。
+1× / 2× AMD Radeon AI PRO R9700（`gfx1201`, 32 GiB × 2）上の `Qwen4-35B-A3B` および `Qwen3.8-Flash-Next`（Radiance 2.5）向けに、**エンジン内蔵 KV 層 2-Tier Semigroup Attention プラグイン（`PHOTON-R4D v1.2.0`）**と、任意の超長文高速圧縮プロキシ（`PHOTON-Ω`）を同梱した個人実験リポジトリです。
 
 富士通の PHOTON 論文（`arXiv:2512.20687`）、`Altena-Works/Lux` の 2-Tier Semigroup 設計、および [`WANAB3/r9700x2-extreme`](https://github.com/WANAB3/r9700x2-extreme) の RDNA4 Wave32 最適化を取り入れており、Radiance 本体や `.rad` モデルを一切改変せず `RADIANCE_HOME` の独立プラグイン（`kernels/photon_r4d.so` + `architectures/qwen4exp_fp8.so`）として組み込みます。**[Noncommercial No-Fee License 1.2](LICENSE)**（非商用・無償利用専用）の下で公開しています。
 
@@ -29,7 +29,7 @@
 | **長文生成速度** (24–32K `u8` / `u22`, 128K `u22`, `v1.0.0`) | **`227–293`** (`u8`) / **`215–220`** (`u22`) / `106.2 t/s` | Stock: `251–292` / `158.0–175.3 t/s` | `kv_photon` VRAM: `800 B/tok`（262K=`200 MiB`） |
 | **TP=2 `Uncensored IQ8R` (`i8` KV)** | **`244.1 t/s`** (短文) / **`12,130` PP · `203.0` dec** (13K) | `kv_photon`: **`400 MiB/card`** (1.05M tok) | 2 枚並列・`i8` KV 動作確認済 |
 
-詳細な実測テーブル（Gate 1 / 3A / 3B / 3C、YASAKANI v0.7.2 同格比較、BetterBench v0.6.1、16K〜1M スケーリング、253 問品質、合言葉マルチターン）は **[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)** を参照してください。
+詳細な実測テーブル（Gate 1 / 3A / 3B / 3C、YASAKANI v0.7.2 同格比較、BetterBench v0.6.1、16K〜1M スケーリング、253 問品質、合言葉マルチターン）は **[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)** を、ネイティブプラグインのメモリ設計・直交 `i4r` 不変性・AMDGPU ELF レジスタ表は **[`native/README.md`](native/README.md)** を参照してください。
 
 ## ビルド・起動
 
@@ -56,15 +56,19 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 cp .env.example .env.local
 
-# 2-GPU TP=2 Qwen3.8-Flash-Next IQR-V4 (BF16 KV, gqa=6, RheoSampling MTP + PHOTON-R4D 直結)
+# 2-GPU TP=2 / 1-GPU TP=1 Qwen3.8-Flash-Next IQR-V4 (BF16 KV, gqa=6, RheoSampling MTP + PHOTON-R4D 直結)
 ./scripts/start_2gpu_flashnext_photon.sh            # Lv 0 (デフォルト・無劣化)
 ./scripts/start_2gpu_flashnext_photon.sh --lv 1     # Lv 1 (r9700x2-extreme バランス高速化)
+./scripts/start_1gpu_flashnext_photon.sh            # 1x R9700 AVX-512 Hybrid MoE + PHOTON-R4D
 
 # 1-GPU 高品位 (w4nl-i8trunk) / 高速 (iq3w4) / 2-GPU 無検閲 (Qwen4-35B IQ8R TP=2)
-# PHOTON_R4D=1 が既定で有効。プロキシ無し直結にする場合は PHOTON_PROXY=0 を指定
+# 全起動スクリプト共通: [--lv 0|1|2] [--photon|--no-photon] [--proxy|--no-proxy]
 ./scripts/start_1gpu_maxquality.sh
 ./scripts/start_1gpu.sh
 PHOTON_HOST=0.0.0.0 PHOTON_PORT=8080 ./scripts/start_2gpu_uncensored.sh
+
+# オフライン単体・結合・0-PII 整合テスト（GPU / 実モデル不要）
+python3 -m unittest discover -s tests -v
 ```
 
 ## ライセンス

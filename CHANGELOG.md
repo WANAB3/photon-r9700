@@ -2,6 +2,23 @@
 
 All notable changes to `photon-r9700` (**PHOTON-R4D** / **PHOTON-Ω**) are documented in this file.
 
+## [1.2.0] - 2026-12-12
+
+### Fixed & Improved — Proxy/Cognitive Multi-Turn Correctness, Unified Launchers, Native Spec & Offline CI Suite
+- **Cognitive & Multi-Turn Routing Bug Fixes (`photon_r9700/proxy.py`, `photon_r9700/cognitive.py`, `photon_r9700/chunker.py`)**:
+  - Unified message normalization (`_replace_message_text` + `eff_messages` / `base_cog_messages`) across all routes so long multi-turn `messages[]` conversations (`>= 12,000` chars) and OpenAI array-of-parts (`[{"type": "text", ...}]`) messages compress properly on **both** standard `direct` and cognitive (`anneal`, live SSE `anneal_stream`, `scout_thinker`, and `mapreduce`) routes instead of forwarding uncompressed multi-turn arrays or overlooking list-content parts.
+  - Fixed `dual_phase_anneal_call` `usage.total_tokens` accounting to include `think_tokens` (`prompt_tokens + think_tokens + answer_tokens`), added `usage.prompt_tokens` decompression patching across cognitive JSON and live SSE `dual_phase_anneal_stream` responses, and preserved `system` / `developer` messages in `mapreduce_2gpu` Reduce calls.
+  - Keyed `PhotonV2Chunker`'s default 256-dim orthogonal projection disk cache (`/tmp/photon_r9700_proj256_<sha256[:10]>.npy`) by `(abspath(embed_path), raw_hidden_size)` to prevent cross-model cache collisions when switching between `Qwen4-35B` and `Qwen3.8-Flash-Next`.
+  - Exposed `photon_r9700.__version__` (`1.2.0`) on `/health` and registered the `photon-proxy` CLI entrypoint in `pyproject.toml`.
+- **Unified Launcher Library, `1× R9700` Flash-Next Launcher & Secondary Config Modernization (`scripts/`, `configs/`)**:
+  - Added `scripts/lib_photon_env.sh` shared across all 8 `scripts/start_*.sh` launchers (`--lv 0|1|2`, `--photon|--no-photon`, `--proxy|--no-proxy`, `--help`, `jq`-free Python fallback for `RADIANCE_KEY_FILE`, safe multi-path `LD_LIBRARY_PATH`, and fast-fail early-exit detection in `photon_wait_radiance`).
+  - Added `scripts/start_1gpu_flashnext_photon.sh` for `1× R9700` `Qwen3.8-Flash-Next` AVX-512 hybrid MoE + `PHOTON-R4D`.
+  - Upgraded `configs/2gpu_cog_{scout,thinker}.yaml`, `configs/2gpu_dp2_gpu{0,1}.yaml`, and `configs/2gpu_fp8_looped_t3.yaml` to `max-num-batched-tokens: 4096`, `prefill-span: 2` (`step` / `0`), `draft-hybrid: on` (`match: 4`), and `gpu-headroom-mib: 1024` on GPU 0 Scout.
+- **Native Architecture Guide & Reproducible Benchmark Runners (`native/`, `benchmarks/`, `tests/`, `scripts/verify_repo.sh`)**:
+  - Added `native/README.md` documenting the `kv_photon` `C = 64` BF16 monoid layout (`800 B/tok`), rotated `i4r` orthogonal basis invariance, 2-tier `exp2f` online softmax equations, environment variables, and verified RDNA4 AMDGPU ELF register/LDS metrics; synced `C = 64` docstrings in `photon_r4d.h` and `photon_r4d_ref.cpp`.
+  - Added 0-PII reproducible runners `benchmarks/bench_photon_r4d_proof.py`, `benchmarks/bench_photon_r4d_speed.py`, and `benchmarks/bench_vs_yasakani.py` with active-port collision guards (never killing external processes).
+  - Added offline CPU test suite (`tests/test_repo_integrity.py`, `tests/test_chunker_and_proxy.py`) and one-command verifier (`scripts/verify_repo.sh`).
+
 ## [1.1.0] - 2026-12-12
 
 ### Added & Improved — `r9700x2-extreme` RDNA4 Wave32 Kernel Optimizations & Cross-Model Maintenance

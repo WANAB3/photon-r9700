@@ -25,8 +25,35 @@ from typing import Any, Dict, List, Optional
 
 from aiohttp import ClientSession, ClientTimeout, web
 
+from . import __version__
 from .chunker import PhotonV2Chunker
 from .cognitive import dual_phase_anneal_call, dual_phase_anneal_stream, mapreduce_2gpu, scout_thinker_2pass
+
+
+def _replace_message_text(
+    messages: List[Dict[str, Any]],
+    target_idx: int,
+    target_part_idx: int,
+    new_text: str,
+) -> List[Dict[str, Any]]:
+    """Return a shallow-copied messages list with target user message text replaced (string or list-of-parts)."""
+    out = list(messages)
+    if target_idx < 0 or target_idx >= len(out):
+        return out
+    new_m = dict(out[target_idx])
+    if target_part_idx >= 0 and isinstance(new_m.get("content"), list):
+        new_parts = list(new_m["content"])
+        if target_part_idx < len(new_parts) and isinstance(new_parts[target_part_idx], dict):
+            np_d = dict(new_parts[target_part_idx])
+            np_d["text"] = new_text
+            new_parts[target_part_idx] = np_d
+            new_m["content"] = new_parts
+        else:
+            new_m["content"] = new_text
+    else:
+        new_m["content"] = new_text
+    out[target_idx] = new_m
+    return out
 
 
 class BackendState:
@@ -111,6 +138,7 @@ class PhotonProxyApp:
     async def handle_health(self, request: web.Request) -> web.Response:
         return web.json_response({
             "status": "ok",
+            "version": __version__,
             "chunker_backend": self.chunker.backend,
             "cognitive_mode": self.cognitive_mode,
             "scout_url": self.scout_url,
@@ -301,158 +329,6 @@ class PhotonProxyApp:
 
         # Strip private internal list `_l0_chunks` before serializing stats
         pub_pstats = {k: v for k, v in (pstats or {}).items() if not k.startswith("_")}
-
-        # --- v0.2 Cognitive Paths ---
-        if eff_route in ("anneal", "fast_anneal", "scout_thinker", "mapreduce"):
-            # Adaptive think_budget when caller did not specify X-Photon-Think-Budget
-            eff_tb = think_budget
-            if eff_tb is None:
-                if max_tokens <= 220:
-                    eff_tb = 256
-                else:
-                    eff_tb = max(self.think_budget, 640)
-
-            # Live SSE Streaming for Dual-Phase Temperature Annealing!
-            if is_stream:
-                anneal_msgs = list(messages)
-                if is_compressed and target_idx >= 0:
-                    nm = dict(messages[target_idx])
-                    nm["content"] = comp_text
-                    anneal_msgs[target_idx] = nm
-                target_backend = self.thinker_url if (request.headers.get("X-Photon-Use-Thinker") == "1" or eff_route == "scout_thinker") else self.scout_url
-                resp_headers = {
-                    "X-Photon-Route": f"{eff_route}_stream",
-                    "X-Photon-Preprocess-Ms": str(pub_pstats.get("total_ms", 0.0)),
-                    "X-Photon-Cache-Hit": "1" if pub_pstats.get("cache_hit") else "0",
-                    "X-Photon-Think-Temp": str(think_temp),
-                    "X-Photon-Answer-Temp": str(answer_temp),
-                }
-                return await dual_phase_anneal_stream(
-                    request=request,
-                    session=self.session,
-                    backend_url=target_backend,
-                    headers=up_headers,
-                    resp_headers=resp_headers,
-                    model=model,
-                    messages=anneal_msgs,
-                    max_tokens=max_tokens,
-                    think_temp=think_temp,
-                    answer_temp=answer_temp,
-                    think_budget=eff_tb,
-                    reasoning_effort="low",
-                    seed=seed,
-                )
-            try:
-                if eff_route == "mapreduce" and is_compressed and target_idx >= 0:
-                    data = await mapreduce_2gpu(
-                        session=self.session,
-                        scout_url=self.scout_url,
-                        thinker_url=self.thinker_url,
-                        headers=up_headers,
-                        chunker=self.chunker,
-                        executor=self.executor,
-                        model=model,
-                        orig_messages=messages,
-                        orig_prompt=orig_text,
-                        max_tokens=max_tokens,
-                        think_temp=think_temp,
-                        answer_temp=answer_temp,
-                        think_budget=eff_tb,
-                        seed=seed,
-                    )
-                elif eff_route == "scout_thinker" and is_compressed and target_idx >= 0:
-                    data = await scout_thinker_2pass(
-                        session=self.session,
-                        scout_url=self.scout_url,
-                        thinker_url=self.thinker_url,
-                        headers=up_headers,
-                        chunker=self.chunker,
-                        executor=self.executor,
-                        model=model,
-                        orig_messages=messages,
-                        target_idx=target_idx,
-                        orig_prompt=orig_text,
-                        comp_text_1=comp_text,
-                        pstats_1=pstats,
-                        max_tokens=max_tokens,
-                        think_temp=think_temp,
-                        answer_temp=answer_temp,
-                        think_budget=eff_tb,
-                        seed=seed,
-                    )
-                else:
-                    # Dual-Phase Temperature Annealing on Scout (or Thinker if header requests it)
-                    anneal_msgs = list(messages)
-                    if is_compressed and target_idx >= 0:
-                        nm = dict(messages[target_idx])
-                        nm["content"] = comp_text
-                        anneal_msgs[target_idx] = nm
-                    target_backend = self.thinker_url if request.headers.get("X-Photon-Use-Thinker") == "1" else self.scout_url
-                    data = await dual_phase_anneal_call(
-                        session=self.session,
-                        backend_url=target_backend,
-                        headers=up_headers,
-                        model=model,
-                        messages=anneal_msgs,
-                        max_tokens=max_tokens,
-                        think_temp=think_temp,
-                        answer_temp=answer_temp,
-                        think_budget=eff_tb,
-                        reasoning_effort="low",
-                        seed=seed,
-                    )
-                    data.setdefault("cognitive_trace", {"route": "fast_anneal", "backend": target_backend})
-
-                data["photon_stats"] = {
-                    **(pub_pstats or {"bypass": True, "total_ms": 0.0, "cache_hit": False, "kv_reduction_pct": 0.0}),
-                    "effective_route": eff_route,
-                }
-                resp_headers = {
-                    "X-Photon-Route": eff_route,
-                    "X-Photon-Preprocess-Ms": str(pub_pstats.get("total_ms", 0.0)),
-                    "X-Photon-Cache-Hit": "1" if pub_pstats.get("cache_hit") else "0",
-                    "X-Photon-KV-Compression-X": str(pub_pstats.get("kv_compression_x", 1.0)),
-                    "X-Photon-KV-Reduction-Pct": str(pub_pstats.get("kv_reduction_pct", 0.0)),
-                    "X-Photon-Think-Temp": str(think_temp),
-                    "X-Photon-Answer-Temp": str(answer_temp),
-                }
-                return web.json_response(data, status=200, headers=resp_headers)
-            except Exception as e:
-                return web.json_response({"error": {"message": f"cognitive error ({eff_route}): {e}"}}, status=500)
-
-        # --- v0.1 Standard Direct / DP=2 Load-Balanced Path ---
-        if is_compressed:
-            if is_multiturn_compressed:
-                payload["messages"] = mt_system_msgs + [{"role": "user", "content": comp_text}]
-            elif target_idx >= 0:
-                new_msgs = list(messages)
-                new_m = dict(messages[target_idx])
-                if target_part_idx >= 0 and isinstance(new_m.get("content"), list):
-                    new_parts = list(new_m["content"])
-                    np_d = dict(new_parts[target_part_idx])
-                    np_d["text"] = comp_text
-                    new_parts[target_part_idx] = np_d
-                    new_m["content"] = new_parts
-                else:
-                    new_m["content"] = comp_text
-                new_msgs[target_idx] = new_m
-                payload["messages"] = new_msgs
-
-        backend = self.pick_backend()
-        backend.inflight += 1
-        t0 = time.perf_counter()
-        resp_headers = {
-            "X-Photon-Route": "direct",
-            "X-Photon-Backend": backend.url,
-            "X-Photon-MultiTurn": "1" if is_multiturn_compressed else "0",
-            "X-Photon-Compression-Ratio": str(pub_pstats.get("compression_ratio", 1.0)),
-            "X-Photon-KV-Compression-X": str(pub_pstats.get("kv_compression_x", 1.0)),
-            "X-Photon-KV-Reduction-Pct": str(pub_pstats.get("kv_reduction_pct", 0.0)),
-            "X-Photon-Preprocess-Ms": str(pub_pstats.get("total_ms", 0.0)),
-            "X-Photon-Cache-Hit": "1" if pub_pstats.get("cache_hit") else "0",
-            "X-Photon-Orig-Tokens": str(pub_pstats.get("orig_tokens", 0)),
-            "X-Photon-Comp-Tokens": str(pub_pstats.get("comp_tokens", 0)),
-        }
         orig_tokens = int(pub_pstats.get("orig_tokens", 0)) if is_compressed else 0
         comp_tokens = int(pub_pstats.get("comp_tokens", 0)) if is_compressed else 0
 
@@ -470,6 +346,157 @@ class PhotonProxyApp:
             if isinstance(usage.get("completion_tokens"), int):
                 usage["total_tokens"] = eff_pt + usage["completion_tokens"]
             return True
+
+        # Build effective message list & normalized target index (handles single-turn, list-of-parts, and multi-turn)
+        if is_compressed:
+            if is_multiturn_compressed:
+                eff_messages = mt_system_msgs + [{"role": "user", "content": comp_text}]
+                base_cog_messages = mt_system_msgs + [{"role": "user", "content": orig_text}]
+                eff_target_idx = len(eff_messages) - 1
+            elif target_idx >= 0:
+                eff_messages = _replace_message_text(messages, target_idx, target_part_idx, comp_text)
+                base_cog_messages = _replace_message_text(messages, target_idx, target_part_idx, orig_text)
+                eff_target_idx = target_idx
+            else:
+                eff_messages = list(messages)
+                base_cog_messages = list(messages)
+                eff_target_idx = target_idx
+        else:
+            eff_messages = list(messages)
+            base_cog_messages = list(messages)
+            eff_target_idx = target_idx
+
+        # --- v0.2 Cognitive Paths ---
+        if eff_route in ("anneal", "fast_anneal", "scout_thinker", "mapreduce"):
+            # Adaptive think_budget when caller did not specify X-Photon-Think-Budget
+            eff_tb = think_budget
+            if eff_tb is None:
+                if max_tokens <= 220:
+                    eff_tb = 256
+                else:
+                    eff_tb = max(self.think_budget, 640)
+
+            # Live SSE Streaming for Dual-Phase Temperature Annealing!
+            if is_stream:
+                target_backend = self.thinker_url if (request.headers.get("X-Photon-Use-Thinker") == "1" or eff_route == "scout_thinker") else self.scout_url
+                resp_headers = {
+                    "X-Photon-Route": f"{eff_route}_stream",
+                    "X-Photon-MultiTurn": "1" if is_multiturn_compressed else "0",
+                    "X-Photon-Preprocess-Ms": str(pub_pstats.get("total_ms", 0.0)),
+                    "X-Photon-Cache-Hit": "1" if pub_pstats.get("cache_hit") else "0",
+                    "X-Photon-Think-Temp": str(think_temp),
+                    "X-Photon-Answer-Temp": str(answer_temp),
+                }
+                return await dual_phase_anneal_stream(
+                    request=request,
+                    session=self.session,
+                    backend_url=target_backend,
+                    headers=up_headers,
+                    resp_headers=resp_headers,
+                    model=model,
+                    messages=eff_messages,
+                    max_tokens=max_tokens,
+                    think_temp=think_temp,
+                    answer_temp=answer_temp,
+                    think_budget=eff_tb,
+                    reasoning_effort="low",
+                    seed=seed,
+                    usage_patcher=_patch_usage if (is_compressed and orig_tokens > 0) else None,
+                )
+            try:
+                if eff_route == "mapreduce" and is_compressed and eff_target_idx >= 0:
+                    data = await mapreduce_2gpu(
+                        session=self.session,
+                        scout_url=self.scout_url,
+                        thinker_url=self.thinker_url,
+                        headers=up_headers,
+                        chunker=self.chunker,
+                        executor=self.executor,
+                        model=model,
+                        orig_messages=base_cog_messages,
+                        orig_prompt=orig_text,
+                        max_tokens=max_tokens,
+                        think_temp=think_temp,
+                        answer_temp=answer_temp,
+                        think_budget=eff_tb,
+                        seed=seed,
+                    )
+                elif eff_route == "scout_thinker" and is_compressed and eff_target_idx >= 0:
+                    data = await scout_thinker_2pass(
+                        session=self.session,
+                        scout_url=self.scout_url,
+                        thinker_url=self.thinker_url,
+                        headers=up_headers,
+                        chunker=self.chunker,
+                        executor=self.executor,
+                        model=model,
+                        orig_messages=base_cog_messages,
+                        target_idx=eff_target_idx,
+                        orig_prompt=orig_text,
+                        comp_text_1=comp_text,
+                        pstats_1=pstats,
+                        max_tokens=max_tokens,
+                        think_temp=think_temp,
+                        answer_temp=answer_temp,
+                        think_budget=eff_tb,
+                        seed=seed,
+                    )
+                else:
+                    # Dual-Phase Temperature Annealing on Scout (or Thinker if header requests it)
+                    target_backend = self.thinker_url if request.headers.get("X-Photon-Use-Thinker") == "1" else self.scout_url
+                    data = await dual_phase_anneal_call(
+                        session=self.session,
+                        backend_url=target_backend,
+                        headers=up_headers,
+                        model=model,
+                        messages=eff_messages,
+                        max_tokens=max_tokens,
+                        think_temp=think_temp,
+                        answer_temp=answer_temp,
+                        think_budget=eff_tb,
+                        reasoning_effort="low",
+                        seed=seed,
+                    )
+                    data.setdefault("cognitive_trace", {"route": "fast_anneal", "backend": target_backend})
+
+                _patch_usage(data)
+                data["photon_stats"] = {
+                    **(pub_pstats or {"bypass": True, "total_ms": 0.0, "cache_hit": False, "kv_reduction_pct": 0.0}),
+                    "effective_route": eff_route,
+                }
+                resp_headers = {
+                    "X-Photon-Route": eff_route,
+                    "X-Photon-MultiTurn": "1" if is_multiturn_compressed else "0",
+                    "X-Photon-Preprocess-Ms": str(pub_pstats.get("total_ms", 0.0)),
+                    "X-Photon-Cache-Hit": "1" if pub_pstats.get("cache_hit") else "0",
+                    "X-Photon-KV-Compression-X": str(pub_pstats.get("kv_compression_x", 1.0)),
+                    "X-Photon-KV-Reduction-Pct": str(pub_pstats.get("kv_reduction_pct", 0.0)),
+                    "X-Photon-Think-Temp": str(think_temp),
+                    "X-Photon-Answer-Temp": str(answer_temp),
+                }
+                return web.json_response(data, status=200, headers=resp_headers)
+            except Exception as e:
+                return web.json_response({"error": {"message": f"cognitive error ({eff_route}): {e}"}}, status=500)
+
+        # --- v0.1 Standard Direct / DP=2 Load-Balanced Path ---
+        if is_compressed:
+            payload["messages"] = eff_messages
+
+        backend = self.pick_backend()
+        backend.inflight += 1
+        t0 = time.perf_counter()
+        resp_headers = {
+            "X-Photon-Route": "direct",
+            "X-Photon-Backend": backend.url,
+            "X-Photon-MultiTurn": "1" if is_multiturn_compressed else "0",
+            "X-Photon-Compression-Ratio": str(pub_pstats.get("compression_ratio", 1.0)),
+            "X-Photon-KV-Compression-X": str(pub_pstats.get("kv_compression_x", 1.0)),
+            "X-Photon-KV-Reduction-Pct": str(pub_pstats.get("kv_reduction_pct", 0.0)),
+            "X-Photon-Preprocess-Ms": str(pub_pstats.get("total_ms", 0.0)),
+            "X-Photon-Cache-Hit": "1" if pub_pstats.get("cache_hit") else "0",
+            "X-Photon-Orig-Tokens": str(pub_pstats.get("orig_tokens", 0)),
+            "X-Photon-Comp-Tokens": str(pub_pstats.get("comp_tokens", 0)),
+        }
 
         try:
             async with self.session.post(
@@ -535,7 +562,8 @@ def create_app(args) -> web.Application:
     if not api_key:
         key_file = os.environ.get("RADIANCE_KEY_FILE", "")
         if key_file and os.path.exists(key_file):
-            api_key = json.load(open(key_file)).get("api_key", "")
+            with open(key_file, "r", encoding="utf-8") as kf:
+                api_key = json.load(kf).get("api_key", "")
     chunker = PhotonV2Chunker(
         backend=args.backend,
         tokenizer_path=args.tokenizer,

@@ -70,7 +70,7 @@ const RadOpSchema kSchemas[PHOTON_N_OPS] = {
         "photon_kv_update",
         kKvUpdateParams, (int)(sizeof kKvUpdateParams / sizeof kKvUpdateParams[0]),
         kKvUpdateOperands, (int)(sizeof kKvUpdateOperands / sizeof kKvUpdateOperands[0]),
-        "PHOTON-R4D semigroup summary update: reduces completed 16-token coarse KV blocks "
+        "PHOTON-R4D semigroup summary update: reduces completed 64-token coarse KV blocks "
         "from kv_attn (bf16/i8/i4r) into kv_photon [mu_k, var_k, k_min, k_max, v_bar] (5 x 256 bf16)."
     },
     {

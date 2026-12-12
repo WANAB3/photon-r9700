@@ -1,6 +1,6 @@
 # Contributing to photon-r9700
 
-Thank you for your interest in contributing to `photon-r9700` (**PHOTON-Ω**)!
+Thank you for your interest in contributing to `photon-r9700` (**PHOTON-R4D** / **PHOTON-Ω**)!
 
 ## How to Contribute
 
@@ -27,9 +27,10 @@ cp .env.example .env.local
 Before opening a pull request, please verify:
 
 ```bash
-python3 -m py_compile photon_r9700/*.py photon_r9700/pure_transformer/*.py benchmarks/*.py
-for f in scripts/*.sh; do bash -n "$f"; done
+python3 -m unittest discover -s tests -v
 ```
+
+The test suite runs completely offline on CPU (no GPU or `.rad` model weights required) and checks Python/shell syntax, YAML profile consistency, `PhotonV2Chunker` UTF-8 Byte-Engram & 4-Zone Arena compression, async `PhotonProxyApp` single-turn/multi-turn/cognitive SSE routing, and zero-PII / zero-binary hygiene.
 
 Never commit `.env.local`, API keys, personal home paths, or model weight files.
 

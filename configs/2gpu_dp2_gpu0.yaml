@@ -1,10 +1,10 @@
-# photon-r9700 Profile 1: 1x R9700 (GPU 0 only; GPU 1 completely idle/free)
+# photon-r9700 Profile 3a: 2x R9700 DP=2 Replica 0 (GPU 0 :8187)
 server:
   host: 127.0.0.1
   port: 8187
   api-key-env: RADIANCE_API_KEY
 memory:
-  gpu-headroom-mib: 384
+  gpu-headroom-mib: 512
   queue-reserve: 2
 models:
   qwen4-35b-a3b:
@@ -18,11 +18,16 @@ models:
     placement: all_vram
     embedding-placement: ram
     ngram-placement: ram
-    prefix-cache-mib: 0
+    prefix-cache-mib: 512
     max-num-seqs: 16
     max-model-len: 65536
-    max-num-batched-tokens: 2048
+    max-num-batched-tokens: 4096
+    prefill-span: 2
+    prefill-span-pass: step
+    prefill-span-min: 0
     num-speculative-tokens: auto
+    draft-hybrid: on
+    draft-hybrid-match: 4
     draft-max-lanes: 0
     reasoning-effort: high
     temp: 0.0
