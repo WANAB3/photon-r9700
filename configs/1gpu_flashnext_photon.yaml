@@ -1,0 +1,69 @@
+# photon-r9700 v1.1.0 Profile: 1x R9700 TP=1 Qwen3.8-Flash-Next IQR-V4 (AVX-512 Hybrid MoE + PHOTON-R4D)
+# Target hardware: 1x AMD Radeon AI PRO R9700 (gfx1201, 32 GiB VRAM, GPU 0 only)
+#                  + AVX-512 CPU (e.g. Ryzen 9 9950X3D) + 128 GiB DDR5 RAM
+# Target model:    qwen3.8-next-flash-uncensored-iqr-v4.rad (113.32 GiB, qwen4exp_fp8)
+#
+# Recommended env for 1x R9700 AVX-512 hybrid MoE + PHOTON-R4D:
+#   HIP_VISIBLE_DEVICES=0
+#   RADIANCE_XP_DISABLE=1
+#   RADIANCE_CPU_HYBRID_MOE=3
+#   RADIANCE_CPU_HYBRID_PCIE_FRAC=0.35
+#   RADIANCE_CPU_HYBRID_DOWN_PCIE_FRAC=0.35
+#   RADIANCE_HEAT_PROFILE_PRIOR=8
+#   RADIANCE_MTP_TREE="rheo:w=2,b=9,d=3,bq=0.18,fq=0.60,gtree=1,qsa=2051"
+#   RADIANCE_PHOTON_KV=1 RADIANCE_PHOTON_UNFOLD=22 RADIANCE_PHOTON_BG=1 RADIANCE_PHOTON_CUMULANT=1
+
+server:
+  host: 127.0.0.1
+  port: 8187
+  api-key-env: RADIANCE_API_KEY
+
+memory:
+  gpu-headroom-mib: 32
+  queue-reserve: 1
+
+models:
+  qwen3.8-flash-next:
+    aliases:
+      - flashnext-uncensored
+      - qwen3.8-flash-next-uncensored
+      - qwen3.8-flash-next-1gpu
+    model: /path/to/models/rad/qwen3.8-next-flash-uncensored-iqr-v4.rad
+    tp: 1
+    cards: [0]
+    kv-cache-dtype: bf16
+    placement: expert_tiered
+    host-pool-mib: 42500
+    embedding-placement: ram
+    ngram-placement: ram
+    prefix-cache-mib: 6144
+    # Optional: pass a hot-expert profile generated from your workload for faster warmup
+    # expert-profile: /path/to/flashnext-expert-stats.json
+    # expert-pin-top: 0.35
+    max-num-seqs: 1
+    max-model-len: 200000
+    max-num-batched-tokens: 4096
+    prefill-span: 2
+    prefill-span-pass: step
+    prefill-span-min: 0
+    num-speculative-tokens: 9
+    draft-coupling: on
+    draft-verify: traversal
+    draft-depth: adaptive
+    draft-depth-min: 1
+    draft-depth-max: 9
+    draft-depth-max-greedy: 9
+    draft-depth-stat: path
+    draft-depth-stop: 0.72
+    draft-depth-stop-greedy: 0.72
+    draft-suffix: on
+    draft-suffix-max: 9
+    draft-suffix-min-match: 12
+    reasoning-effort: medium
+    reasoning-effort-map:
+      high: xhigh
+      max: xhigh
+    thinking-token-budget: 8192
+    temp: 0.6
+    top-p: 0.95
+    top-k: 20

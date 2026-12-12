@@ -1,20 +1,29 @@
 # photon-r9700 実測ベンチマーク詳細
 
-1× / 2× AMD Radeon AI PRO R9700（`gfx1201`, 32 GiB × 2）上での **`PHOTON-R4D v1.0.0`（ネイティブ KV 層 2-Tier Semigroup Attention プラグイン）** および **`PHOTON-Ω`（プロキシ層テキスト圧縮）** の全実測結果です（全実行 `NEW_BUS_ERR=0`）。
+1× / 2× AMD Radeon AI PRO R9700（`gfx1201`, 32 GiB × 2）上での **`PHOTON-R4D`（`v1.0.0` / `v1.1.0` ネイティブ KV 層 2-Tier Semigroup Attention プラグイン）** および **`PHOTON-Ω`（プロキシ層テキスト圧縮）** の全実測結果です（全実行 `NEW_BUS_ERR=0`）。
 
 > **前提の明記**：Section **0A** はテキスト圧縮プロキシを一切通さず、Radiance 2.5 にネイティブプラグイン（`photon_r4d.so` + `qwen4exp_fp8.so`）を読み込んだ **推論エンジン直結（`:8187`）** の実測です。Section **0B** 以降はプロキシ層 `PHOTON-Ω` を含む比較であり、圧縮なしの生 GPU 実測（`:8187`）と圧縮込み実測（`:8080`）を分けて併記しています。
 
 ---
 
-## 0A. `PHOTON-R4D v1.0.0`（ネイティブ KV 層 2-Tier Semigroup Attention）実測・アブレーション
+## 0A. `PHOTON-R4D`（ネイティブ KV 層 2-Tier Semigroup Attention）実測・アブレーション
 
 実測 JSON：[results_photon_r4d_proof.json](../benchmarks/results_photon_r4d_proof.json) · [results_photon_r4d_speed.json](../benchmarks/results_photon_r4d_speed.json)
 
-### 1. Gate 1 — GPU vs FP32 ホスト参照パリティ検証（`test_photon_r4d`, `C=64`）
+### 1. Gate 1 — GPU vs FP32 ホスト参照パリティ & AMDGPU ELF 検証（`test_photon_r4d`, `C=64`, `v1.1.0`）
 
-- **結果**：**`18/18 ALL PASS`**（`bf16` / `i8` / 回転 `i4r`、`seq_len = 256, 1024, 8192, 32768`、`q_len = 1, 8`、Hard Eviction `bg=0`・Pure Semigroup `unfold=0`・Cumulant off `cum=0` 含む）
+- **結果（`v1.1.0`）**：**`24/24 ALL PASS`**
+  - `gqa=8`（`Qwen4-35B-A3B`）：18 ケース（`bf16` / `i8` / 回転 `i4r`、`bs = 4, 16`、`seq_len = 256, 1024, 8192, 32768`、`q_len = 1, 8`、Hard Eviction `bg=0`・Pure Semigroup `unfold=0`・Cumulant off `cum=0`）
+  - `gqa=6`（`Qwen3.8-Flash-Next`）：6 ケース（`bf16` / `i8` / 回転 `i4r`、`n_head=12, n_head_kv=2` TP=2 構成、`q_len = 1, 8`、`seq_len = 8192, 16384`）
 - **最大誤差**：`photon_kv_update` = **`0.000000`**（ビット完全一致）、`photon_attn_decode` = **`0.000122`**（BF16 1 ULP 未満）
-- **レジスタスピル**：AMDGPU ELF メタデータ確認 **`priv_spill = 0 B`**（全カーネルでスタックスピルゼロ）、`NEW_BUS_ERR = 0`
+- **`v1.1.0` RDNA4 AMDGPU ELF リソース確認（全 7 カーネル `priv_spill = 0 B`、`NEW_BUS_ERR = 0`）**：
+  - `photon_two_tier_attn_k<1/2>`：**`lds = 0 B`, `priv_spill = 0 B`, `vgprs = 78 / 114`**（バリアゼロ・ベクトル化レーン 8 ロード・1-step プリフェッチ・`exp2f()`）
+  - `photon_kv_update_k`：**`lds = 0 B`, `priv_spill = 0 B`, `vgprs = 67`**（1-wave `uint4` ベクトル化）
+  - `photon_aabb_score_k<1/4>`：`lds = 32 B`, `priv_spill = 0 B`, `vgprs = 48 / 83`（`r4d_lds_barrier()`）
+  - `photon_topk_select_k`：`lds = 1040 B`, `priv_spill = 0 B`, `vgprs = 28`（`rk[16]` レジスタキャッシュ基数ソート）
+  - `photon_split_merge_k`：`lds = 0 B`, `priv_spill = 0 B`, `vgprs = 26`（`exp2f()`）
+
+> 以下の Gate 3A〜3C のフルモデル実測値は `v1.0.0` ベースライン実測（`NEW_BUS_ERR=0`）です。
 
 ### 2. Gate 3A — 予算内（`<= 2048` tok）完全一致検証（`1× R9700`, `w4nl-i8trunk`, `i4r` KV, `T=0.0`）
 

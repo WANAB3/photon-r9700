@@ -1,11 +1,16 @@
-THIRD-PARTY NOTICES FOR photon-r9700/native
-=============================================
+THIRD-PARTY NOTICES FOR photon-r9700/native & scripts
+======================================================
 
 1. `native/photon_r4d/*`
    Original implementation of the PHOTON-R4D in-engine KV-layer 2-tier semigroup
    kernel plugin (`photon_kv_update`, `photon_attn_decode`, Wave32 RDNA4 HIP
    kernels, FP32 host reference oracles, and parity selftest), released under the
    repository license (`../LICENSE`).
+
+   `v1.1.0` incorporates RDNA4 (`gfx1201`) Wave32 optimization idioms (LDS-only
+   workgroup barrier `r4d_lds_barrier`, register-cached 4-pass radix Top-K keys,
+   and `exp2f` online softmax scaling) adapted from `WANAB3/r9700x2-extreme`
+   (Apache License 2.0).
 
 2. `native/arch/qwen4exp_fp8.cpp` and `native/arch/rad_block_attn_gated_q.h`
    Adapted from upstream Radiance (`StillDeadcode/radiance`, Apache License 2.0)
@@ -14,8 +19,14 @@ THIRD-PARTY NOTICES FOR photon-r9700/native
    via `RADIANCE_HOME`, without modifying upstream Radiance source trees or
    `.rad` model containers.
 
+3. `scripts/tune-os-r9700.sh` and Flash-Next configuration profiles
+   (`configs/2gpu_flashnext_photon.yaml`, `configs/1gpu_flashnext_photon.yaml`)
+   Ported and adapted from `WANAB3/r9700x2-extreme` (Apache License 2.0,
+   https://github.com/WANAB3/r9700x2-extreme).
+
    Upstream Copyright & License:
-   Radiance contributors (https://github.com/StillDeadcode/radiance)
+   - Radiance contributors (https://github.com/StillDeadcode/radiance)
+   - WANAB3 / r9700x2-extreme (https://github.com/WANAB3/r9700x2-extreme)
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use these files except in compliance with the License.
    You may obtain a copy of the License at:

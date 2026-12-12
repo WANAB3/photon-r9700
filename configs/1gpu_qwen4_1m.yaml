@@ -23,6 +23,8 @@ models:
     max-model-len: 1048576
     max-num-batched-tokens: 4096
     prefill-span: 2
+    prefill-span-pass: step
+    prefill-span-min: 0
     num-speculative-tokens: auto
     draft-hybrid: on
     draft-hybrid-match: 4

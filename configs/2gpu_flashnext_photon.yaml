@@ -1,0 +1,67 @@
+# photon-r9700 v1.1.0 Profile: 2x R9700 TP=2 Qwen3.8-Flash-Next IQR-V4 (BF16 KV, gqa=6) + PHOTON-R4D
+# Target hardware: 2x AMD Radeon AI PRO R9700 (gfx1201, 32 GiB VRAM x 2, TP=2) + 96-128 GiB DDR5
+# Target model:    qwen3.8-next-flash-uncensored-iqr-v4.rad (113.32 GiB, qwen4exp_fp8)
+#
+# Below 2,051 tokens, PHOTON-R4D delegates to stock libr4d so RheoSampling MTP tree verify
+# runs bit-identically at full r9700x2-extreme lossless speed (~358 tok/s greedy).
+# Above 2,051 tokens, PHOTON-R4D engages its 2-tier semigroup attention (C=64) over BF16 KV.
+#
+# Recommended env (handled automatically by scripts/start_2gpu_flashnext_photon.sh):
+#   HIP_VISIBLE_DEVICES=0,1
+#   RADIANCE_MTP_TREE="rheo:w=2,b=8,d=2,bq=0.20,fq=0.55"
+#   RADIANCE_PHOTON_KV=1 RADIANCE_PHOTON_UNFOLD=22 RADIANCE_PHOTON_BG=1 RADIANCE_PHOTON_CUMULANT=1
+
+server:
+  host: 127.0.0.1
+  port: 8187
+  api-key-env: RADIANCE_API_KEY
+
+memory:
+  gpu-headroom-mib: 32
+  queue-reserve: 2
+
+models:
+  qwen3.8-flash-next:
+    aliases:
+      - flashnext-uncensored
+      - qwen3.8-flash-next-uncensored
+      - qwen3.8-flash-next-photon
+    model: /path/to/models/rad/qwen3.8-next-flash-uncensored-iqr-v4.rad
+    tp: 2
+    tp-wire: exact
+    kv-cache-dtype: bf16
+    placement: expert_tiered
+    host-pool-mib: 12800
+    embedding-placement: ram
+    ngram-placement: ram
+    prefix-cache-mib: 6144
+    # Optional: pass a hot-expert profile generated from your workload for faster warmup
+    # expert-profile: /path/to/flashnext-expert-stats.json
+    # expert-pin-top: 0.95
+    max-num-seqs: 1
+    max-model-len: 200000
+    max-num-batched-tokens: 4096
+    prefill-span: 2
+    prefill-span-pass: step
+    prefill-span-min: 0
+    num-speculative-tokens: 9
+    draft-coupling: on
+    draft-verify: traversal
+    draft-depth: adaptive
+    draft-depth-min: 1
+    draft-depth-max: 9
+    draft-depth-max-greedy: 9
+    draft-depth-stat: path
+    draft-depth-stop: 0.78
+    draft-depth-stop-greedy: 0.75
+    draft-suffix: on
+    draft-suffix-max: 9
+    draft-suffix-min-match: 12
+    reasoning-effort: medium
+    reasoning-effort-map:
+      high: xhigh
+      max: xhigh
+    thinking-token-budget: 8192
+    temp: 0.6
+    top-p: 0.95
+    top-k: 20

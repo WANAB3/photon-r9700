@@ -2,6 +2,19 @@
 
 All notable changes to `photon-r9700` (**PHOTON-R4D** / **PHOTON-Ω**) are documented in this file.
 
+## [1.1.0] - 2026-12-12
+
+### Added & Improved — `r9700x2-extreme` RDNA4 Wave32 Kernel Optimizations & Cross-Model Maintenance
+- **Zero-LDS, Zero-Barrier Vectorized Wave32 Two-Tier Attention (`native/photon_r4d/photon_r4d_kernels.hip`)**:
+  - Upgraded `photon_two_tier_attn_k<1/2>` to eliminate LDS staging and workgroup barriers completely (**`lds = 0 B`, `priv_spill = 0 B`, `vgprs = 78 / 114`**), using alignment-safe vectorized lane-8 global loads (`uint4` 128-bit for `bf16` & `kv_photon`, dual 4-byte-aligned `uint32_t` for 516-byte `i8` rows, and single `uint32_t` nibble dwords for `i4r`), 1-step Tier-2 software prefetching, and single-instruction RDNA4 `exp2f()` online softmax (`photon_split_merge_k` also migrated to `exp2f()`).
+  - Upgraded `photon_kv_update_k` to a single-wave (`blockDim = 32`, 8 dims/lane) vectorized kernel with 128-bit `uint4` BF16 stores (`lds = 0 B, priv_spill = 0 B, vgprs = 67`).
+  - Adopted `r4d_lds_barrier()` (LDS-only workgroup fence avoiding VMEM wait stalls, adapted from `WANAB3/r9700x2-extreme`), register-cached `uint32_t rk[16]` radix Top-K selection in `photon_topk_select_k` (zero global score re-reads across all 4 radix passes up to 4,096 blocks / 256K tokens), and `gqa=6` (`Qwen3.8-Flash-Next`) + `gqa=8` (`Qwen4-35B-A3B`) union reduction in `photon_aabb_score_k`.
+  - Expanded `test_photon_r4d` to **24 GPU vs FP32 host parity cases** (`18` `gqa=8` + `6` `gqa=6` across `bf16` / `i8` / rotated `i4r`, `q = 1, 8`, up to `32K`): **`24/24 ALL PASS`** (`kv_upd_err = 0.000000`, max `attn_err = 0.000122`, `NEW_BUS_ERR = 0`).
+- **`Qwen3.8-Flash-Next IQR-V4` Profiles, Host Tuner & Launcher Maintenance (`configs/`, `scripts/`, `.env.example`)**:
+  - Added `configs/2gpu_flashnext_photon.yaml`, `configs/1gpu_flashnext_photon.yaml`, and `scripts/start_2gpu_flashnext_photon.sh` (`--lv 0|1|2`, `--no-photon`, `--proxy`) combining `r9700x2-extreme` RheoSampling MTP tree verification (`<= 2,051` tok lossless delegation) with `PHOTON-R4D` 2-tier semigroup attention (`> 2,051` tok).
+  - Ported `scripts/tune-os-r9700.sh` (`--check` / `--apply` Linux host THP, `ttm.pages_limit`, PCIe ASPM, and R9700 COMPUTE DPM tuner, Apache-2.0 attribution in `native/NOTICE`).
+  - Added `prefill-span-pass: step` and `prefill-span-min: 0` across existing Radiance 2.5 profiles (plus `tp-wire: exact` on `configs/2gpu_uncensored_iq8r.yaml`), automatic `PHOTON_R4D=1` plugin overlay wiring, `RADIANCE_LV=0|1|2` presets, `PHOTON_PROXY=0|1` direct-mode toggle, and clean `PHOTON_TOKENIZER` / `PHOTON_EMBED` passthrough across `scripts/start_{1gpu,1gpu_maxquality,2gpu_uncensored}.sh` (all 5 YAML configs validated via `radiance --check`).
+
 ## [1.0.0] - 2026-12-09
 
 ### Added — True In-Engine KV-Layer 2-Tier Semigroup PHOTON (`PHOTON-R4D`)

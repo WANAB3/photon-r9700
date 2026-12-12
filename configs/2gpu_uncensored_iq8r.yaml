@@ -16,11 +16,14 @@ models:
       - Qwen4-35B-A3B
     model: /path/to/models/rad/qwen4-35b-a3b-uncensored-iq8r-df2.rad
     tp: 2
+    tp-wire: exact
     kv-cache-dtype: i8
     max-num-seqs: 16
     max-model-len: 65536
     max-num-batched-tokens: 4096
     prefill-span: 2
+    prefill-span-pass: step
+    prefill-span-min: 0
     prefix-cache-mib: 2048
     draft-hybrid: on
     draft-hybrid-match: 4

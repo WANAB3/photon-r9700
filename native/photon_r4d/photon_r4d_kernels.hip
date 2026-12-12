@@ -1,12 +1,16 @@
-/* photon_r4d_kernels.hip -- RDNA4 (gfx1201) zero-spill Wave32 HIP kernels for PHOTON-R4D (C=64).
+/* photon_r4d_kernels.hip -- RDNA4 (gfx1201) zero-LDS, zero-spill Wave32 HIP kernels for PHOTON-R4D v1.1.0.
  *
- * Key properties:
- *   - Coarse semigroup block size C=64: 50 KiB/block across 10 layers = 800 B/tok (200 MiB @ 256K)
- *   - Compile-time unrolled template<int QCNT> kernels: 0 bytes private stack spill on all kernels
- *   - Shared per-sequence union Quest AABB scoring & 4-pass radix Top-K
- *   - 4-token tiled LDS for Tier 1 exact KV + 2-block tiled LDS for Tier 2 semigroup background
- *   - Up to 32 splits for full 64-CU / 32-WGP saturation on R9700
- *   - Zero dynamic allocation (shared scratch only), zero host sync, HIP-graph-replay safe
+ * RDNA4 optimizations (incorporating gfx1201 techniques from r9700x2-extreme):
+ *   - Zero-LDS, zero-barrier register-direct Wave32 attention (photon_two_tier_attn_k):
+ *       * bf16 / kv_photon: 128-bit uint4 coalesced loads (8 dims/lane)
+ *       * i8 (516 B rows, 4-B aligned): dual aligned 32-bit loads + shared scale dword
+ *       * i4r (260 B rows, 4-B aligned): single aligned 32-bit nibble dword load + shared scale dword
+ *   - 1-step software prefetch overlapping Tier-2 kv_photon loads with FMA + hardware exp2f (v_exp_f32)
+ *   - RDNA4 LDS-only barrier (r4d_lds_barrier) in AABB reduction & radix Top-K (no global VMEM stall)
+ *   - Register-cached sortable keys in photon_topk_select_k (up to 4096 blocks = 256K ctx, 0 global re-reads)
+ *   - Vectorized 1-wave (32-thread) photon_kv_update_k with 128-bit uint4 BF16 stores
+ *   - Compile-time unrolled template<int QCNT>: 0 B private stack spill across all kernels
+ *   - Supports gqa <= 8 (gqa=6 Qwen3.8-Flash-Next & gqa=8 Qwen4-35B-A3B), HIP-graph-replay safe
  */
 #include "photon_r4d.h"
 
@@ -19,14 +23,18 @@
 namespace {
 
 constexpr int64_t kPhotonScratchBytes = 36ll * 1024ll * 1024ll;
+constexpr float   kLog2E = 1.44269504088896340736f;
 
 __constant__ uint32_t kI4rSigns[8] = {
     0xa80e5d37u, 0xa09eeca0u, 0x74da0220u, 0x1e739660u,
     0x63a4ec35u, 0x42061f18u, 0x392919a2u, 0xb850ed2eu
 };
 
-__device__ __forceinline__ float bf16_to_f32_d(uint16_t b) {
-    return __uint_as_float((uint32_t)b << 16);
+/* RDNA4 LDS-only workgroup barrier: avoids flushing global VMEM counters. */
+__device__ __forceinline__ void r4d_lds_barrier() {
+    __builtin_amdgcn_fence(__ATOMIC_RELEASE, "workgroup", "local");
+    __builtin_amdgcn_s_barrier();
+    __builtin_amdgcn_fence(__ATOMIC_ACQUIRE, "workgroup", "local");
 }
 
 __device__ __forceinline__ uint16_t f32_to_bf16_d(float f) {
@@ -40,6 +48,31 @@ __device__ __forceinline__ uint16_t f32_to_bf16_d(float f) {
 __device__ __forceinline__ float f16_to_f32_d(uint16_t h) {
     __half hh = __ushort_as_half(h);
     return __half2float(hh);
+}
+
+__device__ __forceinline__ void unpack_bf16x8(uint4 u, float (&out)[8]) {
+    out[0] = __uint_as_float(u.x << 16);
+    out[1] = __uint_as_float(u.x & 0xffff0000u);
+    out[2] = __uint_as_float(u.y << 16);
+    out[3] = __uint_as_float(u.y & 0xffff0000u);
+    out[4] = __uint_as_float(u.z << 16);
+    out[5] = __uint_as_float(u.z & 0xffff0000u);
+    out[6] = __uint_as_float(u.w << 16);
+    out[7] = __uint_as_float(u.w & 0xffff0000u);
+}
+
+__device__ __forceinline__ void load_bf16x8(const uint16_t* base, int lane, float (&out)[8]) {
+    const uint4 u = *reinterpret_cast<const uint4*>(base + lane * 8);
+    unpack_bf16x8(u, out);
+}
+
+__device__ __forceinline__ void store_bf16x8(uint16_t* base, int lane, const float (&v)[8]) {
+    uint4 u;
+    u.x = (uint32_t)f32_to_bf16_d(v[0]) | ((uint32_t)f32_to_bf16_d(v[1]) << 16);
+    u.y = (uint32_t)f32_to_bf16_d(v[2]) | ((uint32_t)f32_to_bf16_d(v[3]) << 16);
+    u.z = (uint32_t)f32_to_bf16_d(v[4]) | ((uint32_t)f32_to_bf16_d(v[5]) << 16);
+    u.w = (uint32_t)f32_to_bf16_d(v[6]) | ((uint32_t)f32_to_bf16_d(v[7]) << 16);
+    *reinterpret_cast<uint4*>(base + lane * 8) = u;
 }
 
 __device__ __forceinline__ float wave32_sum(float v) {
@@ -106,30 +139,59 @@ __device__ __forceinline__ void unrot256_wave(float (&v)[8], int lane) {
     flip256_wave(v, lane);
 }
 
-__device__ __forceinline__ void decode_kv_dim(const uint8_t* row, uint32_t dt, int d,
-                                              float& k_out, float& v_out) {
+/* Alignment-safe coalesced lane-8 KV loader (lane owns dims [lane*8 .. lane*8 + 7]).
+ *   RAD_BF16 (1024 B/row): 16-B aligned uint4 loads
+ *   RAD_I8   ( 516 B/row):  4-B aligned dual uint32_t loads (516 % 8 == 4 -> safe)
+ *   RAD_I4R  ( 260 B/row):  4-B aligned single uint32_t nibble dword load
+ */
+__device__ __forceinline__ void load_kv_lane8(const uint8_t* row, uint32_t dt, int lane,
+                                              float (&k_out)[8], float (&v_out)[8]) {
     if (dt == RAD_BF16) {
         const uint16_t* p = reinterpret_cast<const uint16_t*>(row);
-        k_out = bf16_to_f32_d(p[d]);
-        v_out = bf16_to_f32_d(p[PHOTON_HD + d]);
+        load_bf16x8(p, lane, k_out);
+        load_bf16x8(p + PHOTON_HD, lane, v_out);
     } else if (dt == RAD_I8) {
-        const int8_t* kp = reinterpret_cast<const int8_t*>(row);
-        const int8_t* vp = reinterpret_cast<const int8_t*>(row + PHOTON_HD);
-        const uint16_t* sp = reinterpret_cast<const uint16_t*>(row + 2 * PHOTON_HD);
-        const float ks = f16_to_f32_d(sp[0]);
-        const float vs = f16_to_f32_d(sp[1]);
-        k_out = (float)kp[d] * ks;
-        v_out = (float)vp[d] * vs;
+        const uint32_t* p32 = reinterpret_cast<const uint32_t*>(row);
+        const uint32_t k0 = p32[lane * 2 + 0];
+        const uint32_t k1 = p32[lane * 2 + 1];
+        const uint32_t v0 = p32[64 + lane * 2 + 0];
+        const uint32_t v1 = p32[64 + lane * 2 + 1];
+        const uint32_t sc = p32[128];
+        const float ks = f16_to_f32_d((uint16_t)(sc & 0xffffu));
+        const float vs = f16_to_f32_d((uint16_t)(sc >> 16));
+        k_out[0] = (float)(int8_t)(k0)       * ks;
+        k_out[1] = (float)(int8_t)(k0 >> 8)  * ks;
+        k_out[2] = (float)(int8_t)(k0 >> 16) * ks;
+        k_out[3] = (float)(int8_t)(k0 >> 24) * ks;
+        k_out[4] = (float)(int8_t)(k1)       * ks;
+        k_out[5] = (float)(int8_t)(k1 >> 8)  * ks;
+        k_out[6] = (float)(int8_t)(k1 >> 16) * ks;
+        k_out[7] = (float)(int8_t)(k1 >> 24) * ks;
+        v_out[0] = (float)(int8_t)(v0)       * vs;
+        v_out[1] = (float)(int8_t)(v0 >> 8)  * vs;
+        v_out[2] = (float)(int8_t)(v0 >> 16) * vs;
+        v_out[3] = (float)(int8_t)(v0 >> 24) * vs;
+        v_out[4] = (float)(int8_t)(v1)       * vs;
+        v_out[5] = (float)(int8_t)(v1 >> 8)  * vs;
+        v_out[6] = (float)(int8_t)(v1 >> 16) * vs;
+        v_out[7] = (float)(int8_t)(v1 >> 24) * vs;
     } else { /* RAD_I4R */
-        const uint16_t* sp = reinterpret_cast<const uint16_t*>(row + PHOTON_HD);
-        const float ks = f16_to_f32_d(sp[0]);
-        const float vs = f16_to_f32_d(sp[1]);
-        const uint8_t kb = row[d >> 1];
-        const uint8_t vb = row[(PHOTON_HD >> 1) + (d >> 1)];
-        const int kc = (d & 1) ? ((int)((int8_t)kb >> 4)) : ((int)((int8_t)(kb << 4) >> 4));
-        const int vc = (d & 1) ? ((int)((int8_t)vb >> 4)) : ((int)((int8_t)(vb << 4) >> 4));
-        k_out = (ks == 0.0f) ? 0.0f : ((float)kc + 0.5f) * ks;
-        v_out = (vs == 0.0f) ? 0.0f : ((float)vc + 0.5f) * vs;
+        const uint32_t* p32 = reinterpret_cast<const uint32_t*>(row);
+        const uint32_t kw = p32[lane];
+        const uint32_t vw = p32[32 + lane];
+        const uint32_t sc = p32[64];
+        const float ks = f16_to_f32_d((uint16_t)(sc & 0xffffu));
+        const float vs = f16_to_f32_d((uint16_t)(sc >> 16));
+        const float k_bias = 0.5f * ks;
+        const float v_bias = 0.5f * vs;
+        #pragma unroll
+        for (int j = 0; j < 8; ++j) {
+            const int sh = 28 - 4 * j;
+            const int kc = (int)((int32_t)(kw << sh) >> 28);
+            const int vc = (int)((int32_t)(vw << sh) >> 28);
+            k_out[j] = (ks == 0.0f) ? 0.0f : fmaf((float)kc, ks, k_bias);
+            v_out[j] = (vs == 0.0f) ? 0.0f : fmaf((float)vc, vs, v_bias);
+        }
     }
 }
 
@@ -146,7 +208,9 @@ __device__ __forceinline__ int find_seq_for_row(const int32_t* cu, int n_seq, in
     return n_seq - 1;
 }
 
-/* ---- Kernel 1: photon_kv_update_k (C=64 coarse block) ---- */
+/* ---- Kernel 1: Vectorized Wave32 photon_kv_update_k (C=64 coarse block) ----
+ * Grid: (n_seq * n_head_kv, max_blocks_per_step), Block: 32 (1 Wave32, 8 dims/lane).
+ */
 __global__ void photon_kv_update_k(
     const uint8_t* __restrict__ kv_attn,
     const int32_t* __restrict__ attn_bt,
@@ -160,10 +224,10 @@ __global__ void photon_kv_update_k(
     int64_t kv_ph_blk_e, int64_t kv_ph_head_e,
     uint32_t kv_dtype)
 {
-    const int sh = (int)blockIdx.x;
-    const int s  = sh / n_head_kv;
-    const int h  = sh % n_head_kv;
-    const int d  = (int)threadIdx.x;
+    const int sh   = (int)blockIdx.x;
+    const int s    = sh / n_head_kv;
+    const int h    = sh % n_head_kv;
+    const int lane = (int)threadIdx.x; /* 0..31 */
 
     const int L = seqused[s];
     const int q_len = cu_seqlens[s + 1] - cu_seqlens[s];
@@ -180,48 +244,59 @@ __global__ void photon_kv_update_k(
     const int32_t pblock = photon_bt[(int64_t)s * photon_bt_ld + b];
     if (pblock < 0) return;
 
-    float sum_k  = 0.0f;
-    float sum_k2 = 0.0f;
-    float k_min  =  3.402823466e+38f;
-    float k_max  = -3.402823466e+38f;
-    float sum_v  = 0.0f;
+    float sum_k[8], sum_k2[8], k_min[8], k_max[8], sum_v[8];
+    #pragma unroll
+    for (int j = 0; j < 8; ++j) {
+        sum_k[j]  = 0.0f;
+        sum_k2[j] = 0.0f;
+        k_min[j]  =  3.402823466e+38f;
+        k_max[j]  = -3.402823466e+38f;
+        sum_v[j]  = 0.0f;
+    }
 
     const int tok0 = b * PHOTON_COARSE_BS;
-    for (int t_off = 0; t_off < PHOTON_COARSE_BS; ++t_off) {
-        const int tok = tok0 + t_off;
-        const int ab_idx = tok / attn_bs;
-        const int slot   = tok % attn_bs;
+    const int n_ab = PHOTON_COARSE_BS / attn_bs;
+    for (int ab = 0; ab < n_ab; ++ab) {
+        const int ab_idx = (tok0 / attn_bs) + ab;
         const int32_t ablock = attn_bt[(int64_t)s * attn_bt_ld + ab_idx];
-        const uint8_t* row = kv_attn
+        const uint8_t* blk_ptr = kv_attn
             + (int64_t)ablock * kv_attn_blk_b
-            + (int64_t)h * kv_attn_head_b
-            + (int64_t)slot * kv_attn_slot_b;
-        float kv, vv;
-        decode_kv_dim(row, kv_dtype, d, kv, vv);
-        sum_k  += kv;
-        sum_k2 += kv * kv;
-        k_min   = fminf(k_min, kv);
-        k_max   = fmaxf(k_max, kv);
-        sum_v  += vv;
+            + (int64_t)h * kv_attn_head_b;
+        for (int slot = 0; slot < attn_bs; ++slot) {
+            float kv[8], vv[8];
+            load_kv_lane8(blk_ptr + (int64_t)slot * kv_attn_slot_b, kv_dtype, lane, kv, vv);
+            #pragma unroll
+            for (int j = 0; j < 8; ++j) {
+                sum_k[j]  += kv[j];
+                sum_k2[j] += kv[j] * kv[j];
+                k_min[j]   = fminf(k_min[j], kv[j]);
+                k_max[j]   = fmaxf(k_max[j], kv[j]);
+                sum_v[j]  += vv[j];
+            }
+        }
     }
 
     constexpr float inv64 = 1.0f / 64.0f;
-    const float mu  = sum_k * inv64;
-    const float var = fmaxf(0.0f, sum_k2 * inv64 - mu * mu);
-    const float vb  = sum_v * inv64;
+    float mu[8], var[8], vb[8];
+    #pragma unroll
+    for (int j = 0; j < 8; ++j) {
+        mu[j]  = sum_k[j] * inv64;
+        var[j] = fmaxf(0.0f, sum_k2[j] * inv64 - mu[j] * mu[j]);
+        vb[j]  = sum_v[j] * inv64;
+    }
 
     uint16_t* dst = kv_photon
         + (int64_t)pblock * kv_ph_blk_e
         + (int64_t)h * kv_ph_head_e;
-    dst[0 * PHOTON_HD + d] = f32_to_bf16_d(mu);
-    dst[1 * PHOTON_HD + d] = f32_to_bf16_d(var);
-    dst[2 * PHOTON_HD + d] = f32_to_bf16_d(k_min);
-    dst[3 * PHOTON_HD + d] = f32_to_bf16_d(k_max);
-    dst[4 * PHOTON_HD + d] = f32_to_bf16_d(vb);
+    store_bf16x8(dst + 0 * PHOTON_HD, lane, mu);
+    store_bf16x8(dst + 1 * PHOTON_HD, lane, var);
+    store_bf16x8(dst + 2 * PHOTON_HD, lane, k_min);
+    store_bf16x8(dst + 3 * PHOTON_HD, lane, k_max);
+    store_bf16x8(dst + 4 * PHOTON_HD, lane, vb);
 }
 
-/* ---- Kernel 2: photon_aabb_score_k<QCNT> (Zero-Spill Compile-Time-Unrolled Union AABB) ----
- * Grid: (n_seq * n_head_kv, n_tiles), Block: 256 (8 Wave32 waves).
+/* ---- Kernel 2: Register-Direct Zero-Spill photon_aabb_score_k<QCNT> ----
+ * Grid: (n_seq * n_head_kv, n_tiles), Block: 32 * gqa (gqa <= 8; e.g. 192 for gqa=6, 256 for gqa=8).
  */
 template <int QCNT>
 __global__ void photon_aabb_score_k(
@@ -237,8 +312,6 @@ __global__ void photon_aabb_score_k(
     float scale, int n_sink, int n_recent, int unfold_blocks,
     int max_coarse, int rot_k)
 {
-    __shared__ float s_kmin[PHOTON_HD];
-    __shared__ float s_kmax[PHOTON_HD];
     __shared__ float s_ub[8];
 
     const int sh   = (int)blockIdx.x;
@@ -261,7 +334,8 @@ __global__ void photon_aabb_score_k(
     if (n_mid <= unfold_blocks || unfold_blocks <= 0) return;
 
     float* score_row = scores + (int64_t)sh * max_coarse;
-    const bool has_g = (wave < gqa);
+    const int step_m = (int)gridDim.y;
+    const int m0 = (int)blockIdx.y;
 
     for (int q_off = 0; q_off < q_len_s; q_off += QCNT) {
         float q_tile[QCNT][8];
@@ -271,61 +345,70 @@ __global__ void photon_aabb_score_k(
             q_valid[qi] = (q_off + qi) < q_len_s;
             #pragma unroll
             for (int j = 0; j < 8; ++j) q_tile[qi][j] = 0.0f;
-            if (has_g && q_valid[qi]) {
+            if (q_valid[qi]) {
                 const uint16_t* qp = q
                     + (int64_t)(r0 + q_off + qi) * q_row_stride
                     + (int64_t)(h_kv * gqa + wave) * PHOTON_HD;
-                #pragma unroll
-                for (int j = 0; j < 8; ++j) q_tile[qi][j] = bf16_to_f32_d(qp[lane * 8 + j]);
+                load_bf16x8(qp, lane, q_tile[qi]);
                 if (rot_k) rot256_wave(q_tile[qi], lane);
             }
         }
 
-        for (int m = (int)blockIdx.y; m < n_mid; m += (int)gridDim.y) {
+        if (m0 >= n_mid) continue;
+
+        auto load_minmax_u4 = [&](int m, uint4& u_min, uint4& u_max) {
             const int b = mid_start + m;
             const int32_t pblock = photon_bt[(int64_t)s * photon_bt_ld + b];
             const uint16_t* pg = kv_photon + (int64_t)pblock * kv_ph_blk_e + (int64_t)h_kv * kv_ph_head_e;
+            u_min = *reinterpret_cast<const uint4*>(pg + 2 * PHOTON_HD + lane * 8);
+            u_max = *reinterpret_cast<const uint4*>(pg + 3 * PHOTON_HD + lane * 8);
+        };
 
-            s_kmin[tid] = bf16_to_f32_d(pg[2 * PHOTON_HD + tid]);
-            s_kmax[tid] = bf16_to_f32_d(pg[3 * PHOTON_HD + tid]);
-            __syncthreads();
+        uint4 cur_min, cur_max;
+        load_minmax_u4(m0, cur_min, cur_max);
+
+        for (int m = m0; m < n_mid; m += step_m) {
+            uint4 nxt_min, nxt_max;
+            const int m_nxt = m + step_m;
+            if (m_nxt < n_mid) load_minmax_u4(m_nxt, nxt_min, nxt_max);
+
+            float km[8], kx[8];
+            unpack_bf16x8(cur_min, km);
+            unpack_bf16x8(cur_max, kx);
 
             float my_ub = -3.402823466e+38f;
-            if (has_g) {
-                float km[8], kx[8];
-                #pragma unroll
-                for (int j = 0; j < 8; ++j) {
-                    km[j] = s_kmin[lane * 8 + j];
-                    kx[j] = s_kmax[lane * 8 + j];
-                }
-                #pragma unroll
-                for (int qi = 0; qi < QCNT; ++qi) {
-                    if (q_valid[qi]) {
-                        float acc = 0.0f;
-                        #pragma unroll
-                        for (int j = 0; j < 8; ++j) {
-                            const float qv = q_tile[qi][j];
-                            acc += fmaxf(qv * km[j], qv * kx[j]);
-                        }
-                        my_ub = fmaxf(my_ub, wave32_sum(acc) * scale);
+            #pragma unroll
+            for (int qi = 0; qi < QCNT; ++qi) {
+                if (q_valid[qi]) {
+                    float acc = 0.0f;
+                    #pragma unroll
+                    for (int j = 0; j < 8; ++j) {
+                        const float qv = q_tile[qi][j];
+                        acc += fmaxf(qv * km[j], qv * kx[j]);
                     }
+                    my_ub = fmaxf(my_ub, wave32_sum(acc) * scale);
                 }
             }
             if (lane == 0) s_ub[wave] = my_ub;
-            __syncthreads();
+            r4d_lds_barrier();
 
             if (tid == 0) {
                 float best = s_ub[0];
-                #pragma unroll
-                for (int w = 1; w < 8; ++w) best = fmaxf(best, s_ub[w]);
+                for (int w = 1; w < gqa; ++w) best = fmaxf(best, s_ub[w]);
                 score_row[m] = (q_off == 0) ? best : fmaxf(score_row[m], best);
             }
-            __syncthreads();
+            r4d_lds_barrier();
+
+            cur_min = nxt_min;
+            cur_max = nxt_max;
         }
     }
 }
 
-/* ---- Kernel 3: photon_topk_select_k (Per-Sequence Exact 4-Pass Radix Top-K) ---- */
+/* ---- Kernel 3: Register-Cached Radix Top-K photon_topk_select_k (lds_barrier) ----
+ * Caches up to 16 sortable uint32 keys per thread in VGPRs (n_mid <= 4096 => 256K ctx)
+ * so all 4 radix passes + emit pass incur ZERO global memory re-reads.
+ */
 __global__ void photon_topk_select_k(
     const float*    __restrict__ scores,
     const int32_t*  __restrict__ seqused,
@@ -336,6 +419,7 @@ __global__ void photon_topk_select_k(
     int n_sink, int n_recent, int unfold_blocks,
     int max_coarse, int mask_words)
 {
+    constexpr int kRegMax = 16; /* 16 * 256 = 4096 coarse blocks = 262,144 tokens */
     __shared__ uint32_t s_hist[256];
     __shared__ uint32_t s_prefix_val;
     __shared__ uint32_t s_prefix_mask;
@@ -348,7 +432,6 @@ __global__ void photon_topk_select_k(
 
     uint32_t* mask_row = unfold_mask + (int64_t)sh * mask_words;
     for (int w = tid; w < mask_words; w += 256) mask_row[w] = 0u;
-    __syncthreads();
 
     const int r0 = cu_seqlens[s];
     const int q_len_s = cu_seqlens[s + 1] - r0;
@@ -364,29 +447,51 @@ __global__ void photon_topk_select_k(
     const float* score_row = scores + (int64_t)sh * max_coarse;
     int32_t* sel_row = selected + (int64_t)sh * unfold_blocks;
 
+    const bool reg_cached = (n_mid <= kRegMax * 256);
+    uint32_t rk[kRegMax];
+    if (reg_cached) {
+        #pragma unroll
+        for (int u = 0; u < kRegMax; ++u) {
+            const int m = u * 256 + tid;
+            rk[u] = (m < n_mid) ? float_to_sortable_u32(score_row[m]) : 0u;
+        }
+    }
+
     if (tid == 0) {
         s_prefix_val  = 0u;
         s_prefix_mask = 0u;
         s_rem_k       = unfold_blocks;
         s_out_cnt     = 0;
     }
-    __syncthreads();
+    r4d_lds_barrier();
 
     for (int pass = 3; pass >= 0; --pass) {
         s_hist[tid] = 0u;
-        __syncthreads();
+        r4d_lds_barrier();
 
         const uint32_t pval  = s_prefix_val;
         const uint32_t pmask = s_prefix_mask;
         const int shift = pass * 8;
-        for (int m = tid; m < n_mid; m += 256) {
-            const uint32_t key = float_to_sortable_u32(score_row[m]);
-            if ((key & pmask) == pval) {
-                const uint32_t bin = (key >> shift) & 0xffu;
-                atomicAdd(&s_hist[bin], 1u);
+        if (reg_cached) {
+            #pragma unroll
+            for (int u = 0; u < kRegMax; ++u) {
+                const int m = u * 256 + tid;
+                if (m < n_mid) {
+                    const uint32_t key = rk[u];
+                    if ((key & pmask) == pval) {
+                        atomicAdd(&s_hist[(key >> shift) & 0xffu], 1u);
+                    }
+                }
+            }
+        } else {
+            for (int m = tid; m < n_mid; m += 256) {
+                const uint32_t key = float_to_sortable_u32(score_row[m]);
+                if ((key & pmask) == pval) {
+                    atomicAdd(&s_hist[(key >> shift) & 0xffu], 1u);
+                }
             }
         }
-        __syncthreads();
+        r4d_lds_barrier();
 
         if (tid == 0) {
             int rem = s_rem_k;
@@ -403,22 +508,38 @@ __global__ void photon_topk_select_k(
             s_prefix_mask = pmask | (0xffu << shift);
             s_rem_k       = rem;
         }
-        __syncthreads();
+        r4d_lds_barrier();
     }
 
     const uint32_t thresh = s_prefix_val;
     const int eq_needed = s_rem_k;
 
-    for (int m = tid; m < n_mid; m += 256) {
-        const uint32_t key = float_to_sortable_u32(score_row[m]);
-        if (key > thresh) {
-            const int idx = atomicAdd(&s_out_cnt, 1);
-            const int b = mid_start + m;
-            if (idx < unfold_blocks) sel_row[idx] = b;
-            if ((b >> 5) < mask_words) atomicOr(&mask_row[b >> 5], 1u << (b & 31));
+    /* Ensure mask_row zeroing is visible before atomicOr (all threads finished above). */
+    __threadfence_block();
+
+    if (reg_cached) {
+        #pragma unroll
+        for (int u = 0; u < kRegMax; ++u) {
+            const int m = u * 256 + tid;
+            if (m < n_mid && rk[u] > thresh) {
+                const int idx = atomicAdd(&s_out_cnt, 1);
+                const int b = mid_start + m;
+                if (idx < unfold_blocks) sel_row[idx] = b;
+                if ((b >> 5) < mask_words) atomicOr(&mask_row[b >> 5], 1u << (b & 31));
+            }
+        }
+    } else {
+        for (int m = tid; m < n_mid; m += 256) {
+            const uint32_t key = float_to_sortable_u32(score_row[m]);
+            if (key > thresh) {
+                const int idx = atomicAdd(&s_out_cnt, 1);
+                const int b = mid_start + m;
+                if (idx < unfold_blocks) sel_row[idx] = b;
+                if ((b >> 5) < mask_words) atomicOr(&mask_row[b >> 5], 1u << (b & 31));
+            }
         }
     }
-    __syncthreads();
+    r4d_lds_barrier();
 
     if (eq_needed > 0 && tid == 0) {
         int picked = 0;
@@ -435,9 +556,9 @@ __global__ void photon_topk_select_k(
     }
 }
 
-/* ---- Kernel 4: photon_two_tier_attn_k<QCNT> (ZERO-SPILL Compile-Time-Unrolled Wave32) ----
- * QCNT=1 for plain decode (max_q_len==1), QCNT=2 for speculative verify (max_q_len>1).
- * Every array index over qi uses compile-time constant 0..QCNT-1 with #pragma unroll -> 0 stack spill!
+/* ---- Kernel 4: ZERO-LDS, ZERO-BARRIER, ZERO-SPILL photon_two_tier_attn_k<QCNT> ----
+ * Every wave runs completely independently in registers, sharing L1/L2 cache lines with sibling
+ * GQA waves in the same workgroup. Uses single-instruction RDNA4 exp2f() and 1-step Tier-2 prefetch.
  */
 template <int QCNT>
 __global__ void photon_two_tier_attn_k(
@@ -462,9 +583,6 @@ __global__ void photon_two_tier_attn_k(
     int bg_enable, int cumulant_enable, float tau_bg,
     int mask_words, int splits, int rot_k, int rot_v)
 {
-    __shared__ float s_k[4][PHOTON_HD]; /* 4 KiB */
-    __shared__ float s_v[4][PHOTON_HD]; /* 4 KiB */
-
     const int gx   = (int)blockIdx.x;
     const int sp   = (int)blockIdx.y;
     const int qc   = gx % max_q_chunks;
@@ -479,7 +597,6 @@ __global__ void photon_two_tier_attn_k(
     const int q_cnt = min(QCNT, r1 - r_base);
 
     const int tid  = (int)threadIdx.x;
-    const int bdim = (int)blockDim.x;
     const int wave = tid >> 5;
     const int lane = tid & 31;
     const int h_q  = h_kv * gqa + wave;
@@ -512,129 +629,132 @@ __global__ void photon_two_tier_attn_k(
             if (Lr > L_chunk_max) L_chunk_max = Lr;
             if (Lr > 0) {
                 const uint16_t* qp = q + (int64_t)r * q_row_stride + (int64_t)h_q * PHOTON_HD;
-                #pragma unroll
-                for (int j = 0; j < 8; ++j) q_reg[qi][j] = bf16_to_f32_d(qp[lane * 8 + j]);
+                load_bf16x8(qp, lane, q_reg[qi]);
                 if (rot_k) rot256_wave(q_reg[qi], lane);
             }
         }
     }
 
     if (L_chunk_max > 0) {
+        const float scale_l2 = scale * kLog2E;
         const int n_complete = L_min / PHOTON_COARSE_BS;
         const int mid_start  = min(n_sink / PHOTON_COARSE_BS, n_complete);
         const int mid_end    = max(mid_start, n_complete - n_recent / PHOTON_COARSE_BS);
         const int n_mid      = mid_end - mid_start;
         const bool exact_mode = (n_mid <= unfold_blocks);
 
-        auto attend_exact_tile4 = [&](int t0, int cnt, bool check_causal) {
-            for (int ti = 0; ti < cnt; ++ti) {
-                const int tok = t0 + ti;
-                const int ab_idx = tok / attn_bs;
-                const int slot   = tok % attn_bs;
-                const int32_t ablock = attn_bt[(int64_t)s * attn_bt_ld + ab_idx];
-                const uint8_t* row = kv_attn
-                    + (int64_t)ablock * kv_attn_blk_b
-                    + (int64_t)h_kv * kv_attn_head_b
-                    + (int64_t)slot * kv_attn_slot_b;
-                for (int d = tid; d < PHOTON_HD; d += bdim) {
-                    float kv, vv;
-                    decode_kv_dim(row, kv_dtype, d, kv, vv);
-                    s_k[ti][d] = kv;
-                    s_v[ti][d] = vv;
-                }
-            }
-            __syncthreads();
+        const int32_t* s_attn_bt = attn_bt + (int64_t)s * attn_bt_ld;
+        const uint8_t* kv_h_base = kv_attn + (int64_t)h_kv * kv_attn_head_b;
 
-            for (int ti = 0; ti < cnt; ++ti) {
-                const int tok = t0 + ti;
-                float kv8[8], vv8[8];
-                #pragma unroll
-                for (int j = 0; j < 8; ++j) {
-                    kv8[j] = s_k[ti][lane * 8 + j];
-                    vv8[j] = s_v[ti][lane * 8 + j];
-                }
-                #pragma unroll
-                for (int qi = 0; qi < QCNT; ++qi) {
-                    if (qi < q_cnt && (!check_causal || tok < L_q[qi])) {
-                        float dot = 0.0f;
-                        #pragma unroll
-                        for (int j = 0; j < 8; ++j) dot += q_reg[qi][j] * kv8[j];
-                        const float logit = wave32_sum(dot) * scale;
-                        const float new_m = fmaxf(m_max[qi], logit);
-                        const float alpha = (l_sum[qi] == 0.0f) ? 0.0f : expf(m_max[qi] - new_m);
-                        const float p     = expf(logit - new_m);
-                        l_sum[qi] = l_sum[qi] * alpha + p;
-                        #pragma unroll
-                        for (int j = 0; j < 8; ++j) acc[qi][j] = acc[qi][j] * alpha + p * vv8[j];
-                        m_max[qi] = new_m;
-                    }
+        auto attend_exact_tok = [&](const uint8_t* row, int tok, bool check_causal) {
+            float kv8[8], vv8[8];
+            load_kv_lane8(row, kv_dtype, lane, kv8, vv8);
+            #pragma unroll
+            for (int qi = 0; qi < QCNT; ++qi) {
+                if (qi < q_cnt && (!check_causal || tok < L_q[qi])) {
+                    float dot = 0.0f;
+                    #pragma unroll
+                    for (int j = 0; j < 8; ++j) dot = fmaf(q_reg[qi][j], kv8[j], dot);
+                    const float logit = wave32_sum(dot) * scale_l2;
+                    const float new_m = fmaxf(m_max[qi], logit);
+                    const float alpha = (l_sum[qi] == 0.0f) ? 0.0f : exp2f(m_max[qi] - new_m);
+                    const float p     = exp2f(logit - new_m);
+                    l_sum[qi] = fmaf(l_sum[qi], alpha, p);
+                    #pragma unroll
+                    for (int j = 0; j < 8; ++j) acc[qi][j] = fmaf(acc[qi][j], alpha, p * vv8[j]);
+                    m_max[qi] = new_m;
                 }
             }
-            __syncthreads();
+        };
+
+        auto attend_exact_range = [&](int tok_begin, int tok_end) {
+            const int pg_begin = tok_begin / attn_bs;
+            const int pg_end   = (tok_end + attn_bs - 1) / attn_bs;
+            for (int pg = pg_begin + sp; pg < pg_end; pg += splits) {
+                const int32_t ablock = s_attn_bt[pg];
+                const uint8_t* blk_ptr = kv_h_base + (int64_t)ablock * kv_attn_blk_b;
+                const int t_start = max(tok_begin, pg * attn_bs);
+                const int t_stop  = min(tok_end,   pg * attn_bs + attn_bs);
+                const bool chk    = (t_stop > L_q[0]);
+                for (int tok = t_start; tok < t_stop; ++tok) {
+                    const int slot = tok - pg * attn_bs;
+                    attend_exact_tok(blk_ptr + (int64_t)slot * kv_attn_slot_b, tok, chk);
+                }
+            }
         };
 
         if (exact_mode) {
-            for (int t0 = sp * 4; t0 < L_chunk_max; t0 += splits * 4) {
-                const int cnt = min(4, L_chunk_max - t0);
-                attend_exact_tile4(t0, cnt, t0 + cnt > L_q[0]);
-            }
+            attend_exact_range(0, L_chunk_max);
         } else {
-            /* Tier 1a: Sink exact tokens */
             const int sink_end = min(L_chunk_max, mid_start * PHOTON_COARSE_BS);
-            for (int t0 = sp * 4; t0 < sink_end; t0 += splits * 4) {
-                const int cnt = min(4, sink_end - t0);
-                attend_exact_tile4(t0, cnt, t0 + cnt > L_q[0]);
-            }
+            if (sink_end > 0) attend_exact_range(0, sink_end);
 
-            /* Tier 1b: Recent exact tokens */
             const int recent_start = mid_end * PHOTON_COARSE_BS;
-            for (int t0 = recent_start + sp * 4; t0 < L_chunk_max; t0 += splits * 4) {
-                const int cnt = min(4, L_chunk_max - t0);
-                attend_exact_tile4(t0, cnt, t0 + cnt > L_q[0]);
-            }
+            if (recent_start < L_chunk_max) attend_exact_range(recent_start, L_chunk_max);
 
-            /* Tier 1c: Top-K unfolded middle coarse blocks (64 tokens = 16 x 4-token tiles) */
             const int32_t* sel_row = selected + (int64_t)sh * unfold_blocks;
-            const int total_unfold_tiles = unfold_blocks * (PHOTON_COARSE_BS / 4);
-            for (int ut = sp; ut < total_unfold_tiles; ut += splits) {
-                const int k   = ut / (PHOTON_COARSE_BS / 4);
-                const int sub = (ut % (PHOTON_COARSE_BS / 4)) * 4;
-                const int t0  = sel_row[k] * PHOTON_COARSE_BS + sub;
-                attend_exact_tile4(t0, 4, false);
+            const int pages_per_coarse = PHOTON_COARSE_BS / attn_bs;
+            const int total_unfold_pgs = unfold_blocks * pages_per_coarse;
+            for (int up = sp; up < total_unfold_pgs; up += splits) {
+                const int k  = up / pages_per_coarse;
+                const int sb = up % pages_per_coarse;
+                const int pg = sel_row[k] * pages_per_coarse + sb;
+                const int32_t ablock = s_attn_bt[pg];
+                const uint8_t* blk_ptr = kv_h_base + (int64_t)ablock * kv_attn_blk_b;
+                const int tok0 = pg * attn_bs;
+                for (int slot = 0; slot < attn_bs; ++slot) {
+                    attend_exact_tok(blk_ptr + (int64_t)slot * kv_attn_slot_b, tok0 + slot, false);
+                }
             }
 
-            /* Tier 2: Semigroup background (C=64, 2 non-unfolded blocks per barrier) */
+            /* Tier 2: Semigroup background (zero-LDS register-direct with 1-step software prefetch) */
             if (bg_enable) {
                 const uint32_t* mask_row = unfold_mask + (int64_t)sh * mask_words;
-                constexpr float log64 = 4.1588830833596715f;
-                const float half_s2 = 0.5f * scale * scale;
+                const int32_t* s_ph_bt   = photon_bt + (int64_t)s * photon_bt_ld;
+                const uint16_t* ph_h_base = kv_photon + (int64_t)h_kv * kv_ph_head_e;
 
-                int pb0 = -1, pb1 = -1;
-                int pending_cnt = 0;
+                constexpr float kLog2_64 = 6.0f;
+                const float bias_l2   = kLog2_64 + tau_bg * kLog2E;
+                const float half_s2_l2 = 0.5f * scale * scale * kLog2E;
+                constexpr float kCumMaxL2 = 4.0f * kLog2E;
 
-                auto flush_bg = [&]() {
-                    for (int bi = 0; bi < pending_cnt; ++bi) {
-                        const int pb = (bi == 0) ? pb0 : pb1;
-                        const uint16_t* pg = kv_photon
-                            + (int64_t)pb * kv_ph_blk_e
-                            + (int64_t)h_kv * kv_ph_head_e;
-                        for (int d = tid; d < PHOTON_HD; d += bdim) {
-                            s_k[bi * 2 + 0][d] = bf16_to_f32_d(pg[0 * PHOTON_HD + d]);
-                            s_v[bi][d]         = bf16_to_f32_d(pg[4 * PHOTON_HD + d]);
-                            if (cumulant_enable)
-                                s_k[bi * 2 + 1][d] = bf16_to_f32_d(pg[1 * PHOTON_HD + d]);
-                        }
+                auto next_bg_m = [&](int m) -> int {
+                    while (m < n_mid) {
+                        const int b = mid_start + m;
+                        if ((b >> 5) >= mask_words || (((mask_row[b >> 5] >> (b & 31)) & 1u) == 0u))
+                            return m;
+                        m += splits;
                     }
-                    __syncthreads();
+                    return n_mid;
+                };
 
-                    for (int bi = 0; bi < pending_cnt; ++bi) {
-                        float mu8[8], var8[8], vb8[8];
-                        #pragma unroll
-                        for (int j = 0; j < 8; ++j) {
-                            mu8[j] = s_k[bi * 2 + 0][lane * 8 + j];
-                            vb8[j] = s_v[bi][lane * 8 + j];
-                            var8[j] = cumulant_enable ? s_k[bi * 2 + 1][lane * 8 + j] : 0.0f;
+                int m_cur = next_bg_m(sp);
+                if (m_cur < n_mid) {
+                    const uint16_t* pg_cur = ph_h_base + (int64_t)s_ph_bt[mid_start + m_cur] * kv_ph_blk_e;
+                    uint4 u_mu  = *reinterpret_cast<const uint4*>(pg_cur + 0 * PHOTON_HD + lane * 8);
+                    uint4 u_vb  = *reinterpret_cast<const uint4*>(pg_cur + 4 * PHOTON_HD + lane * 8);
+                    uint4 u_var = cumulant_enable
+                        ? *reinterpret_cast<const uint4*>(pg_cur + 1 * PHOTON_HD + lane * 8)
+                        : make_uint4(0, 0, 0, 0);
+
+                    while (m_cur < n_mid) {
+                        const int m_nxt = next_bg_m(m_cur + splits);
+                        uint4 n_mu = make_uint4(0, 0, 0, 0);
+                        uint4 n_vb = make_uint4(0, 0, 0, 0);
+                        uint4 n_var = make_uint4(0, 0, 0, 0);
+                        if (m_nxt < n_mid) {
+                            const uint16_t* pg_nxt = ph_h_base + (int64_t)s_ph_bt[mid_start + m_nxt] * kv_ph_blk_e;
+                            n_mu = *reinterpret_cast<const uint4*>(pg_nxt + 0 * PHOTON_HD + lane * 8);
+                            n_vb = *reinterpret_cast<const uint4*>(pg_nxt + 4 * PHOTON_HD + lane * 8);
+                            if (cumulant_enable)
+                                n_var = *reinterpret_cast<const uint4*>(pg_nxt + 1 * PHOTON_HD + lane * 8);
                         }
+
+                        float mu8[8], var8[8], vb8[8];
+                        unpack_bf16x8(u_mu, mu8);
+                        unpack_bf16x8(u_vb, vb8);
+                        if (cumulant_enable) unpack_bf16x8(u_var, var8);
+
                         #pragma unroll
                         for (int qi = 0; qi < QCNT; ++qi) {
                             if (qi < q_cnt) {
@@ -643,40 +763,32 @@ __global__ void photon_two_tier_attn_k(
                                 #pragma unroll
                                 for (int j = 0; j < 8; ++j) {
                                     const float qv = q_reg[qi][j];
-                                    dot += qv * mu8[j];
-                                    if (cumulant_enable) q2v += (qv * qv) * var8[j];
+                                    dot = fmaf(qv, mu8[j], dot);
+                                    if (cumulant_enable) q2v = fmaf(qv * qv, var8[j], q2v);
                                 }
                                 const float dot_all = wave32_sum(dot);
-                                float cum = 0.0f;
+                                float cum_l2 = 0.0f;
                                 if (cumulant_enable) {
                                     const float q2v_all = wave32_sum(q2v);
-                                    cum = fminf(fmaxf(half_s2 * q2v_all, 0.0f), 4.0f);
+                                    cum_l2 = fminf(fmaxf(half_s2_l2 * q2v_all, 0.0f), kCumMaxL2);
                                 }
-                                const float logit = dot_all * scale + log64 + cum + tau_bg;
+                                const float logit = fmaf(dot_all, scale_l2, bias_l2 + cum_l2);
                                 const float new_m = fmaxf(m_max[qi], logit);
-                                const float alpha = (l_sum[qi] == 0.0f) ? 0.0f : expf(m_max[qi] - new_m);
-                                const float p     = expf(logit - new_m);
-                                l_sum[qi] = l_sum[qi] * alpha + p;
+                                const float alpha = (l_sum[qi] == 0.0f) ? 0.0f : exp2f(m_max[qi] - new_m);
+                                const float p     = exp2f(logit - new_m);
+                                l_sum[qi] = fmaf(l_sum[qi], alpha, p);
                                 #pragma unroll
-                                for (int j = 0; j < 8; ++j) acc[qi][j] = acc[qi][j] * alpha + p * vb8[j];
+                                for (int j = 0; j < 8; ++j) acc[qi][j] = fmaf(acc[qi][j], alpha, p * vb8[j]);
                                 m_max[qi] = new_m;
                             }
                         }
-                    }
-                    __syncthreads();
-                    pending_cnt = 0;
-                };
 
-                for (int m = sp; m < n_mid; m += splits) {
-                    const int b = mid_start + m;
-                    if ((b >> 5) < mask_words && ((mask_row[b >> 5] >> (b & 31)) & 1u)) continue;
-                    const int pb = photon_bt[(int64_t)s * photon_bt_ld + b];
-                    if (pending_cnt == 0) pb0 = pb;
-                    else                  pb1 = pb;
-                    ++pending_cnt;
-                    if (pending_cnt == 2) flush_bg();
+                        m_cur = m_nxt;
+                        u_mu  = n_mu;
+                        u_vb  = n_vb;
+                        u_var = n_var;
+                    }
                 }
-                if (pending_cnt > 0) flush_bg();
             }
         }
     }
@@ -692,8 +804,7 @@ __global__ void photon_two_tier_attn_k(
                 for (int j = 0; j < 8; ++j) o_reg[j] = acc[qi][j] * inv_l;
                 if (rot_v && L_q[qi] > 0) unrot256_wave(o_reg, lane);
                 uint16_t* dst = out + (int64_t)r * out_row_stride + (int64_t)h_q * PHOTON_HD;
-                #pragma unroll
-                for (int j = 0; j < 8; ++j) dst[lane * 8 + j] = f32_to_bf16_d(o_reg[j]);
+                store_bf16x8(dst, lane, o_reg);
             } else {
                 float* dst = partials + ((int64_t)(r * n_head + h_q) * splits + sp) * (2 + PHOTON_HD);
                 if (lane == 0) {
@@ -707,7 +818,7 @@ __global__ void photon_two_tier_attn_k(
     }
 }
 
-/* ---- Kernel 5: photon_split_merge_k ---- */
+/* ---- Kernel 5: photon_split_merge_k (matches log2-base m_max via exp2f) ---- */
 __global__ void photon_split_merge_k(
     const float*    __restrict__ partials,
     const int32_t*  __restrict__ seqused,
@@ -735,10 +846,10 @@ __global__ void photon_split_merge_k(
         const float ms = p[0];
         const float ls = p[1];
         if (ls <= 0.0f) continue;
-        const float w = expf(ms - m_global);
-        l_total += ls * w;
+        const float w = exp2f(ms - m_global);
+        l_total = fmaf(ls, w, l_total);
         #pragma unroll
-        for (int j = 0; j < 8; ++j) o_reg[j] += p[2 + lane * 8 + j] * w;
+        for (int j = 0; j < 8; ++j) o_reg[j] = fmaf(p[2 + lane * 8 + j], w, o_reg[j]);
     }
 
     const float inv_l = (l_total > 0.0f) ? (1.0f / l_total) : 0.0f;
@@ -751,8 +862,7 @@ __global__ void photon_split_merge_k(
     if (rot_v && L > 0) unrot256_wave(o_reg, lane);
 
     uint16_t* dst = out + (int64_t)r * out_row_stride + (int64_t)h_q * PHOTON_HD;
-    #pragma unroll
-    for (int j = 0; j < 8; ++j) dst[lane * 8 + j] = f32_to_bf16_d(o_reg[j]);
+    store_bf16x8(dst, lane, o_reg);
 }
 
 inline size_t align256(size_t v) { return (v + 255u) & ~255u; }
@@ -770,7 +880,7 @@ extern "C" int photon_dev_kv_update(const RadArgs* a, RadStream stream) {
 
     const int max_blocks_per_step = (int)((c.max_q_len + PHOTON_COARSE_BS - 1) / PHOTON_COARSE_BS);
     const dim3 grid((unsigned)(c.n_seq * c.n_head_kv), (unsigned)std::max(1, max_blocks_per_step));
-    const dim3 block(PHOTON_HD);
+    const dim3 block(32); /* 1 Wave32, 8 dims/lane */
     hipLaunchKernelGGL(
         photon_kv_update_k, grid, block, 0, (hipStream_t)stream,
         (const uint8_t*)c.kv_attn, c.attn_bt, c.seqused, c.cu_seqlens,
@@ -858,10 +968,11 @@ extern "C" int photon_dev_attn_decode(const RadArgs* a, RadStream stream) {
     if (need_two_tier) {
         if (c.unfold_blocks > 0) {
             const int n_tiles = std::max(1, std::min(64, (max_coarse + 15) / 16));
+            const dim3 aabb_block((unsigned)(32 * c.gqa));
             if (c.max_q_len == 1) {
                 hipLaunchKernelGGL(
                     (photon_aabb_score_k<1>),
-                    dim3((unsigned)sh_count, (unsigned)n_tiles), dim3(256), 0, hs,
+                    dim3((unsigned)sh_count, (unsigned)n_tiles), aabb_block, 0, hs,
                     c.q, c.kv_photon, c.photon_bt, c.seqused, c.cu_seqlens,
                     s_scores,
                     (int)c.n_head_kv, (int)c.gqa,
@@ -872,7 +983,7 @@ extern "C" int photon_dev_attn_decode(const RadArgs* a, RadStream stream) {
             } else {
                 hipLaunchKernelGGL(
                     (photon_aabb_score_k<4>),
-                    dim3((unsigned)sh_count, (unsigned)n_tiles), dim3(256), 0, hs,
+                    dim3((unsigned)sh_count, (unsigned)n_tiles), aabb_block, 0, hs,
                     c.q, c.kv_photon, c.photon_bt, c.seqused, c.cu_seqlens,
                     s_scores,
                     (int)c.n_head_kv, (int)c.gqa,

@@ -1,4 +1,9 @@
-/* test_photon_r4d.cpp -- Standalone GPU vs FP32 host parity test for PHOTON-R4D. */
+/* test_photon_r4d.cpp -- Standalone GPU vs FP32 host parity test for PHOTON-R4D.
+ *
+ * Covers both Qwen4-35B-A3B (gqa=8, n_head=16, n_head_kv=2, attn_bs=4) and
+ * Qwen3.8-Flash-Next (gqa=6, TP=2 n_head=12/2 & TP=1 n_head=24/4, attn_bs=4 & 16),
+ * across bf16, i8, and rotated i4r KV caches.
+ */
 #include "photon_r4d.h"
 
 #include <hip/hip_runtime.h>
@@ -69,14 +74,12 @@ static RadTensor make_t1(void* p, uint32_t dt, int64_t d0) {
     return t;
 }
 
-static bool run_case(uint32_t kv_dt, int seq_len, int q_len,
+static bool run_case(uint32_t kv_dt, int n_head, int n_head_kv, int attn_bs,
+                     int seq_len, int q_len,
                      int n_sink, int n_recent, int unfold, int bg, int cum,
                      void* d_scratch, int64_t scratch_bytes, uint32_t seed)
 {
     constexpr int n_seq = 1;
-    constexpr int n_head = 16;
-    constexpr int n_head_kv = 2;
-    constexpr int attn_bs = 4;
     constexpr int ph_bs = 64;
 
     const int n_attn_blocks = (seq_len + attn_bs - 1) / attn_bs;
@@ -312,9 +315,9 @@ static bool run_case(uint32_t kv_dt, int seq_len, int q_len,
     HIP_CHECK(hipFree(d_out));
 
     const bool ok = (max_upd_err < 1.5e-2f) && (max_attn_err < 2.0e-2f);
-    std::printf("[%s] dt=%-4s seq=%-5d q=%d unfold=%-3d bg=%d cum=%d | kv_upd_err=%.6f attn_err=%.6f\n",
-                ok ? "PASS" : "FAIL", dt_name(kv_dt), seq_len, q_len, unfold, bg, cum,
-                max_upd_err, max_attn_err);
+    std::printf("[%s] gqa=%d(%2d/%d) bs=%-2d dt=%-4s seq=%-5d q=%d unfold=%-2d bg=%d cum=%d | kv_upd_err=%.6f attn_err=%.6f\n",
+                ok ? "PASS" : "FAIL", n_head / n_head_kv, n_head, n_head_kv, attn_bs,
+                dt_name(kv_dt), seq_len, q_len, unfold, bg, cum, max_upd_err, max_attn_err);
     return ok;
 }
 
@@ -328,16 +331,26 @@ int main() {
     const uint32_t dts[3] = { RAD_BF16, RAD_I8, RAD_I4R };
     uint32_t seed = 42;
 
+    /* 1. Qwen4-35B-A3B geometry (gqa=8, 16/2, attn_bs=4) across all 3 KV dtypes */
     for (uint32_t dt : dts) {
-        all_ok &= run_case(dt, 256,   1, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
-        all_ok &= run_case(dt, 1024,  8, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
-        all_ok &= run_case(dt, 8192,  1, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
-        all_ok &= run_case(dt, 8192,  8, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
-        all_ok &= run_case(dt, 32768, 1, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
+        all_ok &= run_case(dt, 16, 2, 4, 256,   1, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
+        all_ok &= run_case(dt, 16, 2, 4, 1024,  8, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
+        all_ok &= run_case(dt, 16, 2, 4, 8192,  1, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
+        all_ok &= run_case(dt, 16, 2, 4, 8192,  8, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
+        all_ok &= run_case(dt, 16, 2, 4, 32768, 1, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
     }
-    all_ok &= run_case(RAD_I4R, 8192, 1, 128, 512, 8, 0, 1, d_scratch, scratch_bytes, seed++);
-    all_ok &= run_case(RAD_I4R, 8192, 1, 128, 512,  0, 1, 1, d_scratch, scratch_bytes, seed++);
-    all_ok &= run_case(RAD_I4R, 8192, 1, 128, 512, 8, 1, 0, d_scratch, scratch_bytes, seed++);
+    /* Ablation modes on i4r gqa=8 */
+    all_ok &= run_case(RAD_I4R, 16, 2, 4, 8192, 1, 128, 512, 8, 0, 1, d_scratch, scratch_bytes, seed++);
+    all_ok &= run_case(RAD_I4R, 16, 2, 4, 8192, 1, 128, 512, 0, 1, 1, d_scratch, scratch_bytes, seed++);
+    all_ok &= run_case(RAD_I4R, 16, 2, 4, 8192, 1, 128, 512, 8, 1, 0, d_scratch, scratch_bytes, seed++);
+
+    /* 2. Qwen3.8-Flash-Next geometry (r9700x2-extreme: gqa=6, TP=2 12/2 & TP=1 24/4, attn_bs=4 & 16) */
+    all_ok &= run_case(RAD_BF16, 12, 2,  4,  1024, 8, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
+    all_ok &= run_case(RAD_BF16, 12, 2,  4, 16384, 1, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
+    all_ok &= run_case(RAD_BF16, 12, 2,  4, 16384, 8, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
+    all_ok &= run_case(RAD_BF16, 24, 4, 16, 16384, 8, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
+    all_ok &= run_case(RAD_I4R,  12, 2,  4, 16384, 8, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
+    all_ok &= run_case(RAD_I8,   12, 2,  4, 16384, 8, 128, 512, 8, 1, 1, d_scratch, scratch_bytes, seed++);
 
     HIP_CHECK(hipFree(d_scratch));
     std::printf("\nOVERALL: %s\n", all_ok ? "ALL PASS" : "FAILED");
