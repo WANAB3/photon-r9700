@@ -4,28 +4,33 @@ THIRD-PARTY NOTICES FOR photon-r9700/native & scripts
 1. `native/photon_r4d/*`
    Original implementation of the PHOTON-R4D in-engine KV-layer 2-tier semigroup
    kernel plugin (`photon_kv_update`, `photon_attn_decode`, Wave32 RDNA4 HIP
-   kernels, FP32 host reference oracles, and parity selftest), released under the
-   repository license (`../LICENSE`).
+   kernels, GQA-Folded shared-KV decode kernels, associative Chan parallel-variance
+   semigroup monoid, FP32 host reference oracles, and parity selftests), released
+   under the repository license (`../LICENSE`).
 
-   `v1.1.0` incorporates RDNA4 (`gfx1201`) Wave32 optimization idioms (LDS-only
-   workgroup barrier `r4d_lds_barrier`, register-cached 4-pass radix Top-K keys,
-   and `exp2f` online softmax scaling) adapted from `WANAB3/r9700x2-extreme`
-   (Apache License 2.0).
+   - RDNA4 (`gfx1201`) Wave32 optimization idioms (LDS-only workgroup barrier
+     `r4d_lds_barrier`, register-cached 4-pass radix Top-K keys, and `exp2f` online
+     softmax scaling) adapted from `WANAB3/r9700x2-extreme` (Apache License 2.0).
+   - Conceptual design inspired by Fujitsu PHOTON (`arXiv:2512.20687`),
+     `Altena-Works/Lux` (2-tier semigroup cumulant KV, Chan parallel-variance
+     monoid, and GQA-Folded decode), and `kiyo2010/Fujitsu-Kozuchi-PHOTON-Rebuilt-Ver`
+     (independent clean-room HIP/C++ implementation; unaffiliated with Fujitsu Limited).
 
-2. `native/arch/qwen4exp_fp8.cpp` and `native/arch/rad_block_attn_gated_q.h`
-   Adapted from upstream Radiance (`StillDeadcode/radiance`, Apache License 2.0)
-   to add optional `RADIANCE_PHOTON_KV=1` hooks (`kv_photon`, `photon_kv_update`,
-   `photon_attn_decode`) as a standalone architecture plugin loaded ahead of stock
-   via `RADIANCE_HOME`, without modifying upstream Radiance source trees or
-   `.rad` model containers.
+2. `native/arch/{qwen4exp_fp8.cpp,rad_block_attn_gated_q.h}` (Radiance 2.5 ABI 47)
+   and `native/arch/v29/{qwen4exp_fp8.cpp,rad_block_attn_gated_q.h}` (Radiance 2.9+ ABI 50)
+   Adapted from upstream Radiance (`StillDeadcode/radiance`, Apache License 2.0,
+   https://codeberg.org/StillDeadcode/radiance) to add optional `RADIANCE_PHOTON_KV=1`
+   hooks (`kv_photon`, `photon_kv_update`, `photon_attn_decode`) as a standalone
+   architecture plugin loaded ahead of stock via `RADIANCE_HOME`, without modifying
+   upstream Radiance source trees or `.rad` / `.gguf` model files.
 
 3. `scripts/tune-os-r9700.sh` and Flash-Next configuration profiles
    (`configs/2gpu_flashnext_photon.yaml`, `configs/1gpu_flashnext_photon.yaml`)
    Ported and adapted from `WANAB3/r9700x2-extreme` (Apache License 2.0,
    https://github.com/WANAB3/r9700x2-extreme).
 
-   Upstream Copyright & License:
-   - Radiance contributors (https://github.com/StillDeadcode/radiance)
+   Upstream Copyright & License (Items 2 & 3):
+   - Radiance contributors (https://codeberg.org/StillDeadcode/radiance)
    - WANAB3 / r9700x2-extreme (https://github.com/WANAB3/r9700x2-extreme)
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use these files except in compliance with the License.

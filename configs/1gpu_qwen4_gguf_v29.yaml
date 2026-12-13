@@ -1,0 +1,32 @@
+# photon-r9700 v1.3.0 Profile: 1x R9700 Direct GGUF Serving on Radiance v2.9.0+ with PHOTON-R4D
+# Requires Radiance >= 2.9.0 (RAD_ABI_VERSION >= 50) + native/build_all.sh built against Radiance 2.9+
+# Serves single-file or multi-shard release GGUF (`blk.<l>.*`) directly without `.rad` conversion.
+server:
+  host: 127.0.0.1
+  port: 8187
+  api-key-env: RADIANCE_API_KEY
+memory:
+  gpu-headroom-mib: 1024
+  queue-reserve: 2
+models:
+  qwen4-35b-a3b-gguf:
+    aliases:
+      - qwen4-35b-a3b
+      - Qwen4-35B-A3B
+    model: /path/to/models/gguf/Qwen4-35B-A3B-Q4_K_M.gguf
+    tp: 1
+    kv-cache-dtype: i4r
+    state-cache-dtype: f32
+    placement: all_vram
+    embedding-placement: ram
+    prefix-cache-mib: 512
+    max-num-seqs: 8
+    max-model-len: 262144
+    max-num-batched-tokens: 4096
+    prefill-span: 2
+    prefill-span-pass: step
+    prefill-span-min: 0
+    reasoning-effort: low
+    temp: 0.0
+    top-p: 1.0
+    top-k: 1

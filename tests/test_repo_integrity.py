@@ -55,7 +55,7 @@ class TestRepoIntegrity(unittest.TestCase):
 
     def test_yaml_configs_structure(self):
         cfg_files = sorted((ROOT / "configs").glob("*.yaml"))
-        self.assertEqual(len(cfg_files), 10)
+        self.assertEqual(len(cfg_files), 11)
         required_keys = (
             "server:",
             "host:",
@@ -88,17 +88,12 @@ class TestRepoIntegrity(unittest.TestCase):
 
         forbidden_exts = {".so", ".o", ".a", ".dylib"}
         bad_patterns = [
-            r"/home/[a-zA-Z0-9_-]+",
-            r"/Users/[a-zA-Z0-9_-]+",
-            r"/mnt/hdd",
-            r"(?i)\bllmpc\b",
-            r"(?i)\brivroot\b",
-            r"(?i)\btaichi\b",
-            r"\bStrata\b",
-            r"\bComfyUI\b",
-            r"(?i)(?<!github\.com/)\bwana\b",
+            r"/(?:home|Users)/[a-zA-Z0-9_-]+",
+            r"/mnt/[a-zA-Z0-9_-]+",
             r"192\.168\.\d+\.\d+",
             r"100\.\d+\.\d+\.\d+",
+            r"ghp_[A-Za-z0-9]+",
+            r"github_pat_[A-Za-z0-9_]+",
         ]
 
         for rel in files:

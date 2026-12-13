@@ -56,6 +56,85 @@ def _replace_message_text(
     return out
 
 
+def _canonicalize_agent_messages(messages: List[Any]) -> List[Any]:
+    """
+    YASAKANI v0.7.3/v0.7.4 coding-agent prefix-cache canonicalization:
+      1. Strips empty/whitespace-only `reasoning_content` on historical assistant turns so clients
+         (OpenCode / Claude Code / omp) omitting `<think></think>` never oscillate prefix tokens.
+      2. Canonicalizes `tool_calls[].function.arguments` (dict or pretty-printed JSON -> compact JSON)
+         so client-side JSON re-serialization across 17+ turns preserves exact prefix-cache bytes.
+    """
+    if not isinstance(messages, list):
+        return messages
+    out: List[Any] = []
+    for m in messages:
+        if not isinstance(m, dict):
+            out.append(m)
+            continue
+        nm = dict(m)
+        if nm.get("role") == "assistant" and "reasoning_content" in nm:
+            rc = nm.get("reasoning_content")
+            if rc is None or (isinstance(rc, str) and not rc.strip()):
+                del nm["reasoning_content"]
+        tcs = nm.get("tool_calls")
+        if isinstance(tcs, list) and tcs:
+            new_tcs = []
+            for tc in tcs:
+                if not isinstance(tc, dict):
+                    new_tcs.append(tc)
+                    continue
+                ntc = dict(tc)
+                fn = ntc.get("function")
+                if isinstance(fn, dict) and "arguments" in fn:
+                    nfn = dict(fn)
+                    raw_args = nfn["arguments"]
+                    if isinstance(raw_args, (dict, list)):
+                        nfn["arguments"] = json.dumps(raw_args, ensure_ascii=False, separators=(",", ":"))
+                    elif isinstance(raw_args, str):
+                        s_arg = raw_args.strip()
+                        if s_arg.startswith(("{", "[")):
+                            try:
+                                parsed = json.loads(s_arg)
+                                nfn["arguments"] = json.dumps(parsed, ensure_ascii=False, separators=(",", ":"))
+                            except Exception:
+                                pass
+                    ntc["function"] = nfn
+                new_tcs.append(ntc)
+            nm["tool_calls"] = new_tcs
+        out.append(nm)
+    return out
+
+
+def _has_non_text_media(m: Dict[str, Any]) -> bool:
+    c = m.get("content")
+    if isinstance(c, list):
+        for part in c:
+            if isinstance(part, dict) and part.get("type") not in (None, "text"):
+                return True
+    return False
+
+
+def _format_agent_turn_for_archive(m: Dict[str, Any], turn_no: int, extract_fn) -> str:
+    role = m.get("role", "user")
+    txt = extract_fn(m).strip()
+    parts: List[str] = []
+    if txt:
+        parts.append(f"[Turn {max(turn_no, 1)}] {role}: {txt}")
+    tcs = m.get("tool_calls")
+    if isinstance(tcs, list):
+        for tc in tcs:
+            if isinstance(tc, dict):
+                fn = tc.get("function") or {}
+                fn_name = fn.get("name", "tool")
+                fn_args = str(fn.get("arguments", ""))[:240]
+                parts.append(f"[Turn {max(turn_no, 1)}] assistant_tool_call({fn_name}): {fn_args}")
+    if role == "tool":
+        tc_id = m.get("tool_call_id", "")
+        if txt:
+            parts[-1] = f"[Turn {max(turn_no, 1)}] tool({tc_id}): {txt}"
+    return "\n".join(parts)
+
+
 class BackendState:
     def __init__(self, url: str):
         self.url = url.rstrip("/")
@@ -79,12 +158,14 @@ class PhotonProxyApp:
         answer_temp: float = 0.0,
         think_budget: int = 320,
         force_model: str = "",
+        header_first: bool = False,
     ):
         self.backends = [BackendState(u) for u in backends]
         self.chunker = chunker
         self.api_key = api_key
         self.bypass_threshold = bypass_threshold
         self.force_model = force_model.strip()
+        self.header_first = header_first
         self.executor = ThreadPoolExecutor(max_workers=workers)
         self.session: Optional[ClientSession] = None
         self._rr = 0
@@ -101,6 +182,7 @@ class PhotonProxyApp:
             "compressed_requests": 0,
             "bypass_requests": 0,
             "cache_hits": 0,
+            "client_disconnects": 0,
             "routes": {},
             "total_orig_tokens": 0,
             "total_comp_tokens": 0,
@@ -141,6 +223,7 @@ class PhotonProxyApp:
             "version": __version__,
             "chunker_backend": self.chunker.backend,
             "cognitive_mode": self.cognitive_mode,
+            "header_first": self.header_first,
             "scout_url": self.scout_url,
             "thinker_url": self.thinker_url,
             "backends": [b.url for b in self.backends],
@@ -186,12 +269,15 @@ class PhotonProxyApp:
         bypass_hdr = request.headers.get("X-Photon-Bypass", "0") in ("1", "true", "yes")
         mode_hdr = (request.headers.get("X-Photon-Mode") or self.cognitive_mode).lower().strip()
         arena_mode = (request.headers.get("X-Photon-Arena-Mode") or "auto").lower().strip()
+        hf_hdr = request.headers.get("X-Photon-Header-First")
+        eff_header_first = (hf_hdr.lower() in ("1", "true", "yes")) if hf_hdr is not None else self.header_first
         think_temp = float(request.headers.get("X-Photon-Think-Temp", self.think_temp))
         answer_temp = float(request.headers.get("X-Photon-Answer-Temp", self.answer_temp))
         tb_hdr = request.headers.get("X-Photon-Think-Budget")
         think_budget = int(tb_hdr) if tb_hdr is not None else None
 
-        messages = payload.get("messages", [])
+        messages = _canonicalize_agent_messages(payload.get("messages", []))
+        payload["messages"] = messages
         is_stream = bool(payload.get("stream", False))
         if self.force_model:
             payload["model"] = self.force_model
@@ -255,6 +341,7 @@ class PhotonProxyApp:
         comp_text = orig_text
         is_multiturn_compressed = False
         mt_system_msgs: List[Dict[str, Any]] = []
+        mt_preserved_tail: List[Dict[str, Any]] = []
         if not bypass_hdr and target_idx >= 0 and target_len >= 4096:
             loop = asyncio.get_running_loop()
             comp_text, pstats = await loop.run_in_executor(
@@ -264,6 +351,7 @@ class PhotonProxyApp:
                 self.bypass_threshold,
                 36,
                 arena_mode,
+                eff_header_first,
             )
         elif not bypass_hdr and isinstance(messages, list) and len(messages) >= 5 and not _has_structured_media_or_tools(messages):
             mt_system_msgs = [m for m in messages if isinstance(m, dict) and m.get("role") in ("system", "developer")]
@@ -290,9 +378,60 @@ class PhotonProxyApp:
                         self.bypass_threshold,
                         36,
                         arena_mode,
+                        eff_header_first,
                     )
                     if pstats is not None and not pstats.get("bypass", False):
                         is_multiturn_compressed = True
+                        orig_text = mt_prompt
+        elif (
+            not bypass_hdr
+            and isinstance(messages, list)
+            and len(messages) >= 12
+            and _has_structured_media_or_tools(messages)
+            and not any(isinstance(m, dict) and _has_non_text_media(m) for m in messages)
+        ):
+            # YASAKANI v0.7.4 coding-agent prefix compression: keep active trailing tool-call turns intact
+            # while compressing older historical text+tool turns when the prefix alone >= 24,000 chars.
+            mt_system_msgs = [m for m in messages if isinstance(m, dict) and m.get("role") in ("system", "developer")]
+            conv_msgs = [m for m in messages if isinstance(m, dict) and m.get("role") not in ("system", "developer")]
+            split_idx = max(0, len(conv_msgs) - 6)
+            while split_idx > 0 and conv_msgs[split_idx].get("role") == "tool":
+                split_idx -= 1
+            if split_idx > 0 and conv_msgs[split_idx - 1].get("tool_calls"):
+                split_idx -= 1
+            if split_idx >= 6:
+                prefix_msgs = conv_msgs[:split_idx]
+                tail_msgs = conv_msgs[split_idx:]
+                prefix_chars = sum(len(_format_agent_turn_for_archive(m, 1, _extract_msg_text)) for m in prefix_msgs)
+                if prefix_chars >= 24000:
+                    tail_query = "\n".join(
+                        _extract_msg_text(m).strip() for m in tail_msgs if _extract_msg_text(m).strip()
+                    )[-1200:] or "Continue the current coding task."
+                    hist_lines = []
+                    turn_no = 0
+                    for m in prefix_msgs:
+                        if m.get("role") == "user":
+                            turn_no += 1
+                        line = _format_agent_turn_for_archive(m, turn_no, _extract_msg_text)
+                        if line:
+                            hist_lines.append(line)
+                    mt_prompt = "以下はこれまでのエージェント作業・会話履歴です。\n\n" + "\n".join(hist_lines) + "\n\n" + tail_query
+                    loop = asyncio.get_running_loop()
+                    comp_text, pstats = await loop.run_in_executor(
+                        self.executor,
+                        self.chunker.compress_prompt,
+                        mt_prompt,
+                        self.bypass_threshold,
+                        36,
+                        arena_mode,
+                        eff_header_first,
+                    )
+                    if pstats is not None and not pstats.get("bypass", False):
+                        is_multiturn_compressed = True
+                        mt_preserved_tail = [
+                            {"role": "assistant", "content": "了解しました。ここまでの作業履歴とツール実行結果を踏まえて続けます。"},
+                            *tail_msgs,
+                        ]
                         orig_text = mt_prompt
 
         self.stats["requests"] += 1
@@ -350,9 +489,9 @@ class PhotonProxyApp:
         # Build effective message list & normalized target index (handles single-turn, list-of-parts, and multi-turn)
         if is_compressed:
             if is_multiturn_compressed:
-                eff_messages = mt_system_msgs + [{"role": "user", "content": comp_text}]
-                base_cog_messages = mt_system_msgs + [{"role": "user", "content": orig_text}]
-                eff_target_idx = len(eff_messages) - 1
+                eff_messages = mt_system_msgs + [{"role": "user", "content": comp_text}] + mt_preserved_tail
+                base_cog_messages = mt_system_msgs + [{"role": "user", "content": orig_text}] + mt_preserved_tail
+                eff_target_idx = len(mt_system_msgs)
             elif target_idx >= 0:
                 eff_messages = _replace_message_text(messages, target_idx, target_part_idx, comp_text)
                 base_cog_messages = _replace_message_text(messages, target_idx, target_part_idx, orig_text)
@@ -550,6 +689,119 @@ class PhotonProxyApp:
                         except Exception:
                             pass
                     return web.Response(status=upstream.status, body=raw, content_type=upstream.content_type, headers=resp_headers)
+        except (ConnectionResetError, BrokenPipeError, asyncio.CancelledError):
+            self.stats["client_disconnects"] += 1
+            raise
+        finally:
+            dt_ms = (time.perf_counter() - t0) * 1000.0
+            backend.inflight -= 1
+            backend.total_reqs += 1
+            backend.total_ms += dt_ms
+
+    async def handle_anthropic_messages(self, request: web.Request) -> web.StreamResponse:
+        """
+        Anthropic `/v1/messages` proxy route (Claude Code / OpenCode compatibility):
+        Canonicalizes `tool_use` inputs for prefix-cache stability, optionally compresses oversized
+        user text blocks (>= 4096 chars), and forwards JSON or SSE streams to Radiance `/v1/messages`.
+        """
+        assert self.session is not None
+        payload = await request.json()
+        bypass_hdr = request.headers.get("X-Photon-Bypass", "0") in ("1", "true", "yes")
+        arena_mode = (request.headers.get("X-Photon-Arena-Mode") or "auto").lower().strip()
+        hf_hdr = request.headers.get("X-Photon-Header-First")
+        eff_header_first = (hf_hdr.lower() in ("1", "true", "yes")) if hf_hdr is not None else self.header_first
+        is_stream = bool(payload.get("stream", False))
+        if self.force_model:
+            payload["model"] = self.force_model
+
+        msgs = payload.get("messages", [])
+        target_i, target_pi, target_len, orig_text = -1, -1, 0, ""
+        if isinstance(msgs, list):
+            norm_msgs = []
+            for idx, m in enumerate(msgs):
+                if not isinstance(m, dict):
+                    norm_msgs.append(m)
+                    continue
+                nm = dict(m)
+                c = nm.get("content")
+                if isinstance(c, str) and nm.get("role") == "user":
+                    if len(c) > target_len:
+                        target_i, target_pi, target_len, orig_text = idx, -1, len(c), c
+                elif isinstance(c, list):
+                    new_blocks = []
+                    for pidx, blk in enumerate(c):
+                        if not isinstance(blk, dict):
+                            new_blocks.append(blk)
+                            continue
+                        nb = dict(blk)
+                        if nb.get("type") == "tool_use" and isinstance(nb.get("input"), dict):
+                            nb["input"] = json.loads(json.dumps(nb["input"], ensure_ascii=False, separators=(",", ":")))
+                        elif nm.get("role") == "user" and nb.get("type") == "text" and isinstance(nb.get("text"), str):
+                            if len(nb["text"]) > target_len:
+                                target_i, target_pi, target_len, orig_text = idx, pidx, len(nb["text"]), nb["text"]
+                        new_blocks.append(nb)
+                    nm["content"] = new_blocks
+                norm_msgs.append(nm)
+            payload["messages"] = norm_msgs
+
+        pstats: Optional[Dict[str, Any]] = None
+        if not bypass_hdr and target_i >= 0 and target_len >= 4096:
+            loop = asyncio.get_running_loop()
+            comp_text, pstats = await loop.run_in_executor(
+                self.executor,
+                self.chunker.compress_prompt,
+                orig_text,
+                self.bypass_threshold,
+                36,
+                arena_mode,
+                eff_header_first,
+            )
+            if pstats is not None and not pstats.get("bypass", False):
+                payload["messages"] = _replace_message_text(payload["messages"], target_i, target_pi, comp_text)
+
+        is_comp = pstats is not None and not pstats.get("bypass", False)
+        self.stats["requests"] += 1
+        if is_comp:
+            self.stats["compressed_requests"] += 1
+            if pstats.get("cache_hit"):
+                self.stats["cache_hits"] += 1
+            self.stats["total_orig_tokens"] += int(pstats.get("orig_tokens", 0))
+            self.stats["total_comp_tokens"] += int(pstats.get("comp_tokens", 0))
+            self.stats["total_preprocess_ms"] += float(pstats.get("total_ms", 0.0))
+        else:
+            self.stats["bypass_requests"] += 1
+
+        up_headers = self._build_headers(request)
+        if "x-api-key" in request.headers and "Authorization" not in up_headers:
+            up_headers["x-api-key"] = request.headers["x-api-key"]
+        if "anthropic-version" in request.headers:
+            up_headers["anthropic-version"] = request.headers["anthropic-version"]
+
+        backend = self.pick_backend()
+        backend.inflight += 1
+        t0 = time.perf_counter()
+        resp_headers = {
+            "X-Photon-Route": "anthropic_direct",
+            "X-Photon-Backend": backend.url,
+            "X-Photon-Cache-Hit": "1" if (pstats and pstats.get("cache_hit")) else "0",
+        }
+        try:
+            async with self.session.post(f"{backend.url}/v1/messages", json=payload, headers=up_headers) as upstream:
+                if is_stream:
+                    sresp = web.StreamResponse(
+                        status=upstream.status,
+                        headers={**resp_headers, "Content-Type": upstream.headers.get("Content-Type", "text/event-stream")},
+                    )
+                    await sresp.prepare(request)
+                    async for chunk in upstream.content.iter_any():
+                        await sresp.write(chunk)
+                    await sresp.write_eof()
+                    return sresp
+                raw = await upstream.read()
+                return web.Response(status=upstream.status, body=raw, content_type=upstream.content_type, headers=resp_headers)
+        except (ConnectionResetError, BrokenPipeError, asyncio.CancelledError):
+            self.stats["client_disconnects"] += 1
+            raise
         finally:
             dt_ms = (time.perf_counter() - t0) * 1000.0
             backend.inflight -= 1
@@ -591,6 +843,7 @@ def create_app(args) -> web.Application:
         answer_temp=args.answer_temp,
         think_budget=args.think_budget,
         force_model=args.force_model,
+        header_first=args.header_first,
     )
     app = web.Application(client_max_size=128 * 1024 * 1024)
     app.on_startup.append(proxy.on_startup)
@@ -599,6 +852,7 @@ def create_app(args) -> web.Application:
     app.router.add_get("/photon/stats", proxy.handle_stats)
     app.router.add_get("/v1/models", proxy.handle_models)
     app.router.add_post("/v1/chat/completions", proxy.handle_chat_completions)
+    app.router.add_post("/v1/messages", proxy.handle_anthropic_messages)
     return app
 
 
@@ -615,6 +869,7 @@ def main():
     ap.add_argument("--cache-docs", type=int, default=4)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--no-bridge-hop", action="store_true")
+    ap.add_argument("--header-first", action="store_true", help="Place user query focus ahead of Hopfield skeleton (PHOTON Rebuilt alpha1.4)")
     # v0.2 Cognitive Proxy options
     ap.add_argument("--scout-url", default="")
     ap.add_argument("--thinker-url", default="")

@@ -104,6 +104,19 @@ class TestChunkerAndProxy(unittest.IsolatedAsyncioTestCase):
         self.assertIn("蒼穹計画", byte_set)
         self.assertTrue(any("白虎" in g for g in byte_set))
 
+    def test_photon_alpha13_alpha14_split_tail_and_header_first(self):
+        doc_body = "".join(f"Record {i:04d}: subsystem nominal telemetry voltage=1.02V.\n" for i in range(120))
+        # Trailing blank lines + single merged newline before Question:
+        prompt_trailing_nl = "Header line\n" + doc_body + "Question: Report only for Sector-09 status.\n\n\n"
+        head, mid, tail = self._split_document_and_query(prompt_trailing_nl)
+        self.assertTrue(tail.lstrip().startswith("Question: Report only for Sector-09 status."))
+        self.assertNotIn("Question: Report only", mid)
+
+        comp_hf, st_hf = self.chunker.compress_prompt(prompt_trailing_nl, bypass_threshold=256, header_first=True)
+        self.assertFalse(st_hf["bypass"])
+        self.assertTrue(st_hf["header_first"])
+        self.assertTrue(comp_hf.startswith("[User Focus]: Question: Report only for Sector-09 status."))
+
     def test_chunker_4zone_compression_and_warm_cache_and_2hop(self):
         filler = [
             f"Log #{i:04d}: Routine sensor node N{i%31:02d} nominal voltage 1.02V latency 18us.\n"
@@ -210,9 +223,22 @@ class TestChunkerAndProxy(unittest.IsolatedAsyncioTestCase):
                 "timings": {"prompt_ms": 12.0, "predicted_per_second": 250.0},
             })
 
+        async def mock_anthropic(request: web.Request):
+            body = await request.json()
+            recorded_requests.append(body)
+            return web.json_response({
+                "id": "msg_mock_1",
+                "type": "message",
+                "role": "assistant",
+                "model": body.get("model", "mock-qwen4"),
+                "content": [{"type": "text", "text": "蒼穹のクロノグラフ-9184"}],
+                "usage": {"input_tokens": 64, "output_tokens": 8},
+            })
+
         up_app = web.Application()
         up_app.router.add_get("/v1/models", mock_models)
         up_app.router.add_post("/v1/chat/completions", mock_chat)
+        up_app.router.add_post("/v1/messages", mock_anthropic)
         up_server = TestServer(up_app)
         await up_server.start_server()
         up_url = f"http://{up_server.host}:{up_server.port}"
@@ -231,6 +257,7 @@ class TestChunkerAndProxy(unittest.IsolatedAsyncioTestCase):
         p_app.router.add_get("/photon/stats", proxy_obj.handle_stats)
         p_app.router.add_get("/v1/models", proxy_obj.handle_models)
         p_app.router.add_post("/v1/chat/completions", proxy_obj.handle_chat_completions)
+        p_app.router.add_post("/v1/messages", proxy_obj.handle_anthropic_messages)
         client = TestClient(TestServer(p_app))
         await client.start_server()
 
@@ -306,16 +333,67 @@ class TestChunkerAndProxy(unittest.IsolatedAsyncioTestCase):
             self.assertIn("蒼穹のクロノグラフ-9184", raw_sse)
             self.assertIn("photon_comp_tokens", raw_sse)
 
-            # 4. Tool-call conversation safety bypass (must NEVER flatten tool turns)
-            tool_msgs = list(mt_msgs[:-1]) + [
-                {"role": "assistant", "content": "", "tool_calls": [{"id": "call_1", "type": "function", "function": {"name": "noop", "arguments": "{}"}}]},
+            # 4. Short tool-call conversation safety bypass (< 24K prefix chars -> must NEVER flatten tool turns)
+            short_tool_msgs = [
+                {"role": "system", "content": "Agent"},
+                {"role": "user", "content": "Check status"},
+                {
+                    "role": "assistant",
+                    "reasoning_content": "   ",
+                    "content": "",
+                    "tool_calls": [{"id": "call_1", "type": "function", "function": {"name": "noop", "arguments": "{\n  \"a\" : 1,\n  \"b\" : 2\n}"}}],
+                },
                 {"role": "tool", "tool_call_id": "call_1", "content": "ok"},
                 {"role": "user", "content": "続けてください。"},
             ]
-            r_tool = await client.post("/v1/chat/completions", json={"messages": tool_msgs, "max_tokens": 32})
+            r_tool = await client.post("/v1/chat/completions", json={"messages": short_tool_msgs, "max_tokens": 32})
             self.assertEqual(r_tool.status, 200)
             self.assertEqual(r_tool.headers.get("X-Photon-MultiTurn"), "0")
-            self.assertEqual(len(recorded_requests[-1]["messages"]), len(tool_msgs))
+            sent_short = recorded_requests[-1]["messages"]
+            self.assertEqual(len(sent_short), len(short_tool_msgs))
+            # YASAKANI v0.7.3/0.7.4 canonicalization: whitespace reasoning_content removed & JSON arguments compacted
+            self.assertNotIn("reasoning_content", sent_short[2])
+            self.assertEqual(sent_short[2]["tool_calls"][0]["function"]["arguments"], '{"a":1,"b":2}')
+
+            # 5. Long coding-agent session (>= 24K chars in older prefix + active trailing tool-call turns preserved intact!)
+            long_tool_msgs = [
+                {"role": "system", "content": "Coding agent"},
+                {"role": "user", "content": "最初の合言葉は「蒼穹のクロノグラフ-9184」です。"},
+                {"role": "assistant", "content": "記憶しました。"},
+            ]
+            for t in range(95):
+                long_tool_msgs.append({"role": "user", "content": f"Turn {t:03d}: inspect RDNA4 Wave32 register budget and L2 hit counter log #{t:04d}." * 3})
+                long_tool_msgs.append({"role": "assistant", "content": f"Turn {t:03d}: checked VGPR=78, priv_spill=0B, LDS=16KiB nominal." * 3})
+            long_tool_msgs.extend([
+                {"role": "user", "content": "Run final check and state the initial passphrase."},
+                {"role": "assistant", "content": "", "tool_calls": [{"id": "c99", "type": "function", "function": {"name": "verify", "arguments": {"ok": True}}}]},
+                {"role": "tool", "tool_call_id": "c99", "content": "verified=true"},
+                {"role": "user", "content": "合言葉を答えてください。"},
+            ])
+            r_ltool = await client.post(
+                "/v1/chat/completions",
+                headers={"X-Photon-Header-First": "1"},
+                json={"messages": long_tool_msgs, "max_tokens": 48},
+            )
+            self.assertEqual(r_ltool.status, 200)
+            self.assertEqual(r_ltool.headers.get("X-Photon-MultiTurn"), "1")
+            sent_long = recorded_requests[-1]["messages"]
+            self.assertLess(len(sent_long), 15)
+            # Active trailing assistant(tool_calls) -> tool -> user sequence remains intact!
+            self.assertTrue(any(m.get("role") == "tool" and m.get("tool_call_id") == "c99" for m in sent_long))
+            self.assertTrue(sent_long[1]["content"].startswith("[User Focus]:"))
+
+            # 6. Anthropic /v1/messages compression + tool_use input canonicalization
+            r_anth = await client.post("/v1/messages", json={
+                "model": "claude-code-client",
+                "max_tokens": 64,
+                "messages": [
+                    {"role": "user", "content": [{"type": "text", "text": long_doc}]},
+                ],
+            })
+            self.assertEqual(r_anth.status, 200)
+            self.assertEqual(recorded_requests[-1]["model"], "forced-qwen4")
+            self.assertLess(len(recorded_requests[-1]["messages"][0]["content"][0]["text"]), len(long_doc))
         finally:
             await client.close()
             await up_server.close()

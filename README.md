@@ -1,23 +1,25 @@
 # photon-r9700
 
-1× / 2× AMD Radeon AI PRO R9700（`gfx1201`, 32 GiB × 2）上の `Qwen4-35B-A3B` および `Qwen3.8-Flash-Next`（Radiance 2.5）向けに、**エンジン内蔵 KV 層 2-Tier Semigroup Attention プラグイン（`PHOTON-R4D v1.2.0`）**と、任意の超長文高速圧縮プロキシ（`PHOTON-Ω`）を同梱した個人実験リポジトリです。
+1× / 2× AMD Radeon AI PRO R9700（`gfx1201`, 32 GiB × 2）上の `Qwen4-35B-A3B` および `Qwen3.8-Flash-Next`（**Radiance `2.5` & `2.9+` Dual-ABI 対応**）向けに、**エンジン内蔵 KV 層 2-Tier Semigroup Attention プラグイン（`PHOTON-R4D v1.3.0`）**と、任意の超長文高速圧縮プロキシ（`PHOTON-Ω`）を同梱した個人実験リポジトリです。
 
-富士通の PHOTON 論文（`arXiv:2512.20687`）、`Altena-Works/Lux` の 2-Tier Semigroup 設計、および [`WANAB3/r9700x2-extreme`](https://github.com/WANAB3/r9700x2-extreme) の RDNA4 Wave32 最適化を取り入れており、Radiance 本体や `.rad` モデルを一切改変せず `RADIANCE_HOME` の独立プラグイン（`kernels/photon_r4d.so` + `architectures/qwen4exp_fp8.so`）として組み込みます。**[Noncommercial No-Fee License 1.2](LICENSE)**（非商用・無償利用専用）の下で公開しています。
+富士通の PHOTON 論文（`arXiv:2512.20687`）、`Altena-Works/Lux`（GQA-Folded 2-Tier Semigroup & Chan 半群）、`kiyo2010/Fujitsu-Kozuchi-PHOTON-Rebuilt-Ver`（`α1.4`）、`yasakani-dev/yasakani`（`v0.7.4` エージェント運用知見）、および [`WANAB3/r9700x2-extreme`](https://github.com/WANAB3/r9700x2-extreme) の RDNA4 Wave32 最適化を取り入れており、Radiance 本体やモデルを一切改変せず `RADIANCE_HOME` の独立プラグイン（`kernels/photon_r4d.so` + `architectures/qwen4exp_fp8.so`）として組み込みます。**[Noncommercial No-Fee License 1.2](LICENSE)**（非商用・無償利用専用）の下で公開しています。
 
-## `v1.1.0` メンテナンス内容（`r9700x2-extreme` 最適化移植）
+## `v1.3.0` アップデート（上流 4 系統合 & RDNA4 GQA-Folded 半群カーネル）
 
-- **RDNA4 (`gfx1201`) Wave32 カーネル強化（`native/photon_r4d/photon_r4d_kernels.hip`）**：
-  - `photon_two_tier_attn_k<1/2>` を **Zero-LDS（`lds = 0 B`）・バリアゼロ** のベクトル化レーン 8 ロード（`bf16`/`kv_photon`: 128-bit `uint4`、`i8`: 4-B 整列 `2×uint32_t`、`i4r`: `uint32_t` ニブルパック）＋ Tier 2 1-step ソフトウェアプリフェッチ＋単一命令 `exp2f()` に刷新。
-  - `photon_kv_update_k` を 1-wave（`blockDim=32`, 8 dims/lane）`uint4` ベクトル化ストア化（`lds = 0 B`）。
-  - `r4d_lds_barrier()`（VMEM 待機を伴わない LDS 専用フェンス）、`photon_topk_select_k` のレジスタキャッシュ `rk[16]`（最大 256K ctx までグローバル再読込ゼロの 4-pass 基数ソート）、および `gqa=6`（`Qwen3.8-Flash-Next`）/ `gqa=8`（`Qwen4-35B-A3B`）両対応を追加。
-  - AMDGPU ELF 検証で **全 7 カーネル `priv_spill = 0 B`**、`test_photon_r4d` 単体パリティ **`24/24 PASS`**（`gqa=8` 18 件 + `gqa=6` 6 件、`kv_upd=0.000000`, `attn<=0.000122`, `NEW_BUS_ERR=0`）を確認。
-- **`r9700x2-extreme` プロファイル・OS チューナ・起動スクリプト統合**：
-  - `Qwen3.8-Flash-Next IQR-V4`（`bf16` KV, `gqa=6`）向け `configs/2gpu_flashnext_photon.yaml` / `configs/1gpu_flashnext_photon.yaml` / `scripts/start_2gpu_flashnext_photon.sh`（`<= 2,051` tok で RheoSampling MTP 木検証を無劣化維持、`> 2,051` tok で `PHOTON-R4D` 自動遷移、`--lv 0|1|2` 対応）を追加。
-  - ホスト OS & RDNA4 DPM/PCIe ASPM 診断・適用スクリプト `scripts/tune-os-r9700.sh`（`--check` / `--apply`）を同梱し、既存全プロファイルに `prefill-span-pass: step` / `prefill-span-min: 0` / `tp-wire: exact`（TP=2）および `PHOTON_R4D=1` 自動配線を追加（全 5 設定 `radiance --check` 通過）。
+- **Radiance `v2.5.0` (`ABI 47`) & `v2.9.0+` (`ABI 50`) Dual-ABI 対応（`native/arch/`, `configs/1gpu_qwen4_gguf_v29.yaml`）**：
+  - `native/arch/build.sh` が `$RADIANCE_DIR/abi/rad_abi.h` の `RAD_ABI_VERSION` を自動判定し、`v2.5.0`（`r9700x2-extreme`）と上流最新 `v2.9.0+`（`native/arch/v29/`）の双方に対応。
+  - `v2.9.0+` 側では上流の **`op_qkv_multi`**（回転 INT8 `i8a8h` 融合 QKV 射影）、**`hc_write_read`**（融合 HyperConnection 読み書き）、DFlash2 `tail_tap`、および **`.rad` 変換不要の `.gguf` 直読み**（`configs/1gpu_qwen4_gguf_v29.yaml`）を取り込みつつ `RADIANCE_PHOTON_KV=1` フックを完全統合。
+- **GQA-Folded 協調 WGP カーネル & Chan 並列分散半群（`native/photon_r4d/`、`Lux v1.0` 着想）**：
+  - `photon_two_tier_gqa_k<8|6, 1|2>` を新設：同一 KV ヘッドを共有する GQA 全クエリヘッド（`Qwen4-35B` `gqa=8` / `Qwen3.8-Flash-Next` `gqa=6`）を 1 WGP 内に束ね、各 Wave が異なる KV トークン／Tier-2 半群ブロックを並列ロード＆逆量子化して LDS（`16,448 B` / `12,336 B`）で共有することで、**KV グローバルメモリ帯域と `i4r`/`i8` 逆量子化命令を 6〜8 倍削減**。
+  - `photon_kv_update` を数値安定な **Chan / Welford オンライン分散**（$|\mu| \gg \sigma$ での桁落ち解消）に刷新し、任意ブロック幅の結合則を満たす半群マージ API `photon_semigroup_merge_{f32,bf16}` と GPU 不要の CPU 単体検証 `test_photon_r4d_host`（`3/3 PASS`）を追加。
+  - RDNA4 (`gfx1201`) AMDGPU ELF 検証で **全 11 カーネルすべて `priv_spill = 0 B`（レジスタスピル完全ゼロ）** を確認。
+- **`PHOTON Rebuilt α1.3–α1.4` & `YASAKANI v0.7.3–v0.7.4` プロキシ改善（`photon_r9700/chunker.py`, `proxy.py`）**：
+  - **チャンク境界・再現率強化（`α1.4`）**：末尾改行・単一改行結合プロンプトの指示保護、インデント継続行スナップ、`only` / `のみ` / `だけ` スコープ優先選抜、および `--header-first` / `X-Photon-Header-First: 1` オプションを追加。
+  - **コーディングエージェント・Anthropic API 対応（`v0.7.4`）**：`tool_calls` 引数 JSON の正規化と過去ターンの空 `reasoning_content` 除去（16+ ターン KV キャッシュ対称化）、末尾の進行中 `assistant(tool_calls) <-> tool` チェーンを壊さない古いツール履歴プレフィックス圧縮（`>= 24,000` 字）、SSE クライアント切断時の即時解放、および `POST /v1/messages` エンドポイントを追加。
 
 ## 実測サマリー（`PHOTON-R4D`）
 
-全実行 `NEW_BUS_ERR=0`・全 7 カーネル `priv_spill=0B`・`1× R9700` は GPU 1 完全アイドル。テキスト圧縮プロキシを通さず **推論エンジン直結（`:8187`）** で検証しています（Gate 1 は `v1.1.0` 実測、E2E 速度・アブレーションは `v1.0.0` ベースライン実測）。
+全実行 `NEW_BUS_ERR=0`・`v1.3.0` 全 11 カーネル `priv_spill=0B`・`1× R9700` は GPU 1 完全アイドル。テキスト圧縮プロキシを通さず **推論エンジン直結（`:8187`）** で検証しています（実機 GPU パリティは `v1.1.0`・E2E 速度/アブレーションは `v1.0.0` 実測、`v1.3.0` は `ABI 47/50` 両ビルド・ELF `0 B` スピル・CPU テスト `11/11` & `3/3` 検証済）。
 
 | 検証項目 | `PHOTON-R4D` (`C=64, UNFOLD=22, BG=1`) | 比較基準（Stock / 比較モード） | 備考 |
 |---|---:|---:|---|
@@ -39,13 +41,14 @@
 # Linux ホスト設定（THP / ttm.pages_limit / PCIe ASPM / R9700 COMPUTE DPM）の確認
 ./scripts/tune-os-r9700.sh --check
 
-export RADIANCE_DIR=/path/to/radiance
-export ROCM_DIR=/path/to/rocm-sdk   # bin/hipcc を含むディレクトリ
+export RADIANCE_DIR=/path/to/radiance   # Radiance v2.5 (ABI 47) または v2.9+ (ABI 50) を自動判定
+export ROCM_DIR=/path/to/rocm-sdk       # bin/hipcc を含むディレクトリ
 
 ./native/build_all.sh
 # 出力: native/dist/kernels/photon_r4d.so, native/dist/architectures/qwen4exp_fp8.so
 
-# 単体 GPU vs CPU パリティ検証 (24 ケース: gqa=8 Qwen4-35B + gqa=6 Qwen3.8-Flash-Next)
+# GPU 不要のホスト CPU 半群結合則・オラクル検証 / 実機 GPU vs CPU パリティ検証 (24 ケース)
+./native/photon_r4d/build/test_photon_r4d_host
 HIP_VISIBLE_DEVICES=0 ./native/photon_r4d/build/test_photon_r4d
 ```
 

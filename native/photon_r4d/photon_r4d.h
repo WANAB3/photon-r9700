@@ -112,6 +112,33 @@ RadKernelInfo       photon_r4d_row(int i, RadLaunchFn launch, RadScratchFn scrat
 int photon_parse_kv_update(const RadArgs* a, PhotonKvUpdateCall* out);
 int photon_parse_attn_decode(const RadArgs* a, PhotonAttnDecodeCall* out);
 
+/* Associative Chan parallel-variance + AABB bounding-box semigroup monoid over PHOTON_HD = 256 dims.
+ * Composes block A (count n_a > 0) and block B (count n_b > 0) into out (count n_a + n_b) without
+ * catastrophic cancellation even when |mu| >> sigma:
+ *   delta = mu_b - mu_a
+ *   mu    = mu_a + (n_b / (n_a + n_b)) * delta
+ *   var   = (n_a * var_a + n_b * var_b + (n_a * n_b / (n_a + n_b)) * delta^2) / (n_a + n_b)
+ *   k_min = min(k_min_a, k_min_b),  k_max = max(k_max_a, k_max_b)
+ *   v_bar = v_bar_a + (n_b / (n_a + n_b)) * (v_bar_b - v_bar_a)
+ */
+struct PhotonSemigroupBlockF32 {
+    float mu_k[PHOTON_HD];
+    float var_k[PHOTON_HD];
+    float k_min[PHOTON_HD];
+    float k_max[PHOTON_HD];
+    float v_bar[PHOTON_HD];
+};
+
+void photon_semigroup_merge_f32(
+    int64_t n_a, const PhotonSemigroupBlockF32& a,
+    int64_t n_b, const PhotonSemigroupBlockF32& b,
+    PhotonSemigroupBlockF32* out);
+
+void photon_semigroup_merge_bf16(
+    int64_t n_a, const uint16_t* page_a,
+    int64_t n_b, const uint16_t* page_b,
+    uint16_t* page_out);
+
 extern "C" int     photon_ref_kv_update(const RadArgs* a, RadStream s);
 extern "C" int     photon_ref_attn_decode(const RadArgs* a, RadStream s);
 

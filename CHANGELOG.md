@@ -2,6 +2,25 @@
 
 All notable changes to `photon-r9700` (**PHOTON-R4D** / **PHOTON-Ω**) are documented in this file.
 
+## [1.3.0] - 2026-12-13
+
+### Added & Improved — Radiance `v2.9.0` Dual-ABI, GQA-Folded WGP Semigroup Kernels, PHOTON `α1.4` & YASAKANI `v0.7.4` Agent Parity
+- **Dual-ABI Architecture Plugin for Radiance `v2.5.0` (`ABI 47`) & `v2.9.0+` (`ABI 50`) (`native/arch/`, `configs/1gpu_qwen4_gguf_v29.yaml`, `native/NOTICE`)**:
+  - Added `native/arch/v29/{qwen4exp_fp8.cpp,rad_block_attn_gated_q.h}` rebased onto upstream Codeberg `StillDeadcode/radiance` `v2.9.0` (`RAD_ABI_VERSION = 50u`), combining upstream `op_qkv_multi` (rotated-INT8 `i8a8h` fused QKV projection for `M <= 16` decode/verify), `hc_write_read` (`b_inj2` fused HyperConnection write+read), DFlash2 `has_tail_tap`, ABI 50 multi-token-gate `cvec_has_pid`, and direct `.gguf` (`blk.<l>.*`) model loading with `RADIANCE_PHOTON_KV=1` 2-tier semigroup hooks.
+  - Updated `native/arch/build.sh` to auto-select `native/arch/v29/` (`ABI >= 50`) or `native/arch/` (`ABI < 50`, `r9700x2-extreme` `v2.5.0` compatibility) from `$RADIANCE_DIR/abi/rad_abi.h`, with macOS `-Wl,-undefined,dynamic_lookup` host-compile portability.
+  - Added `configs/1gpu_qwen4_gguf_v29.yaml` for zero-conversion `.gguf` serving on Radiance `v2.9.0+`, and updated `native/NOTICE` with Codeberg `StillDeadcode/radiance`, `Altena-Works/Lux`, and `kiyo2010/Fujitsu-Kozuchi-PHOTON-Rebuilt-Ver` attributions.
+- **GQA-Folded Cooperative WGP Kernels & Chan Parallel-Variance Semigroup (`native/photon_r4d/`, inspired by `Altena-Works/Lux v1.0`)**:
+  - Added `photon_two_tier_gqa_k<GQA, QCNT>` (`GQA ∈ {6, 8}`, `QCNT ∈ {1, 2}`): folds all GQA query heads sharing a KV head into one cooperative WGP where each wave loads and dequantizes a distinct Tier-1 KV token (`bf16` / `i8` / rotated `i4r`) or Tier-2 `kv_photon` coarse block into shared WGP LDS (`16,448 B` for `GQA=8`, `12,336 B` for `GQA=6`), cutting global KV memory traffic and dequantization VALU work by **`8×` on `Qwen4-35B` (`gqa=8`)** and **`6×` on `Qwen3.8-Flash-Next` (`gqa=6`)** while keeping `photon_two_tier_attn_k<1|2>` as arbitrary-`gqa` fallback.
+  - Upgraded `photon_kv_update_k` (GPU) and `photon_ref_kv_update` (CPU) to numerically stable online Welford/Chan variance (eliminating $E[X^2] - E[X]^2$ cancellation when $|\mu| \gg \sigma$) and exported associative monoid merge operators `photon_semigroup_merge_f32` and `photon_semigroup_merge_bf16`.
+  - Added `--cpu-only` mode in `native/photon_r4d/build.sh` and GPU-free C++20 verification suite `native/photon_r4d/test_photon_r4d_host.cpp` (**`3/3 ALL PASS`** on both `ABI 47` and `ABI 50`).
+  - Static AMDGPU ELF `.note` MsgPack inspection on `gfx1201` confirmed **`priv_spill = 0 B`, `vgpr_spill = 0`, `sgpr_spill = 0` across all 11 compiled kernels** (`vgprs = 26..114`).
+- **`PHOTON Rebuilt α1.3–α1.4` Recall & Boundary Enhancements (`photon_r9700/chunker.py`, `photon_r9700/proxy.py`)**:
+  - Protected trailing-newline prompts and single-newline merged instruction tails in `_split_document_and_query`, snapped structured indented continuation lines in `_slice_utf8_line_bounded`, added `only` / `のみ` / `だけ` scope prioritization (`_extract_only_scope_terms`) within unchanged token budget, and added `--header-first` / `X-Photon-Header-First: 1` (`header_first=True`, preserving warm `_DocIndex` cache hits).
+- **`YASAKANI v0.7.3–v0.7.4` Coding-Agent Multi-Turn & Anthropic API Parity (`photon_r9700/proxy.py`)**:
+  - Added `_canonicalize_agent_messages` to strip empty/whitespace `reasoning_content` on historical assistant turns and deterministically serialize `tool_calls[].function.arguments` JSON for `>16`-turn prefix-cache symmetry.
+  - Added coding-agent tool-history prefix compression (`>= 24,000` chars in older turns compressed while keeping the active trailing `assistant(tool_calls) <-> tool` loop intact as valid OpenAI messages).
+  - Hardened SSE streaming against premature client disconnects (`client_disconnects` metric, zero leaked `backend.inflight`) and added Anthropic `POST /v1/messages` compression + `tool_use` canonicalization route.
+
 ## [1.2.0] - 2026-12-12
 
 ### Fixed & Improved — Proxy/Cognitive Multi-Turn Correctness, Unified Launchers, Native Spec & Offline CI Suite

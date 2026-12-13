@@ -434,6 +434,65 @@ int photon_parse_attn_decode(const RadArgs* a, PhotonAttnDecodeCall* out) {
     return RAD_OK;
 }
 
+void photon_semigroup_merge_f32(
+    int64_t n_a, const PhotonSemigroupBlockF32& a,
+    int64_t n_b, const PhotonSemigroupBlockF32& b,
+    PhotonSemigroupBlockF32* out)
+{
+    if (!out) return;
+    if (n_a <= 0) { *out = b; return; }
+    if (n_b <= 0) { *out = a; return; }
+    const double na = (double)n_a;
+    const double nb = (double)n_b;
+    const double nab = na + nb;
+    const double wb = nb / nab;
+    const double w_cross = (na * nb) / (nab * nab);
+    const double wa = na / nab;
+
+    PhotonSemigroupBlockF32 res{};
+    for (int d = 0; d < PHOTON_HD; ++d) {
+        const double dk = (double)b.mu_k[d] - (double)a.mu_k[d];
+        const double mu = (double)a.mu_k[d] + wb * dk;
+        const double var = wa * (double)a.var_k[d] + wb * (double)b.var_k[d] + w_cross * (dk * dk);
+        res.mu_k[d]  = (float)mu;
+        res.var_k[d] = (float)std::max(0.0, var);
+        res.k_min[d] = std::min(a.k_min[d], b.k_min[d]);
+        res.k_max[d] = std::max(a.k_max[d], b.k_max[d]);
+        res.v_bar[d] = (float)((double)a.v_bar[d] + wb * ((double)b.v_bar[d] - (double)a.v_bar[d]));
+    }
+    *out = res;
+}
+
+void photon_semigroup_merge_bf16(
+    int64_t n_a, const uint16_t* page_a,
+    int64_t n_b, const uint16_t* page_b,
+    uint16_t* page_out)
+{
+    if (!page_a || !page_b || !page_out) return;
+    PhotonSemigroupBlockF32 a{}, b{}, m{};
+    for (int d = 0; d < PHOTON_HD; ++d) {
+        a.mu_k[d]  = rad_bf16_to_f32(page_a[0 * PHOTON_HD + d]);
+        a.var_k[d] = rad_bf16_to_f32(page_a[1 * PHOTON_HD + d]);
+        a.k_min[d] = rad_bf16_to_f32(page_a[2 * PHOTON_HD + d]);
+        a.k_max[d] = rad_bf16_to_f32(page_a[3 * PHOTON_HD + d]);
+        a.v_bar[d] = rad_bf16_to_f32(page_a[4 * PHOTON_HD + d]);
+
+        b.mu_k[d]  = rad_bf16_to_f32(page_b[0 * PHOTON_HD + d]);
+        b.var_k[d] = rad_bf16_to_f32(page_b[1 * PHOTON_HD + d]);
+        b.k_min[d] = rad_bf16_to_f32(page_b[2 * PHOTON_HD + d]);
+        b.k_max[d] = rad_bf16_to_f32(page_b[3 * PHOTON_HD + d]);
+        b.v_bar[d] = rad_bf16_to_f32(page_b[4 * PHOTON_HD + d]);
+    }
+    photon_semigroup_merge_f32(n_a, a, n_b, b, &m);
+    for (int d = 0; d < PHOTON_HD; ++d) {
+        page_out[0 * PHOTON_HD + d] = rad_f32_to_bf16(m.mu_k[d]);
+        page_out[1 * PHOTON_HD + d] = rad_f32_to_bf16(m.var_k[d]);
+        page_out[2 * PHOTON_HD + d] = rad_f32_to_bf16(m.k_min[d]);
+        page_out[3 * PHOTON_HD + d] = rad_f32_to_bf16(m.k_max[d]);
+        page_out[4 * PHOTON_HD + d] = rad_f32_to_bf16(m.v_bar[d]);
+    }
+}
+
 extern "C" int photon_ref_kv_update(const RadArgs* a, RadStream) {
     PhotonKvUpdateCall c{};
     const int rc = photon_parse_kv_update(a, &c);
@@ -456,11 +515,13 @@ extern "C" int photon_ref_kv_update(const RadArgs* a, RadStream) {
             if (pblock < 0) continue;
 
             for (int64_t h = 0; h < c.n_head_kv; ++h) {
-                float sum_k[PHOTON_HD]  = {};
-                float sum_k2[PHOTON_HD] = {};
+                /* Numerically stable Chan / Welford online monoid accumulation (zero catastrophic
+                 * cancellation when |mu| >> sigma, associative across power-of-two sub-blocks). */
+                float mu[PHOTON_HD]  = {};
+                float m2[PHOTON_HD]  = {};
                 float k_min[PHOTON_HD];
                 float k_max[PHOTON_HD];
-                float sum_v[PHOTON_HD]  = {};
+                float vb[PHOTON_HD]  = {};
                 for (int d = 0; d < PHOTON_HD; ++d) {
                     k_min[d] =  std::numeric_limits<float>::infinity();
                     k_max[d] = -std::numeric_limits<float>::infinity();
@@ -476,13 +537,15 @@ extern "C" int photon_ref_kv_update(const RadArgs* a, RadStream) {
                         + h * c.kv_attn_head_stride_bytes
                         + slot * c.kv_attn_slot_stride_bytes;
                     decode_kv_row_host(row, c.kv_dtype, k_buf, v_buf);
+                    const float inv_n = 1.0f / (float)(t_off + 1);
                     for (int d = 0; d < PHOTON_HD; ++d) {
                         const float kv = k_buf[d];
-                        sum_k[d]  += kv;
-                        sum_k2[d] += kv * kv;
+                        const float dk = kv - mu[d];
+                        mu[d] += dk * inv_n;
+                        m2[d] += dk * (kv - mu[d]);
                         if (kv < k_min[d]) k_min[d] = kv;
                         if (kv > k_max[d]) k_max[d] = kv;
-                        sum_v[d]  += v_buf[d];
+                        vb[d] += (v_buf[d] - vb[d]) * inv_n;
                     }
                 }
 
@@ -491,14 +554,12 @@ extern "C" int photon_ref_kv_update(const RadArgs* a, RadStream) {
                     + h * c.kv_photon_head_stride_elems;
                 constexpr float inv64 = 1.0f / 64.0f;
                 for (int d = 0; d < PHOTON_HD; ++d) {
-                    const float mu  = sum_k[d] * inv64;
-                    const float var = std::max(0.0f, sum_k2[d] * inv64 - mu * mu);
-                    const float vb  = sum_v[d] * inv64;
-                    dst[0 * PHOTON_HD + d] = rad_f32_to_bf16(mu);
+                    const float var = std::max(0.0f, m2[d] * inv64);
+                    dst[0 * PHOTON_HD + d] = rad_f32_to_bf16(mu[d]);
                     dst[1 * PHOTON_HD + d] = rad_f32_to_bf16(var);
                     dst[2 * PHOTON_HD + d] = rad_f32_to_bf16(k_min[d]);
                     dst[3 * PHOTON_HD + d] = rad_f32_to_bf16(k_max[d]);
-                    dst[4 * PHOTON_HD + d] = rad_f32_to_bf16(vb);
+                    dst[4 * PHOTON_HD + d] = rad_f32_to_bf16(vb[d]);
                 }
             }
         }

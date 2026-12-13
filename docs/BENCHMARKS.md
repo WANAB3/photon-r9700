@@ -22,6 +22,11 @@
   - `photon_aabb_score_k<1/4>`：`lds = 32 B`, `priv_spill = 0 B`, `vgprs = 48 / 83`（`r4d_lds_barrier()`）
   - `photon_topk_select_k`：`lds = 1040 B`, `priv_spill = 0 B`, `vgprs = 28`（`rk[16]` レジスタキャッシュ基数ソート）
   - `photon_split_merge_k`：`lds = 0 B`, `priv_spill = 0 B`, `vgprs = 26`（`exp2f()`）
+- **`v1.3.0` Dual-ABI (`ABI 47` / `ABI 50`) ビルド・GQA-Folded 全 11 カーネル ELF 検証 & Chan 半群 CPU 単体検証**：
+  - `photon_two_tier_gqa_k<8, 1/2>`（`Qwen4-35B` KV 帯域 8× 削減）：**`lds = 16,448 B`, `priv_spill = 0 B`, `vgprs = 69 / 110`**
+  - `photon_two_tier_gqa_k<6, 1/2>`（`Qwen3.8-Flash-Next` KV 帯域 6× 削減）：**`lds = 12,336 B`, `priv_spill = 0 B`, `vgprs = 71 / 110`**
+  - `photon_kv_update_k`（Chan / Welford オンライン分散）：**`lds = 0 B`, `priv_spill = 0 B`, `vgprs = 72`**（全 11 `gfx1201` カーネル `priv_spill = 0 B`）
+  - `test_photon_r4d_host`（Radiance `v2.5.0` ABI 47 & `v2.9.0` ABI 50 両環境）：**`3/3 ALL PASS`**（Chan 半群 3 段マージ結合誤差 `assoc_err = 0.00003052`、`mu = 500, sigma = 0.02` 大オフセット分散復元 `var[0] = 0.000430`、`k_min` / `k_max` 誤差 `0.00000000`）
 
 > 以下の Gate 3A〜3C のフルモデル実測値は `v1.0.0` ベースライン実測（`NEW_BUS_ERR=0`）です。
 

@@ -72,7 +72,7 @@ def _slice_utf8_line_bounded(
     radius_bytes: int = 140,
     max_snap: int = 140,
 ) -> Tuple[int, int]:
-    """UTF-8-safe, newline-snapped micro-span around center_byte (never splits multibyte chars or log records)."""
+    """UTF-8-safe, newline- and structured-record-snapped micro-span around center_byte."""
     n = len(buf)
     if n == 0:
         return 0, 0
@@ -85,6 +85,11 @@ def _slice_utf8_line_bounded(
         nl = buf.rfind(b"\n", lo, s + 1)
         if nl != -1:
             s = nl + 1
+            # PHOTON Rebuilt alpha1.3: if snapped onto an indented continuation line, step up to parent record header
+            if s > 0 and s < n and buf[s : s + 1] in (b" ", b"\t"):
+                prev_nl = buf.rfind(b"\n", max(0, s - 96), s - 1)
+                if prev_nl != -1:
+                    s = prev_nl + 1
         else:
             s = _align_utf8_start(buf, s)
 
@@ -93,6 +98,11 @@ def _slice_utf8_line_bounded(
         nl = buf.find(b"\n", e, hi)
         if nl != -1:
             e = nl + 1
+            # Include immediate indented structured continuation line within tight 80B cap
+            if e < n and buf[e : e + 2] in (b"  ", b"\t"):
+                nxt_nl = buf.find(b"\n", e, min(n, e + 80))
+                if nxt_nl != -1:
+                    e = nxt_nl + 1
         else:
             e = _align_utf8_end(buf, e)
 
@@ -101,28 +111,68 @@ def _slice_utf8_line_bounded(
     return s, e
 
 
+_INSTR_TAIL_RE = re.compile(
+    r"\n(?:Question|Instruction|Instructions|Task|Query|Answer|Final Question|質問|指示|設問|回答|回答条件|問)\s*[:：]",
+    re.IGNORECASE,
+)
+_ONLY_SCOPE_RE = re.compile(
+    r"(?:only\s+for\s+|only\s+in\s+|only\s+)([A-Za-z0-9_.-]{3,32})"
+    r"|([A-Za-z0-9_.-]{3,32})\s+only\b"
+    r"|([\u4e00-\u9fff\u30a0-\u30ffA-Za-z0-9_-]{2,20})(?:のみ|だけ)",
+    re.IGNORECASE,
+)
+
+
+def _extract_only_scope_terms(q_text: str) -> List[bytes]:
+    """PHOTON Rebuilt alpha1.3 (PR #30): detect explicit 'only' / 'のみ' scope qualifiers in query."""
+    out: List[bytes] = []
+    for m in _ONLY_SCOPE_RE.finditer(q_text):
+        term = (m.group(1) or m.group(2) or m.group(3) or "").strip().lower()
+        if len(term) >= 2:
+            b = term.encode("utf-8")
+            if b not in out:
+                out.append(b)
+    return out
+
+
 def _split_document_and_query(prompt: str, max_tail_chars: int = 1800) -> Tuple[str, str, str]:
-    n = len(prompt)
+    """
+    Split prompt into (head_sink, middle_archive, tail_query).
+    Incorporates PHOTON Rebuilt alpha1.3 terminal-newline protection so trailing blank lines
+    or merged single-newline instruction tails never swallow the final user instruction.
+    """
+    trimmed = prompt.rstrip()
+    n = len(trimmed)
     if n <= 1800:
         return "", prompt, ""
 
     head_end = min(640, n // 8)
-    nl = prompt.find("\n", head_end)
+    nl = trimmed.find("\n", head_end)
     if nl != -1 and nl < head_end + 256:
         head_end = nl + 1
 
     search_start = max(head_end + 256, n - max_tail_chars)
-    tail_region = prompt[search_start:]
-    m = None
-    for m in re.finditer(r"\n\s*\n", tail_region):
-        pass
-    if m is not None and (len(tail_region) - m.end()) >= 8:
-        tail_start = search_start + m.end()
+    tail_region = trimmed[search_start:]
+
+    # Walk blank-line separators from the end so trailing whitespace never hides an earlier paragraph break
+    chosen_sep = None
+    for m in reversed(list(re.finditer(r"\n\s*\n", tail_region))):
+        if (len(tail_region) - m.end()) >= 8:
+            chosen_sep = m
+            break
+
+    if chosen_sep is not None:
+        tail_start = search_start + chosen_sep.end()
     else:
-        tail_start = max(head_end + 256, n - 800)
-        nl2 = prompt.find("\n", tail_start)
-        if nl2 != -1 and nl2 < n - 12:
-            tail_start = nl2 + 1
+        # Check for merged single-newline instruction header (e.g. "...\nQuestion: ...")
+        inst_matches = list(_INSTR_TAIL_RE.finditer(tail_region))
+        if inst_matches and (len(tail_region) - inst_matches[-1].start()) >= 8:
+            tail_start = search_start + inst_matches[-1].start() + 1
+        else:
+            tail_start = max(head_end + 256, n - 800)
+            nl2 = trimmed.find("\n", tail_start)
+            if nl2 != -1 and nl2 < n - 12:
+                tail_start = nl2 + 1
 
     return prompt[:head_end], prompt[head_end:tail_start], prompt[tail_start:]
 
@@ -1006,6 +1056,7 @@ class PhotonV2Chunker:
         rmeta: Dict[str, Any],
         orig_tokens: int,
         arena_mode: str = "auto",
+        header_first: bool = False,
     ) -> Tuple[str, int, Dict[str, Any]]:
         """
         4-Zone Static Slot-Budgeted Stream Arena (0.00 GiB Host RAM KV Store):
@@ -1093,10 +1144,21 @@ class PhotonV2Chunker:
                 return lb
             return int(np.interp(lb, doc.slice_low_byte_bounds, doc.slice_orig_byte_bounds))
 
-        # Priority-ranked chunk list: Tier-0 first, then Tier-1, then Tier-2; within tier by combined score
+        # Priority-ranked chunk list: Tier-0 first, then Tier-1, then Tier-2; within tier by combined score.
+        # PHOTON Rebuilt alpha1.3 (PR #30): when query specifies an explicit 'only' / 'のみ' scope, prioritize scope-matching chunks without growing budget.
+        only_terms = _extract_only_scope_terms(q_text)
+
+        def _chunk_has_only_scope(ci: int) -> int:
+            if not only_terms:
+                return 0
+            b_end = int(doc.chunk_end_bytes[ci])
+            b_beg = int(doc.chunk_end_bytes[ci - 1]) if ci > 0 else 0
+            span_low = doc.mid_utf8[max(0, b_beg - 64) : min(len(doc.mid_utf8), b_end + 64)]
+            return 1 if any(t in span_low for t in only_terms) else 0
+
         ranked_chunks = sorted(
             sel_chunks,
-            key=lambda c: (-tier.get(c, 2), float(combined[c])),
+            key=lambda c: (-tier.get(c, 2), _chunk_has_only_scope(c), float(combined[c])),
             reverse=True,
         )
 
@@ -1169,7 +1231,12 @@ class PhotonV2Chunker:
             else:
                 merged.append((b0, b1))
 
-        parts = [sink_text, skel_block]
+        # PHOTON Rebuilt alpha1.4: optional header_first places user role/query focus ahead of the semigroup skeleton
+        if header_first and q_text:
+            q_head = q_text.strip().replace("\n", " ")[:240]
+            parts = [f"[User Focus]: {q_head}\n\n", sink_text, skel_block]
+        else:
+            parts = [sink_text, skel_block]
         prev_b = 0
         for b0, b1 in merged:
             gap_b = b0 - prev_b
@@ -1189,6 +1256,7 @@ class PhotonV2Chunker:
 
         arena_meta = {
             "arena_mode": am,
+            "header_first": bool(header_first),
             "target_total_tokens": target_total,
             "k_l2_anchors": n_skel,
             "promoted_spans_count": len(merged),
@@ -1207,6 +1275,7 @@ class PhotonV2Chunker:
         bypass_threshold: int = 2048,
         l2_span_tokens: int = 36,
         arena_mode: str = "auto",
+        header_first: bool = False,
     ) -> Tuple[str, Dict[str, Any]]:
         t_all = time.perf_counter()
 
@@ -1279,6 +1348,7 @@ class PhotonV2Chunker:
             doc, head_text, tail_text, q_text,
             sel_chunks, tier, combined, chunk_hit_bytes,
             rmeta, orig_tokens=N, arena_mode=arena_mode,
+            header_first=header_first,
         )
         asm_ms = (time.perf_counter() - t3) * 1000.0
         tot_ms = (time.perf_counter() - t_all) * 1000.0
